@@ -5,6 +5,22 @@ monthly data sheets, an admin team overview, and client-ready reports (HTML down
 
 Live at **https://reports.growfast.agency**
 
+## Agency workspaces (white-label)
+
+Each agency (e.g. Growfast, WMI) has its own **workspace**: clients, team, logo, colours and domain, fully separated
+in the database. Nothing from one workspace is visible in another.
+
+- **Growfast** (`teams_linked`) uses GrowFast Teams people and PINs. It is the platform workspace: its admins can create
+  agency workspaces in Team overview → Agency workspaces.
+- **Other agencies** manage their own people in Team overview → People. Each person creates a PIN at first sign-in
+  (edge function `report-pin-auth`).
+- **Which workspace opens** depends on the address: a connected domain (e.g. reports.wmi.nl), or
+  `https://reports.growfast.agency/?ws=<short-name>`.
+- **Branding**: name, logo and two colours per workspace, used in the app, login screen and client reports.
+- **Domains**: Team overview → Your domain. The `report-domain` edge function adds the domain to the Vercel project when
+  the `VERCEL_TOKEN` secret is set on the function; without it the domain is saved as a request, and the platform admin
+  adds it in Vercel and presses "Mark domain connected".
+
 ## How it fits with GrowFast Teams
 
 - Uses the same Supabase project as GrowFast Teams (`growfast-teams`, ap-south-1).

@@ -1,45 +1,51 @@
 // Fake in-memory Supabase for testing the reports UI offline.
-// Demo people: Kapil (admin), Riya (member) and Prusty (member, no PIN yet). Any 4-digit PIN works except 0000.
+// Workspaces: "growfast" (GrowFast Teams people: Kapil admin, Riya Shah, Prusty with no PIN yet)
+// and "wmi" (own people: Jordy admin, Sanne member with no PIN yet). Any 4-digit PIN works except 0000.
+// Open with ?ws=wmi to test the WMI workspace. Data is kept in sessionStorage so reloads can be tested.
 (function () {
-  const ADMIN = "11111111-1111-4111-8111-111111111111", RIYA = "22222222-2222-4222-8222-222222222222";
-  const PRU = "33333333-3333-4333-8333-333333333333";
-  const people = [{ id: ADMIN, name: "Kapil", role: "admin" }, { id: RIYA, name: "Riya Shah", role: "member" }, { id: PRU, name: "Prusty", role: "member", claimed: false }];
-  const T = { report_clients: [], report_sheets: [], report_summaries: [], report_settings: [{ id: 1, agency_name: "Growfast", logo: null, due_day: 5, team: { titles: { "33333333-3333-4333-8333-333333333333": "Google & Meta Ads" }, defaults: { gads: "33333333-3333-4333-8333-333333333333", meta: "33333333-3333-4333-8333-333333333333", manager: "22222222-2222-4222-8222-222222222222" } } }] };
-  const KEYS = { report_clients: ["id"], report_sheets: ["client_id", "month", "service"], report_summaries: ["client_id", "month"], report_settings: ["id"] };
+  const ADMIN = "11111111-1111-4111-8111-111111111111", RIYA = "22222222-2222-4222-8222-222222222222", PRU = "33333333-3333-4333-8333-333333333333";
+  const GF = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", WMI = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const JORDY = "44444444-4444-4444-8444-444444444444", SANNE = "55555555-5555-4555-8555-555555555555";
+  const employees = [{ id: ADMIN, name: "Kapil", role: "admin", claimed: true }, { id: RIYA, name: "Riya Shah", role: "member", claimed: true }, { id: PRU, name: "Prusty", role: "member", claimed: false }];
+  const T = {
+    report_workspaces: [
+      { id: GF, slug: "growfast", name: "Growfast", logo: null, brand: { primary: "#5B4BFF", accent: "#FF9F1C" }, domains: ["reports.growfast.agency"], domain_pending: null, due_day: 5, teams_linked: true, is_platform: true,
+        team: { titles: { [PRU]: "Google & Meta Ads" }, defaults: { gads: PRU, meta: PRU, manager: RIYA } } },
+      { id: WMI, slug: "wmi", name: "WMI", logo: null, brand: { primary: "#0F766E", accent: "#F59E0B" }, domains: [], domain_pending: null, due_day: 5, teams_linked: false, is_platform: false, team: {} }],
+    report_members: [{ id: JORDY, workspace_id: WMI, name: "Jordy", role: "admin", active: true, claimed: true }, { id: SANNE, workspace_id: WMI, name: "Sanne", role: "member", active: true, claimed: false }],
+    report_clients: [], report_sheets: [], report_summaries: []
+  };
+  const KEYS = { report_clients: ["id"], report_sheets: ["client_id", "month", "service"], report_summaries: ["client_id", "month"], report_workspaces: ["id"], report_members: ["id"] };
   let session = null, uid = null;
-  // keep fake data across reloads in this tab, so reload behaviour can be tested
-  try { const v = JSON.parse(sessionStorage.getItem("mockdb") || "null"); if (v) { Object.assign(T, v.T); session = v.session; uid = v.uid; } } catch (e) {}
-  const persist = () => { try { sessionStorage.setItem("mockdb", JSON.stringify({ T, session, uid })); } catch (e) {} };
+  try { const v = JSON.parse(sessionStorage.getItem("mockdb") || "null"); if (v) { Object.assign(T, v.T); session = v.session; uid = v.uid; if (v.emp) v.emp.forEach((e, i) => employees[i] && (employees[i].claimed = e)); } } catch (e) {}
+  const persist = () => { try { sessionStorage.setItem("mockdb", JSON.stringify({ T, session, uid, emp: employees.map(e => e.claimed) })); } catch (e) {} };
   const ok = d => Promise.resolve({ data: d, error: null });
   const uuid = () => "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
+  const wsOf = id => T.report_workspaces.find(w => w.id === id);
+  const person = ws => { const w = wsOf(ws); if (!w) return null; if (w.teams_linked) return employees.find(e => e.id === uid) ? uid : null; const m = T.report_members.find(m => m.workspace_id === ws && m.id === uid && m.active); return m ? m.id : null; };
+  const role = ws => { const p = person(ws); if (!p) return null; const w = wsOf(ws); return w.teams_linked ? employees.find(e => e.id === p).role : T.report_members.find(m => m.id === p).role; };
   function q(table) {
-    let op = "select", payload = null, filters = [], single = 0, wantRows = false;
+    let op = "select", payload = null, filters = [], single = 0;
     const api = {
-      select() { if (op !== "select") wantRows = true; return api; },
-      insert(p) { op = "insert"; payload = p; return api; },
-      update(p) { op = "update"; payload = p; return api; },
-      upsert(p) { op = "upsert"; payload = p; return api; },
-      eq(k, v) { filters.push([k, v]); return api; },
-      maybeSingle() { single = 1; return api; }, single() { single = 2; return api; },
+      select() { return api; }, order() { return api; },
+      insert(p) { op = "insert"; payload = p; return api; }, update(p) { op = "update"; payload = p; return api; }, upsert(p) { op = "upsert"; payload = p; return api; },
+      eq(k, v) { filters.push([k, v]); return api; }, maybeSingle() { single = 1; return api; }, single() { single = 2; return api; },
       then(res, rej) { return run().then(res, rej); }
     };
-    function match(r) { return filters.every(([k, v]) => r[k] === v); }
+    const match = r => filters.every(([k, v]) => r[k] === v);
     function run() {
-      const rows = T[table], now = new Date().toISOString();
-      let out = [];
+      const rows = T[table], now = new Date().toISOString(); let out = [];
       if (op === "select") out = rows.filter(match);
-      if (op === "insert") { const r = { id: uuid(), archived: false, ...payload, created_at: now, updated_at: now }; rows.push(r); out = [r]; }
+      if (op === "insert") { const r = { id: uuid(), archived: false, active: true, ...payload, created_at: now, updated_at: now }; rows.push(r); out = [r]; }
       if (op === "update") rows.filter(match).forEach(r => { Object.assign(r, payload, { updated_at: now }); out.push(r); });
-      if (op === "upsert") {
-        const k = KEYS[table], ex = rows.find(r => k.every(x => r[x] === payload[x]));
-        const r = Object.assign(ex || {}, payload, { updated_at: now, updated_by: uid }); if (!ex) rows.push(r); out = [r];
-      }
+      if (op === "upsert") { const k = KEYS[table], ex = rows.find(r => k.every(x => r[x] === payload[x])); const r = Object.assign(ex || {}, payload, { updated_at: now, updated_by: uid }); if (!ex) rows.push(r); out = [r]; }
       if (op !== "select") persist();
       const data = JSON.parse(JSON.stringify(out));
       return ok(single ? (data[0] || null) : data);
     }
     return api;
   }
+  const fail = msg => Promise.resolve({ data: null, error: { context: { json: async () => ({ error: msg }) } } });
   window.__mockSupabase = {
     createClient() {
       return {
@@ -47,18 +53,34 @@
           getSession: () => ok({ session }), setSession: s => { session = s; persist(); return ok({ session }); },
           signOut: () => { session = null; uid = null; persist(); return ok(null); }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
         },
-        rpc(name) {
-          if (name === "login_directory") return ok(people.map(p => ({ id: p.id, name: p.name, claimed: p.claimed !== false })));
-          if (name === "my_employee_id") return ok(uid);
-          if (name === "is_admin") return ok(uid === ADMIN);
-          if (name === "report_team") return ok(people);
+        rpc(name, a = {}) {
+          if (name === "workspace_by_host") { const w = a.p_slug ? T.report_workspaces.find(x => x.slug === a.p_slug) : (T.report_workspaces.find(x => x.domains.includes(a.p_host)) || T.report_workspaces.find(x => x.is_platform)); return ok(w ? [{ id: w.id, slug: w.slug, name: w.name, logo: w.logo, brand: w.brand, teams_linked: w.teams_linked }] : []); }
+          if (name === "login_directory") return ok(employees.map(p => ({ id: p.id, name: p.name, claimed: p.claimed })));
+          if (name === "report_directory") return ok(T.report_members.filter(m => m.workspace_id === a.p_ws && m.active).map(m => ({ id: m.id, name: m.name, claimed: !!m.claimed })));
+          if (name === "ws_person") return ok(person(a.p_ws));
+          if (name === "ws_is_admin") return ok(role(a.p_ws) === "admin");
+          if (name === "is_platform_admin") return ok(role(GF) === "admin");
+          if (name === "report_team") { const w = wsOf(a.p_ws); if (!person(a.p_ws)) return ok([]); return ok(w.teams_linked ? employees.map(e => ({ id: e.id, name: e.name, role: e.role, claimed: e.claimed })) : T.report_members.filter(m => m.workspace_id === a.p_ws && m.active).map(m => ({ id: m.id, name: m.name, role: m.role, claimed: !!m.claimed }))); }
+          if (name === "create_workspace") { if (role(GF) !== "admin") return fail("Only the platform admin can create workspaces"); const id = uuid(); T.report_workspaces.push({ id, slug: a.p_slug, name: a.p_name, logo: null, brand: { primary: "#5B4BFF", accent: "#FF9F1C" }, domains: [], domain_pending: null, due_day: 5, team: {}, teams_linked: false, is_platform: false }); T.report_members.push({ id: uuid(), workspace_id: id, name: a.p_admin, role: "admin", active: true }); persist(); return ok(id); }
           return ok(null);
         },
         from: q,
         functions: {
           invoke(fn, { body }) {
-            if (body.pin === "0000") return Promise.resolve({ data: null, error: { context: { json: async () => ({ error: "Wrong PIN. 4 tries left." }) } } });
-            uid = body.employee_id; session = { access_token: "t", refresh_token: "r" }; persist(); return ok({ session });
+            if (fn === "pin-auth" || fn === "report-pin-auth") {
+              if (body.action === "reset_pin") { const m = T.report_members.find(x => x.id === body.member_id); if (m) m.claimed = false; persist(); return ok({ ok: true }); }
+              if (body.pin === "0000") return fail("Wrong PIN. 4 tries left.");
+              const id = body.employee_id || body.member_id; uid = id; session = { access_token: "t", refresh_token: "r" };
+              const e = employees.find(x => x.id === id); if (e) e.claimed = true; const m = T.report_members.find(x => x.id === id); if (m) m.claimed = true;
+              persist(); return ok({ session });
+            }
+            if (fn === "report-domain") {
+              const w = wsOf(body.workspace_id);
+              if (body.action === "add") { w.domain_pending = body.host; persist(); return ok({ host: body.host, mode: "pending", live: false, records: [{ type: "CNAME", name: body.host.split(".")[0], value: "cname.vercel-dns.com" }] }); }
+              if (body.action === "check") return ok({ host: body.host, mode: "pending", live: false, records: [{ type: "CNAME", name: body.host.split(".")[0], value: "cname.vercel-dns.com" }] });
+              if (body.action === "remove") { w.domains = w.domains.filter(d => d !== body.host); persist(); return ok({ ok: true }); }
+            }
+            return fail("Unknown function");
           }
         },
         channel() { const c = { on() { return c; }, subscribe() { return c; } }; return c; }, removeChannel() {}
