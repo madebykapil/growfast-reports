@@ -229,6 +229,22 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 .r-box h4{margin:0 0 6px;font-size:15px}
 .r-box p{margin:0;white-space:pre-wrap;font-size:15px}
 .r-foot{margin-top:26px;font-size:12px;color:var(--r-mute)}
+.r-health{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin-left:8px;vertical-align:3px;font-family:var(--text,"Instrument Sans",system-ui,sans-serif)}
+.r-health.ok{background:#14B8A61f;color:#0d8a7c}.r-health.risk{background:#FF9F1C26;color:#a35c00}.r-health.off{background:#F43F6E1f;color:#c4204d}
+.r-tgt{font-size:12px;color:var(--r-mute);margin-top:4px}
+.r-tgt b{color:var(--r-ink)}
+.r-meter{height:5px;border-radius:9px;background:var(--r-soft);margin-top:6px;overflow:hidden}.r-meter i{display:block;height:100%;background:var(--r-acc);border-radius:9px}
+.r-need{margin-top:22px;border-radius:16px;padding:16px 18px;background:#FF9F1C1a;border-left:4px solid #FF9F1C}
+.r-need h4{margin:0 0 6px;font-size:16px}
+.r-need ul,.r-list{margin:6px 0 0;padding-left:20px}.r-need li,.r-list li{margin:3px 0}
+.r-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.r-blk{background:var(--r-soft);border-radius:12px;padding:12px 14px;font-size:15px}
+.r-blk b.t{display:block;font-size:13px;color:var(--r-mute);font-weight:600;margin-bottom:4px}
+.r-blk p{margin:0;white-space:pre-wrap}
+.r-ticks{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.r-ticks span{font-size:13px;padding:3px 10px;border-radius:999px;background:#19B26B1a;color:#0f7f4c}
+.r-links a{color:var(--r-acc);word-break:break-all}
+.r-stat{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}.r-stat div{font-size:13px;color:var(--r-mute)}.r-stat b{display:block;font-size:20px;color:var(--r-ink);font-family:var(--display,"Bricolage Grotesque",system-ui,sans-serif)}
+
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.acts{justify-content:flex-start}.dial{grid-template-columns:minmax(0,1fr)}.tick .mn{font-size:11px}.r-pd{text-align:left}.r-t{font-size:13px}}
 .assign{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;max-width:720px}
 .chk{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:16px;padding:9px 14px;min-height:44px;cursor:pointer;font-size:15px;font-weight:600;background:var(--panel)}
@@ -270,6 +286,42 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 .out{border:0;background:none;color:var(--mute);font-weight:600;font-size:13px;padding:4px 6px;border-radius:8px}
 .out:hover{color:var(--warn)}
 .me{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+
+.btabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px;padding:5px;background:var(--soft);border-radius:18px}
+.btabs button{border:0;background:none;border-radius:14px;padding:8px 13px;font:650 14px var(--text);color:var(--mute);display:flex;align-items:center;gap:6px;min-height:40px}
+.btabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 6px 16px -10px rgba(27,26,58,.5)}
+.btabs button i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--lunch) 25%,transparent);color:light-dark(#8a4b00,var(--lunch))}
+.btabs button i.full{background:color-mix(in srgb,var(--done) 18%,transparent);color:var(--done)}
+.bpane{display:none}.bpane.on{display:block}
+#cform[data-model=ecom] .q-lead,#cform[data-model=lead] .q-ecom{display:none}
+#cform:not(.has-ads) [data-svc=ads]{display:none}
+.bhint{font-size:14px;color:var(--mute);margin:-4px 0 14px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--work) 6%,var(--panel))}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.qgrid .wide{grid-column:1/-1}
+.req{color:var(--warn);font-weight:700;margin-left:2px}
+.f.miss input,.f.miss textarea,.f.miss select,.f.miss .seg label,.f.miss .qrows{border-color:var(--warn)!important}
+.qrows{display:flex;flex-direction:column;gap:8px;border:2px dashed var(--line);border-radius:16px;padding:10px}
+.qrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.qrow input,.qrow select{min-height:40px;padding:7px 10px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;background:var(--panel)}
+.chips label:has(input:checked){border-color:var(--work);background:color-mix(in srgb,var(--work) 9%,var(--panel))}
+.chips input{accent-color:var(--work);width:16px;height:16px;margin:0}
+.seg.h3 label:has(input[value="On track"]:checked){background:var(--tea);border-color:var(--tea);color:#fff}
+.seg.h3 label:has(input[value="At risk"]:checked){background:var(--lunch);border-color:var(--lunch);color:#3a2200}
+.seg.h3 label:has(input[value="Off track"]:checked){background:var(--warn);border-color:var(--warn);color:#fff}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);font-weight:600}
+.meter .bar{flex:1;max-width:160px;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--work);border-radius:99px;transition:width .3s}
+.meter.full .bar i{background:var(--done)}
+.qsec{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
+.qsec>h4{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.briefview summary{cursor:pointer;font-weight:650;color:var(--work);font-size:14px}
+.briefview dl{display:grid;grid-template-columns:minmax(140px,240px) minmax(0,1fr);gap:4px 14px;margin:4px 0 0;font-size:14px}
+.briefview dt{color:var(--mute)}.briefview dd{margin:0;white-space:pre-wrap}
+@media(max-width:600px){.briefview dl{grid-template-columns:minmax(0,1fr)}.briefview dd{margin-bottom:6px}}
+.hdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.hdot.ok{background:var(--tea)}.hdot.risk{background:var(--lunch)}.hdot.off{background:var(--warn)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -415,7 +467,7 @@ const dueDay=()=>Math.min(28,Math.max(1,+settings.dueDay||5));
 const dueOf=ym=>addM(ym,1)+'-'+pad(dueDay());
 const dueLab=ym=>dueDay()+' '+mLab(addM(ym,1));
 const svcStatus=(c,ym,s)=>{if(!(c.services||[]).includes(s))return null;const sd=sdoc(c.id,ym,s);if(sd&&sd.done)return'done';
- const md=monthData(c.id,ym),has=(md&&BASE.some(d=>d.s===s&&md.m[d.k]!=null))||notesOf(c.id,ym,s);
+ const md=monthData(c.id,ym),has=(md&&BASE.some(d=>d.s===s&&md.m[d.k]!=null))||notesOf(c.id,ym,s)||(sd&&sd.answers&&Object.keys(sd.answers).length);
  const late=TODAY>dueOf(ym);return has?(late?'late-p':'progress'):(late?'late':'todo')};
 const ST={done:['ready','Done'],progress:['draft','In progress'],'late-p':['late','In progress · overdue'],todo:['','Not started'],late:['late','Overdue']};
 const chip=st=>st?`<span class="chip ${ST[st][0]}">${ST[st][1]}</span>`:'<span class="muted">Not in scope</span>';
@@ -478,12 +530,12 @@ function viewTeam(){
  let h=`<div class="hero ${total&&done===total?'mint':''}"><div><h2>${hello()}${myName?', '+esc(myName.split(' ')[0]):''}!</h2><p>${msg}</p><div class="stk"><span>${ready} of ${L.length} reports ready</span><span>${late} overdue</span><span>${T.length} on the team</span></div></div>${ring(pct,'var(--work)',1,'team')}</div>
  <div class="panel"><div class="row"><div><h2>Team overview · ${mLab(S.month)}</h2><p class="muted" style="margin:4px 0 0">Data due by ${dueLab(S.month)}</p></div></div>
  `;
- if(L.length)h+=`<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Client</th>${SK.map(s=>`<th><span class="sdot ${s}"></span>${SVC[s]}</th>`).join('')}<th>Report</th></tr></thead><tbody>${L.map(c=>{const e=ent(c.id,S.month),sv=c.services||[],dn=sv.filter(s=>svcStatus(c,S.month,s)==='done').length;return`<tr><td><div class="cl-name">${ring(sv.length?dn/sv.length*100:0)}<div><b>${esc(c.name)}</b><div class="muted">${c.manager?who(c.manager,'Manager: '):'No manager'}</div></div></div></td>${SK.map(s=>{const st=svcStatus(c,S.month,s);return`<td>${st?`<div style="margin-bottom:4px">${chip(st)}</div><div class="muted">${who(assignee(c,s))}</div>`:'<span class="muted">—</span>'}</td>`}).join('')}<td>${e&&e.status==='ready'?'<span class="chip ready">Ready</span>':''}<div class="acts" style="justify-content:flex-start;margin-top:4px"><button class="btn sm" data-a="goReport" data-id="${esc(c.id)}">View</button></div></td></tr>`}).join('')}</tbody></table></div>`;
+ if(L.length)h+=`<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Client</th>${SK.map(s=>`<th><span class="sdot ${s}"></span>${SVC[s]}</th>`).join('')}<th>Report</th></tr></thead><tbody>${L.map(c=>{const e=ent(c.id,S.month),sv=c.services||[],dn=sv.filter(s=>svcStatus(c,S.month,s)==='done').length;return`<tr><td><div class="cl-name">${ring(sv.length?dn/sv.length*100:0)}<div><b>${esc(c.name)}</b><div class="muted">${c.manager?who(c.manager,'Manager: '):'No manager'}</div>${briefPct(c)<100?`<span class="chip draft" style="margin-top:4px">Brief ${briefPct(c)}%</span>`:''}</div></div></td>${SK.map(s=>{const st=svcStatus(c,S.month,s);const hh=((sdoc(c.id,S.month,s)||{}).answers||{}).health;return`<td>${st?`<div style="margin-bottom:4px">${chip(st)}</div>${hh?`<div class="muted" style="font-size:12px"><span class="hdot ${HCLS[hh]}"></span>${esc(hh)}</div>`:''}<div class="muted">${who(assignee(c,s))}</div>`:'<span class="muted">—</span>'}</td>`}).join('')}<td>${e&&e.status==='ready'?'<span class="chip ready">Ready</span>':''}<div class="acts" style="justify-content:flex-start;margin-top:4px"><button class="btn sm" data-a="goReport" data-id="${esc(c.id)}">View</button></div></td></tr>`}).join('')}</tbody></table></div>`;
  else h+=`<div class="empty">${blob}<p>No clients yet.</p><button class="btn acc" data-a="go" data-v="clients">Add a client</button></div>`;
  h+=`</div><div class="panel" style="margin-top:18px"><div class="row"><h3 style="margin:0">People</h3></div>
  <p class="muted">Your team comes from GrowFast Teams and signs in with the same name and PIN. To add or remove someone, use <a href="https://teams.growfast.agency/#admin" style="color:var(--work);font-weight:600">GrowFast Teams → Admin → People</a>.</p>`;
- if(T.length)h+=`<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Person</th><th>Access</th><th>Assigned · ${MN[+S.month.slice(5)-1]}</th><th>Done</th><th>Overdue</th></tr></thead><tbody>${T.map(p=>{let a=0,d=0,o=0;L.forEach(c=>(c.services||[]).forEach(s=>{if(assignee(c,s)===p.id){a++;const st=svcStatus(c,S.month,s);if(st==='done')d++;if(st==='late'||st==='late-p')o++}}));
-  return`<tr><td>${who(p.id)}${a&&d===a?'<span class="badge">All done</span>':''}</td><td>${p.role==='admin'?'<span class="chip ready">Admin</span>':'<span class="chip">Team member</span>'}</td><td class="num">${a}</td><td class="num">${d}</td><td class="num" style="color:${o?'var(--bad)':'inherit'}">${o}</td></tr>`}).join('')}</tbody></table></div>`;
+ if(T.length)h+=`<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Person</th><th>Access</th><th>Assigned · ${MN[+S.month.slice(5)-1]}</th><th>Done</th><th>Overdue</th><th>Hours</th></tr></thead><tbody>${T.map(p=>{let a=0,d=0,o=0,hr=0;L.forEach(c=>(c.services||[]).forEach(s=>{if(assignee(c,s)===p.id){a++;const st=svcStatus(c,S.month,s);if(st==='done')d++;if(st==='late'||st==='late-p')o++;hr+=num(((sdoc(c.id,S.month,s)||{}).answers||{}).hours)||0}}));
+  return`<tr><td>${who(p.id)}${a&&d===a?'<span class="badge">All done</span>':''}</td><td>${p.role==='admin'?'<span class="chip ready">Admin</span>':'<span class="chip">Team member</span>'}</td><td class="num">${a}</td><td class="num">${d}</td><td class="num" style="color:${o?'var(--bad)':'inherit'}">${o}</td><td class="num">${hr?hr:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
  h+=`</div><div class="panel" style="margin-top:18px"><h3>Settings</h3><div class="row" style="justify-content:flex-start;align-items:flex-end;gap:16px">
   <div class="f" style="flex:1;max-width:360px"><label for="ag">Agency name on reports</label><input type="text" id="ag" value="${esc(settings.name||'')}" placeholder="Your agency name"></div>
   <div class="f" style="width:200px"><label for="due">Data due on day</label><input inputmode="numeric" id="due" value="${dueDay()}"><span class="hint">of the following month</span></div>
@@ -494,10 +546,156 @@ function viewTeam(){
   <span class="muted">${customLogo()?'Custom logo.':'Using the Growfast logo from GrowFast Teams.'} Shown in the header and on every client report.</span></div></div>`;
  return h}
 
+/* ---------- questions ---------- */
+const YN=['Yes','No','Not sure'];const HEALTH=['On track','At risk','Off track'],HCLS={'On track':'ok','At risk':'risk','Off track':'off'};
+const KPI_PICK=[['revenue','Revenue'],['conversions','Orders / leads'],['cr','Conversion rate'],['roas','ROAS'],['cpa','Cost per lead or sale'],['orgSessions','Organic traffic'],['gscClicks','Search clicks'],['psMobile','Site speed'],['followers','Social followers'],['top10','Keyword rankings']];
+const BRIEF=[
+ {id:'biz',t:'Business',hint:'Help every teammate understand the client before they touch anything.',q:[
+  {k:'industry',l:'Industry',type:'select',o:['Fashion & apparel','Home & furniture','Beauty & wellness','Food & beverage','Electronics & gadgets','Health & medical','Education & courses','Real estate','B2B services','Travel & hospitality','Jewellery','Other'],req:1},
+  {k:'offer',l:'What do they sell? Main products or services',type:'long',req:1,ph:'Top 3 products or services and their price range'},
+  {k:'audience',l:'Who is the ideal customer?',type:'long',req:1,ph:'Age, location, interests, the problem we solve for them'},
+  {k:'country',l:'Main country we target',type:'text',req:1,ph:'e.g. Netherlands, India'},
+  {k:'otherCountries',l:'Other countries to target',type:'text',ph:'e.g. Belgium, Germany, or "None for now"'},
+  {k:'geo',l:'Whole country or specific cities / regions?',type:'select',o:['Whole country','Specific cities or regions'],req:1},
+  {k:'regions',l:'Which cities or regions?',type:'text',ph:'Only if specific'},
+  {k:'ages',l:'Main age groups',type:'multi',o:['18–24','25–34','35–44','45–54','55+'],req:1},
+  {k:'personas',l:'Do they have customer data or buyer personas we can use?',type:'select',o:['Yes, they will share it','Yes, but not shared yet','No']},
+  {k:'usp',l:'What makes them different from competitors?',type:'long',req:1},
+  {k:'competitors',l:'Top competitors',type:'rows',max:3,f:[{k:'name',l:'Competitor'},{k:'url',l:'Website'}]},
+  {k:'season',l:'Peak seasons and key dates',type:'text',ph:'e.g. Diwali, wedding season, end-of-season sale'},
+  {k:'brand',l:'Brand tone and words to avoid',type:'long',ph:'e.g. Premium and warm; never say "cheap"'}]},
+ {id:'goals',t:'Goals & targets',hint:'Targets let every report show how close we are, not just what changed.',q:[
+  {k:'goal',l:'Main goal for the next 6 months',type:'select',o:['Grow online sales','Get more leads','Lower cost per lead or sale','Improve website experience','Grow organic traffic','Build brand awareness','Launch or rebuild the website'],req:1},
+  {k:'success',l:'What would make this a great year for the client?',type:'long',req:1,ph:'In their own words, if possible'},
+  {k:'t_rev',l:'Monthly revenue target',type:'money',only:'ecom',req:1},
+  {k:'t_conv',l:'Monthly orders target',l2:'Monthly leads target',type:'num',req:1},
+  {k:'t_cr',l:'Conversion rate target (%)',type:'num'},
+  {k:'t_roas',l:'ROAS target',type:'num',only:'ecom',ph:'e.g. 4'},
+  {k:'t_cpa',l:'Cost per lead target',type:'money',only:'lead'},
+  {k:'t_org',l:'Monthly organic sessions target',type:'num'},
+  {k:'adBudget',l:'Monthly ad budget',type:'money'},
+  {k:'retainer',l:'Our monthly fee',type:'money'},
+  {k:'focus',l:'KPIs the client cares about most',type:'multi',o:KPI_PICK.map(x=>x[1]),wide:1}]},
+ {id:'products',t:'Products & offers',hint:'Confirm best-sellers with real sales data, not just what the website shows as "best selling".',q:[
+  {k:'priority',l:'Products or services to prioritise',type:'long',req:1,ph:'One per line'},
+  {k:'topSellers',l:'Top 5–10 best sellers (from actual sales data)',type:'long',req:1,ph:'One per line, ideally with monthly units or revenue'},
+  {k:'salesConfirmed',l:'Best-seller list confirmed with the client’s sales data?',type:'select',o:['Yes, confirmed','Not yet: using the website list for now'],req:1},
+  {k:'avoid',l:'Products we should NOT advertise',type:'long',ph:'Low stock, low margin, discontinued… or "None"'},
+  {k:'seasonalProducts',l:'Products with seasonal demand',type:'long'},
+  {k:'firstDiscount',l:'First-time customer discount?',type:'select',o:['Yes','No','Planning one']},
+  {k:'offers',l:'Current offers, bundles or free-shipping rules',type:'long'}]},
+ {id:'ads',t:'Ads setup',svc:'ads',hint:'Shown because this client has Google & Meta Ads. Answers come from the Ads team’s onboarding checklist.',q:[
+  {k:'adsGoal',l:'Main focus for ads',type:'select',o:['Online sales','Brand awareness','Both','Leads'],req:1},
+  {k:'adsGoals',l:'Business goals and expectations from Google and Meta Ads',type:'long',req:1,wide:1},
+  {k:'budgetGoogle',l:'Monthly Google Ads budget',type:'money',req:1},
+  {k:'budgetMeta',l:'Monthly Meta Ads budget',type:'money',req:1},
+  {k:'budgetFlex',l:'Is the budget fixed?',type:'select',o:['Fixed','Can increase if results are good','Flexible month to month'],req:1},
+  {k:'history',l:'Past campaign performance reports available?',type:'select',o:['Yes, shared with us','Yes, not shared yet','No past campaigns'],req:1},
+  {k:'gAds',l:'Google Ads account',type:'select',o:['Yes, active','Yes, but paused','No, we will create it'],req:1},
+  {k:'gmc',l:'Google Merchant Center',type:'select',o:['Yes, active','Yes, with errors / suspended','No','Not needed (no products)'],req:1},
+  {k:'gtm',l:'Google Tag Manager access',type:'select',o:YN,req:1},
+  {k:'metaBM',l:'Meta Business Manager',type:'select',o:YN,req:1},
+  {k:'fbIg',l:'Facebook page and Instagram business account connected?',type:'select',o:YN,req:1},
+  {k:'pixel',l:'Meta Pixel installed on the website?',type:'select',o:YN,req:1},
+  {k:'capi',l:'Conversion API (CAPI) configured?',type:'select',o:YN,req:1},
+  {k:'pastMeta',l:'Run Facebook / Instagram sales campaigns before?',type:'select',o:YN},
+  {k:'audiences',l:'Customer lists or website visitor data for retargeting?',type:'select',o:['Yes, customer list','Yes, website visitors only','Both','No']},
+  {k:'creatives',l:'Creatives available',type:'multi',o:['Product images','Lifestyle photos','Videos','Reels','Customer testimonials','UGC','Brand guidelines'],wide:1},
+  {k:'adsNotes',l:'Anything else from the ads kick-off',type:'long',wide:1}]},
+ {id:'compliance',t:'Compliance',hint:'Very important for health, wellness, herbal, supplement, beauty, finance and alcohol brands. Google and Meta reject ads with risky claims.',q:[
+  {k:'regulated',l:'Does the client sell health, wellness, herbal, supplement, finance or other sensitive products?',type:'select',o:['Yes','No'],req:1},
+  {k:'claimsApproved',l:'Approved product descriptions and ad claims for each product?',type:'select',o:['Yes, documented','Partly','No']},
+  {k:'docs',l:'Documents supporting ingredients, quality and certifications?',type:'select',o:['Yes, shared with us','Yes, not shared yet','No']},
+  {k:'claimsAvoid',l:'Claims or health statements we must avoid',type:'long',wide:1,ph:'e.g. "cures", "treats", before/after promises, medical comparisons'},
+  {k:'policyHistory',l:'Have any products or past ads faced Google or Meta policy restrictions?',type:'long',wide:1,ph:'Which product, which platform, what happened'}]},
+ {id:'access',t:'Access & tracking',hint:'Missing access is the most common reason work gets delayed.',q:[
+  {k:'access',l:'Access we already have',type:'multi',o:['Website admin','Google Analytics 4','Google Tag Manager','Search Console','Google Ads','Meta Business Manager','Microsoft Clarity or Hotjar','Domain and hosting','Google Business Profile','Email marketing tool','Social media accounts'],wide:1,req:1},
+  {k:'tracking',l:'Conversion tracking status',type:'select',o:['Working and tested','Partly set up','Not set up yet','Not sure'],req:1},
+  {k:'pending',l:'Access still pending, and who will give it',type:'long'},
+  {k:'trackNotes',l:'Tracking notes',type:'long',ph:'e.g. Purchase event fires twice on Shopify checkout'}]},
+ {id:'base',t:'Starting point',hint:'Record these before changing anything. Every report will show progress since this point.',q:[
+  {k:'b_month',l:'Baseline month',type:'month',req:1},
+  {k:'b_sessions',l:'Monthly website sessions',type:'num',req:1},
+  {k:'b_conv',l:'Monthly orders',l2:'Monthly leads',type:'num',req:1},
+  {k:'b_rev',l:'Monthly revenue',type:'money',only:'ecom'},
+  {k:'b_cr',l:'Conversion rate (%)',type:'num'},
+  {k:'b_ps',l:'PageSpeed score, mobile',type:'num'},
+  {k:'b_org',l:'Monthly organic sessions',type:'num'},
+  {k:'b_roas',l:'ROAS',type:'num',only:'ecom'},
+  {k:'b_cpa',l:'Cost per lead',type:'money',only:'lead'},
+  {k:'b_issues',l:'Biggest problems found in our audit',type:'long',req:1,wide:1,ph:'One per line. These become the first month’s priorities.'}]},
+ {id:'contact',t:'Contact & reporting',hint:'So reports reach the right person, the way they like.',q:[
+  {k:'c_name',l:'Main contact name',type:'text',req:1},
+  {k:'c_role',l:'Their role',type:'text',ph:'e.g. Founder, Marketing head'},
+  {k:'c_email',l:'Email',type:'text'},
+  {k:'c_phone',l:'Phone / WhatsApp',type:'text'},
+  {k:'freq',l:'Reports they want',type:'select',o:['Monthly + quarterly review','Monthly only','Quarterly only'],req:1},
+  {k:'channel',l:'How they like to receive reports',type:'select',o:['Email','WhatsApp','Call + email','Meeting']},
+  {k:'meet',l:'Review meeting',type:'select',o:['Monthly call','Quarterly call','Only when needed']},
+  {k:'cnotes',l:'Anything else the team should know',type:'long',wide:1}]}];
+const COMMON_Q=[
+ {k:'health',l:'How is this service doing?',type:'seg',o:HEALTH,req:1,wide:1},
+ {k:'_notes',l:'What did we complete this month?',type:'long',req:1,wide:1,ph:'One item per line, e.g.\nRedesigned product page gallery\nAdded sticky add-to-cart on mobile'},
+ {k:'impact',l:'What result or impact did it have?',type:'long',req:1,ph:'Numbers if possible, e.g. mobile add-to-cart up from 6% to 8%'},
+ {k:'issues',l:'Problems, delays or blockers',type:'long',ph:'Write "None" if all clear'},
+ {k:'clientNeeds',l:'What do we need from the client?',type:'long',ph:'Approvals, content, access, budget… or "Nothing"'},
+ {k:'nextPlan',l:'Plan for next month',type:'long',req:1},
+ {k:'links',l:'Links to include in the report',type:'long',ph:'One https link per line: Looker report, Figma, Loom video'},
+ {k:'hours',l:'Hours spent (internal)',type:'num'}];
+const SPEC_Q={
+ cro:[{k:'pages',l:'Pages or flows we changed',type:'long'},
+  {k:'tests',l:'A/B tests',type:'rows',max:4,wide:1,f:[{k:'name',l:'Test'},{k:'result',l:'Result'},{k:'status',l:'Status',o:['Running','Won','Lost','No clear winner']}]},
+  {k:'insights',l:'What heatmaps or recordings showed',type:'long'}],
+ dev:[{k:'features',l:'Features shipped',type:'long'},{k:'bugs',l:'Bugs fixed',type:'long'},{k:'speedWork',l:'Speed improvements made',type:'long'},
+  {k:'maint',l:'Maintenance done this month',type:'multi',wide:1,req:1,o:['Backup taken','Plugins / apps updated','Security scan','Uptime checked','Forms tested','Checkout tested','Broken links checked']}],
+ seo:[{k:'content',l:'Content published (titles or links)',type:'long'},{k:'posts',l:'Social posts published',type:'num'},{k:'backlinks',l:'New backlinks earned',type:'num'},
+  {k:'kwWins',l:'Keyword wins and drops',type:'long',ph:'e.g. "sofa sets mumbai" 14 → 6'},{k:'tech',l:'Technical SEO fixes',type:'long'},{k:'bestPost',l:'Best performing post and why',type:'long'}],
+ ads:[{k:'campaigns',l:'Campaign changes',type:'rows',max:5,wide:1,f:[{k:'name',l:'Campaign'},{k:'platform',l:'Platform',o:['Google','Meta']},{k:'action',l:'Change',o:['Launched','Paused','Scaled up','Scaled down','Optimised']},{k:'note',l:'Why / result'}]},
+  {k:'bestCamp',l:'Best campaign and why',type:'long',req:1},{k:'worstCamp',l:'Weakest campaign and what we are doing',type:'long'},
+  {k:'creatives',l:'Creatives or audiences tested',type:'long'},{k:'budgetChange',l:'Budget changes and reason',type:'long'}]};
+const SUM_Q=[
+ {k:'overall',l:'Overall, how is this client doing?',type:'seg',o:HEALTH,req:1,wide:1},
+ {k:'_hl',l:'Highlights and wins',type:'long',req:1,ph:'The 2–3 things the client should notice first'},
+ {k:'_next',l:'Plan for next month',type:'long',req:1},
+ {k:'clientReq',l:'What we need from the client',type:'long',ph:'Combined list; service requests are added to the report automatically'},
+ {k:'risks',l:'Risks to flag',type:'long',ph:'e.g. Stock-outs during sale, tracking gap'},
+ {k:'meeting',l:'Next review meeting',type:'text',ph:'e.g. 10 Dec, 4 pm call'}];
+const qLabel=(q,c)=>c&&c.model==='lead'&&q.l2?q.l2:q.l;
+const qOn=(q,model)=>!q.only||!model||q.only===model;
+const filled=v=>Array.isArray(v)?v.length>0:v!=null&&String(v).trim()!=='';
+const qMissing=(list,obj,model)=>list.filter(q=>q.req&&qOn(q,model)&&!filled(obj[q.k]));
+function qField(pre,q,v,dis,c){const id=pre+q.k,L=esc(qLabel(q,c))+(q.req?'<span class="req" title="Required">*</span>':''),cls='f'+(q.wide||q.type==='long'&&q.wide?' wide':'')+(q.only?' q-'+q.only:''),D=dis?' disabled':'';
+ if(q.type==='long')return`<div class="${cls}${q.wide?' wide':''}" data-q="${id}"><label for="${id}">${L}</label><textarea id="${id}" placeholder="${esc(q.ph||'')}"${D}>${esc(v||'')}</textarea></div>`;
+ if(q.type==='select')return`<div class="${cls}" data-q="${id}"><label for="${id}">${L}</label><select id="${id}"${D}><option value="">Choose…</option>${q.o.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+ if(q.type==='seg')return`<div class="${cls} wide" data-q="${id}"><label>${L}</label><div class="seg h3">${q.o.map(o=>`<label><input type="radio" name="${id}" value="${esc(o)}"${o===v?' checked':''}${D}>${esc(o)}</label>`).join('')}</div></div>`;
+ if(q.type==='multi'){const a=Array.isArray(v)?v:[];return`<div class="${cls} wide" data-q="${id}"><label>${L}</label><div class="chips">${q.o.map(o=>`<label><input type="checkbox" name="${id}" value="${esc(o)}"${a.includes(o)?' checked':''}${D}>${esc(o)}</label>`).join('')}</div></div>`}
+ if(q.type==='rows'){const a=Array.isArray(v)?v:[];let r='';for(let i=0;i<q.max;i++){const row=a[i]||{};r+=`<div class="qrow">${q.f.map(f=>f.o?`<select id="${id}_${i}_${f.k}" aria-label="${esc(f.l)}"${D}><option value="">${esc(f.l)}…</option>${f.o.map(o=>`<option${o===row[f.k]?' selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input type="text" id="${id}_${i}_${f.k}" placeholder="${esc(f.l)}" value="${esc(row[f.k]||'')}" aria-label="${esc(f.l)}"${D}>`).join('')}</div>`}
+  return`<div class="${cls} wide" data-q="${id}"><label>${L}</label><div class="qrows">${r}</div></div>`}
+ const unit=q.type==='money'&&c?' ('+esc(c.currency)+')':'',it=q.type==='month'?'month':'text',im=q.type==='num'||q.type==='money'?' inputmode="decimal"':'';
+ return`<div class="${cls}" data-q="${id}"><label for="${id}">${esc(qLabel(q,c))}${unit}${q.req?'<span class="req" title="Required">*</span>':''}</label><input type="${it}" id="${id}"${im} placeholder="${esc(q.ph||'')}" value="${esc(v??'')}"${D}></div>`}
+function qRead(pre,list){const o={};list.forEach(q=>{const id=pre+q.k;let v;
+ if(q.type==='seg')v=(document.querySelector(`input[name="${id}"]:checked`)||{}).value||'';
+ else if(q.type==='multi')v=[...document.querySelectorAll(`input[name="${id}"]:checked`)].map(i=>i.value);
+ else if(q.type==='rows'){v=[];for(let i=0;i<q.max;i++){const row={};let any=0;q.f.forEach(f=>{const e=document.getElementById(`${id}_${i}_${f.k}`);const x=e?e.value.trim():'';if(x){row[f.k]=x;any=1}});if(any)v.push(row)}}
+ else{const e=document.getElementById(id);if(!e)return;v=e.value.trim();if((q.type==='num'||q.type==='money')&&v!==''){const n=num(v);v=n==null?'':n}}
+ if(filled(v))o[q.k]=v});return o}
+function qMark(pre,list,obj,model){list.forEach(q=>{const w=document.querySelector(`[data-q="${pre+q.k}"]`);if(w)w.classList.toggle('miss',!!(q.req&&qOn(q,model)&&!filled(obj[q.k])))})}
+const meter=(done,total,label)=>`<span class="meter${done>=total?' full':''}"><span class="bar"><i style="width:${total?Math.round(done/total*100):100}%"></i></span>${done} of ${total} ${label}</span>`;
+const svcQs=s=>[...COMMON_Q,...(SPEC_Q[s]||[])];
+const reqCount=(list,model)=>list.filter(q=>q.req&&qOn(q,model)).length;
+const briefSecs=c=>BRIEF.filter(x=>!x.svc||(c.services||[]).includes(x.svc));
+const briefPct=c=>{const all=briefSecs(c).flatMap(x=>x.q),b=c.brief||{},t=reqCount(all,c.model);return t?Math.round((t-qMissing(all,b,c.model).length)/t*100):100};
+const sheetAnswers=(cid,ym,s)=>{const sd=sdoc(cid,ym,s);return Object.assign({},sd&&sd.answers||{},{_notes:notesOf(cid,ym,s)})};
+const lines=t=>String(t||'').split(/\n+/).map(x=>x.replace(/^[-•*]\s*/,'').trim()).filter(Boolean);
+
 /* ---------- clients ---------- */
 const personSelect=(id,val,blank)=>`<select id="${id}"><option value="">${blank}</option>${team().map(p=>`<option value="${esc(p.id)}" data-uid="${esc(p.id)}"${p.id===val?' selected':''}>…</option>`).join('')}${val&&!members[val]?`<option value="${esc(val)}" selected data-uid="${esc(val)}">…</option>`:''}</select>`;
-function clientForm(c){c=c||{services:['cro','dev','seo','ads'],model:'ecom',currency:'INR',platform:'Shopify'};
- return `<div class="card" id="cform"><h3>${c.id?'Edit client':'Add a client'}</h3>
+function clientForm(c){c=c||{services:['cro','dev','seo','ads'],model:'ecom',currency:'INR',platform:'Shopify',brief:{}};const b=c.brief||{},tab=S.btab||'basics';
+ const tabs=[['basics','Basics & team',null],...BRIEF.map(x=>[x.id,x.t,x])],svcs=c.services||[];
+ const badge=x=>{if(!x)return'';const t=reqCount(x.q,c.model),m=qMissing(x.q,b,c.model).length;return t?`<i class="${m?'':'full'}">${m?m+' left':'✓'}</i>`:''};
+ return `<div class="card${svcs.map(v=>' has-'+v).join('')}" id="cform" data-model="${c.model==='lead'?'lead':'ecom'}"><h3><span>${c.id?'Edit client':'Add a client'}</span>${c.id?meter(Math.round(briefPct(c)),100,'% of brief done').replace(' of 100 ','').replace('% of brief','% of brief'):''}</h3>
+ <div class="btabs" role="tablist">${tabs.map(([id,t,x])=>`<button type="button" data-a="btab" data-t="${id}" ${x&&x.svc?`data-svc="${x.svc}"`:''} class="${id===tab?'on':''}" role="tab" aria-selected="${id===tab}">${t}${badge(x)}</button>`).join('')}</div>
+ <div class="bpane${tab==='basics'?' on':''}" data-pane="basics">
  <div class="grid">
   <div class="f"><label for="c_name">Client / brand name</label><input type="text" id="c_name" value="${esc(c.name||'')}" placeholder="e.g. Kaveri Home Store"></div>
   <div class="f"><label for="c_web">Website</label><input type="url" id="c_web" value="${esc(c.website||'')}" placeholder="https://"></div>
@@ -510,14 +708,15 @@ function clientForm(c){c=c||{services:['cro','dev','seo','ads'],model:'ecom',cur
  ${team().length?'':'<p class="muted" style="margin:0 0 10px">No teammates yet. Add people in GrowFast Teams → Admin → People.</p>'}
  <div class="assign">${SK.map(s=>`<label class="chk"><input type="checkbox" name="c_svc" value="${s}"${(c.services||[]).includes(s)?' checked':''}>${SVC[s]}</label>${personSelect('c_as_'+s,assignee(c,s),'Unassigned')}`).join('')}
  <span class="chk" style="border:0;padding-left:2px">Account manager</span>${personSelect('c_mgr',c.manager||'','No manager (an admin reviews)')}</div>
- <p class="muted" style="margin:10px 0 0">The account manager writes the highlights and next month's plan, and marks the report ready for the client.</p>
- <div class="row" style="margin-top:18px;justify-content:flex-start"><button class="btn pri" data-a="saveClient" data-id="${esc(c.id||'')}">${c.id?'Save changes':'Add client'}</button><button class="btn" data-a="cancelClient">Cancel</button></div></div>`}
+ <p class="muted" style="margin:10px 0 0">The account manager writes the highlights and next month's plan, and marks the report ready for the client.</p></div>
+ ${BRIEF.map(x=>`<div class="bpane${tab===x.id?' on':''}" data-pane="${x.id}"><div class="bhint">${esc(x.hint)}</div><div class="qgrid">${x.q.map(q=>qField('b_',q,b[q.k],false,c)).join('')}</div></div>`).join('')}
+ <div class="row" style="margin-top:18px;justify-content:flex-start"><button class="btn pri" data-a="saveClient" data-id="${esc(c.id||'')}">${c.id?'Save changes':'Add client'}</button><button class="btn" data-a="cancelClient">Cancel</button>${(()=>{const vis=tabs.filter(t=>!t[2]||!t[2].svc||svcs.includes(t[2].svc)),i=vis.findIndex(t=>t[0]===tab);return i>=0&&i<vis.length-1?`<button class="btn" data-a="btabNext">Next: ${vis[i+1][1]} ›</button>`:''})()}<span class="muted">Save any time. Questions marked <span class="req">*</span> fill the report.</span></div></div>`}
 function viewClients(){const L=live();
  let h=`<div class="panel"><div class="row"><div><h2>Clients · ${mLab(S.month)}</h2><p class="muted" style="margin:4px 0 0">${L.length} active clients</p></div>${isAdmin?`<button class="btn acc" data-a="newClient">+ Add client</button>`:''}</div>`;
  if(S.edit!==null&&isAdmin)h+=clientForm(S.edit==='new'?null:clients.find(c=>c.id===S.edit));
  if(!L.length&&S.edit===null)h+=`<div class="empty">${blob}<h2>${isAdmin?'Add your first client':'No clients yet'}</h2><p>Each client gets a monthly sheet for each service you deliver, a responsible person for each, and a report you can send every month and quarter.</p>${isAdmin?'<button class="btn acc" data-a="newClient">+ Add client</button>':''}</div>`;
  if(L.length)h+=`<div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Client</th><th>Services · responsible</th><th>${mLab(S.month)}</th><th></th></tr></thead><tbody>${L.map(c=>{const sv=c.services||[],dn=sv.filter(s=>svcStatus(c,S.month,s)==='done').length,e=ent(c.id,S.month);
-  return `<tr><td><div class="cl-name">${ring(sv.length?dn/sv.length*100:0,e&&e.status==='ready'?'var(--done)':'var(--work)')}<div><b>${esc(c.name)}</b><div class="muted">${esc(c.platform||'')} · ${c.model==='lead'?'Lead gen':'E-commerce'} · ${esc(c.currency||'')}</div></div></div></td><td><div class="tags" style="flex-direction:column;align-items:flex-start;gap:3px">${sv.map(s=>`<span class="muted" style="font-size:13px;display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span class="sdot ${s}"></span><b style="color:var(--ink);font-weight:500">${esc(SVC[s]||s)}</b> · ${who(assignee(c,s))}</span>`).join('')}</div></td>
+  return `<tr><td><div class="cl-name">${ring(sv.length?dn/sv.length*100:0,e&&e.status==='ready'?'var(--done)':'var(--work)')}<div><b>${esc(c.name)}</b><div class="muted">${esc(c.platform||'')} · ${c.model==='lead'?'Lead gen':'E-commerce'} · ${esc(c.currency||'')}</div>${briefPct(c)<100?`<span class="chip draft" style="margin-top:4px">Brief ${briefPct(c)}% done</span>`:'<span class="chip ready" style="margin-top:4px">Brief complete</span>'}</div></div></td><td><div class="tags" style="flex-direction:column;align-items:flex-start;gap:3px">${sv.map(s=>`<span class="muted" style="font-size:13px;display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span class="sdot ${s}"></span><b style="color:var(--ink);font-weight:500">${esc(SVC[s]||s)}</b> · ${who(assignee(c,s))}</span>`).join('')}</div></td>
   <td>${e&&e.status==='ready'?'<span class="chip ready">Ready for client</span>':`<span class="chip ${dn?'draft':''}">${dn} of ${sv.length} done</span>`}</td>
   <td><div class="acts"><button class="btn sm" data-a="goEntry" data-id="${esc(c.id)}">Enter data</button><button class="btn sm" data-a="goReport" data-id="${esc(c.id)}">Report</button>${isAdmin?`<button class="btn sm" data-a="editClient" data-id="${esc(c.id)}">Edit</button>${S.confirm==='c'+c.id?`<button class="btn sm danger" data-a="archive" data-id="${esc(c.id)}">Confirm archive</button>`:`<button class="btn sm danger" data-a="askArchive" data-id="${esc(c.id)}">Archive</button>`}`:''}</div></td></tr>`}).join('')}</tbody></table></div>`;
  return h+'</div>'}
@@ -526,11 +725,18 @@ function viewClients(){const L=live();
 let formKey='',dirty=false;
 function fillForm(){const c=curClient();if(!c)return;const md=monthData(c.id,S.month)||{m:{}},e=ent(c.id,S.month)||{};
  BASE.forEach(d=>{const i=document.getElementById('f_'+d.k);if(i)i.value=md.m[d.k]??''});
- SK.forEach(s=>{const t=document.getElementById('n_'+s);if(t)t.value=notesOf(c.id,S.month,s);const dn=document.getElementById('d_'+s);if(dn){const sd=sdoc(c.id,S.month,s);dn.checked=!!(sd&&sd.done)}
+ SK.forEach(s=>{if((c.services||[]).includes(s))qSet('q_'+s+'_',svcQs(s),sheetAnswers(c.id,S.month,s));const dn=document.getElementById('d_'+s);if(dn){const sd=sdoc(c.id,S.month,s);dn.checked=!!(sd&&sd.done)}
   const ch=document.getElementById('st_'+s);if(ch)ch.innerHTML=chip(svcStatus(c,S.month,s))});
- $('#f_hl')&&($('#f_hl').value=e.highlights||'');$('#f_next')&&($('#f_next').value=e.next||'');
+ if($('#card_sum'))qSet('q_sum_',SUM_Q,Object.assign({},e.answers||{},{_hl:e.highlights||'',_next:e.next||''}));
  document.querySelectorAll('input[name=f_st]').forEach(r=>r.checked=r.value===(e.status||'draft'));
- dirty=false;liveCalc();savedLine()}
+ dirty=false;liveCalc();savedLine();meters()}
+function qSet(pre,list,obj){list.forEach(q=>{const id=pre+q.k,v=obj[q.k];
+ if(q.type==='seg'||q.type==='multi'){const a=Array.isArray(v)?v:[v];document.querySelectorAll(`input[name="${id}"]`).forEach(i=>i.checked=a.includes(i.value))}
+ else if(q.type==='rows'){const a=Array.isArray(v)?v:[];for(let i=0;i<q.max;i++)q.f.forEach(f=>{const e=document.getElementById(`${id}_${i}_${f.k}`);if(e)e.value=(a[i]&&a[i][f.k])||''})}
+ else{const e=document.getElementById(id);if(e)e.value=v??''}})}
+function meters(){const c=curClient();if(!c)return;
+ (c.services||[]).forEach(s=>{const el=document.getElementById('m_'+s);if(!el)return;const L=svcQs(s),o=qRead('q_'+s+'_',L),t=reqCount(L,c.model);el.innerHTML=meter(t-qMissing(L,o,c.model).length,t,'required answered')});
+ const ms=$('#m_sum');if(ms){const o=qRead('q_sum_',SUM_Q),t=reqCount(SUM_Q);ms.innerHTML=meter(t-qMissing(SUM_Q,o).length,t,'required answered')}}
 function readSvc(s){const m={};BASE.forEach(d=>{if(d.s!==s)return;const i=document.getElementById('f_'+d.k);if(i){const v=num(i.value);if(v!=null)m[d.k]=v}});return m}
 function liveCalc(){const c=curClient();if(!c)return;const m={};SK.forEach(s=>Object.assign(m,readSvc(s)));const o=aggregate([{m}]);
  SK.forEach(s=>{const box=document.getElementById('calc_'+s);if(box)box.innerHTML=CALC.filter(d=>d.s===s&&applies(d,c)).map(d=>`<span>${esc(lab(d,c))}: <b>${fmt(o[d.k],d.u,c.currency)}</b></span>`).join('')})}
@@ -542,19 +748,20 @@ async function savedLine(){const el=$('#saved');if(!el)return;const c=curClient(
 function viewEntry(){const c=curClient();
  if(!c)return `<div class="panel empty"><h2>No client selected</h2><p>Add a client first, then come back here to enter their monthly numbers.</p><button class="btn acc" data-a="go" data-v="clients">Go to clients</button></div>`;
  const prev=monthData(c.id,addM(S.month,-1)),anyEdit=SK.some(s=>(c.services||[]).includes(s)&&canSvc(c,s))||canSum(c);
- let h=`<div class="panel"><div class="row"><div><h2>${esc(c.name)} · ${mLab(S.month)}</h2><p class="muted" style="margin:4px 0 0">Fill in your part from GA4, Search Console, PageSpeed, Google Ads or Meta Ads Manager, then tick "My part is done". Due by ${dueLab(S.month)}.</p></div></div>`;
+ const B=c.brief||{},ctx=[B.goal&&'Goal: '+B.goal,B.t_rev&&'Revenue target '+fmt(num(B.t_rev),'m',c.currency),B.t_conv&&(c.model==='lead'?'Leads':'Orders')+' target '+fmt(num(B.t_conv),'n'),B.focus&&B.focus.length&&'Client cares about: '+B.focus.join(', ')].filter(Boolean);
+ let h=`<div class="panel"><div class="row"><div><h2>${esc(c.name)} · ${mLab(S.month)}</h2>${ctx.length?`<p class="muted" style="margin:6px 0 0"><b style="color:var(--ink)">Keep in mind:</b> ${esc(ctx.join(' · '))}</p>`:''}<details class="briefview" style="margin-top:8px"><summary>View client brief (${briefPct(c)}% complete)</summary>${briefSecs(c).map(x=>{const rows=x.q.filter(q=>qOn(q,c.model)&&filled(B[q.k]));return rows.length?`<div class="sub">${esc(x.t)}</div><dl>${rows.map(q=>{let v=B[q.k];if(q.type==='rows')v=v.map(r=>Object.values(r).join(' · ')).join('; ');else if(Array.isArray(v))v=v.join(', ');else if(q.type==='money')v=fmt(num(v),'m',c.currency);return`<dt>${esc(qLabel(q,c))}</dt><dd>${esc(v)}</dd>`}).join('')}</dl>`:''}).join('')||'<p class="muted">No brief yet. An admin can fill it in from Clients → Edit.</p>'}</details><p class="muted" style="margin:4px 0 0">Add your numbers, answer the monthly questions, then tick "My part is done". Questions marked <span class="req">*</span> are needed before you can finish. Due by ${dueLab(S.month)}.</p></div></div>`;
  
  for(const s of c.services||[]){if(!SVC[s])continue;const ed=canSvc(c,s),dis=ed?'':'disabled',defs=BASE.filter(d=>d.s===s&&applies(d,c));let g='';
-  const sdn=sdoc(c.id,S.month,s);h+=`<div class="card${S.focus===s?' focus':''}${sdn&&sdn.done?' done':''}" data-s="${s}" id="card_${s}"><h3><span>${SVC[s]}</span><span style="display:flex;gap:10px;align-items:center;font-weight:400;font-size:14px">${who(assignee(c,s),'Responsible: ')}<span id="st_${s}"></span></span></h3>
-  ${!ed&&canWrite?`<p class="muted" style="margin:-4px 0 10px">Read-only: this part belongs to the responsible person.</p>`:''}<div class="grid">`+defs.map(d=>{const sub=d.g!==g?`<div class="sub">${d.g}</div>`:'';g=d.g;const pv=prev&&prev.m[d.k];
+  const sdn=sdoc(c.id,S.month,s);const BB=c.brief||{},warn=s==='ads'&&(BB.claimsAvoid||BB.regulated==='Yes')?`<div class="note" style="margin:0 0 12px"><b>Compliance:</b> ${BB.regulated==='Yes'?'Sensitive product category. ':''}${BB.claimsAvoid?'Avoid: '+esc(BB.claimsAvoid):'Check claims before launching ads.'}${BB.avoid?'<br><b>Do not advertise:</b> '+esc(BB.avoid):''}</div>`:'';h+=`<div class="card${S.focus===s?' focus':''}${sdn&&sdn.done?' done':''}" data-s="${s}" id="card_${s}"><h3><span>${SVC[s]}</span><span style="display:flex;gap:10px;align-items:center;font-weight:400;font-size:14px">${who(assignee(c,s),'Responsible: ')}<span id="st_${s}"></span></span></h3>
+  ${!ed&&canWrite?`<p class="muted" style="margin:-4px 0 10px">Read-only: this part belongs to the responsible person.</p>`:''}${warn}<div class="grid">`+defs.map(d=>{const sub=d.g!==g?`<div class="sub">${d.g}</div>`:'';g=d.g;const pv=prev&&prev.m[d.k];
    return sub+`<div class="f"><label for="f_${d.k}">${esc(lab(d,c))}${d.u==='m'?' ('+esc(c.currency)+')':d.u==='p'?' (%)':''}</label><input inputmode="decimal" id="f_${d.k}" autocomplete="off" ${dis}><span class="hint">${d.h?d.h+' · ':''}${pv!=null?'last month '+fmt(num(pv),d.u,c.currency):''}</span></div>`}).join('')+
-   `</div><div class="calc" id="calc_${s}"></div><div class="f" style="margin-top:14px"><label for="n_${s}">What we did this month</label><textarea id="n_${s}" placeholder="e.g. Redesigned product page gallery, added sticky add-to-cart on mobile" ${dis}></textarea></div>
+   `</div><div class="calc" id="calc_${s}"></div>
+   <div class="qsec"><h4><span>Monthly update</span><span id="m_${s}"></span></h4><div class="qgrid">${svcQs(s).map(q=>qField('q_'+s+'_',q,'',!ed,c)).join('')}</div></div>
    <div class="seg" style="margin-top:14px"><label class="donebox"><input type="checkbox" id="d_${s}" ${dis}>My part is done for ${mLab(S.month)}</label></div></div>`}
  if(!(c.services||[]).length)h+=`<div class="note" style="margin-top:16px">This client has no services selected yet.</div>`;
  const es=canSum(c),dis2=es?'':'disabled';
- h+=`<div class="card" data-s="sum" id="card_sum"><h3><span>Summary for the client</span><span style="font-weight:400;font-size:14px">${c.manager?who(c.manager,'Account manager: '):'<span class="muted">Reviewed by an admin</span>'}</span></h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-  <div class="f"><label for="f_hl">Highlights and wins</label><textarea id="f_hl" placeholder="e.g. Best revenue month this year; mobile conversion rate up after checkout redesign" ${dis2}></textarea></div>
-  <div class="f"><label for="f_next">Plan for next month</label><textarea id="f_next" placeholder="e.g. Launch new collection landing page, test free-shipping banner" ${dis2}></textarea></div></div>
+ h+=`<div class="card" data-s="sum" id="card_sum"><h3><span>Summary for the client</span><span style="font-weight:400;font-size:14px">${c.manager?who(c.manager,'Account manager: '):'<span class="muted">Reviewed by an admin</span>'}</span></h3><div class="qgrid">
+  ${SUM_Q.map(q=>qField('q_sum_',q,'',!es,c)).join('')}</div><div style="margin-top:10px" id="m_sum"></div>
   <div class="sub">Report status</div><div class="seg"><label><input type="radio" name="f_st" value="draft" ${dis2}>Draft, still collecting</label><label class="donebox"><input type="radio" name="f_st" value="ready" ${dis2}>Ready for client</label></div></div>
  <div class="sticky"><span class="muted" id="saved"></span><div class="acts"><button class="btn" data-a="go" data-v="report">Preview report</button>${anyEdit?'<button class="btn pri" data-a="saveEntry">Save</button>':''}</div></div></div>`;
  return h}
@@ -569,18 +776,48 @@ function buildReport(){const c=curClient();if(!c)return null;const Q=S.period===
  const multi=f=>months.map(m=>{const v=f(m);return v?(Q?mLab(m)+':\n':'')+v:''}).filter(Boolean).join('\n\n');
  const notes={};SK.forEach(s=>notes[s]=multi(m=>notesOf(c.id,m,s)));
  const lastE=[...months].reverse().map(m=>ent(c.id,m)).find(e=>e&&e.next);
- return{c,Q,months,label:Q?qLab(S.month):mLab(S.month),range:Q?mLab(months[0])+' – '+mLab(end):'',prevLabel:Q?qLab(prevM[0]):mLab(prevM[0]),cur,prev,trend,pk,notes,hl:multi(m=>{const e=ent(c.id,m);return e&&e.highlights}),next:lastE?lastE.next:'',has:list.length>0,missing:months.filter(m=>!monthData(c.id,m))}}
+ const ans={};SK.forEach(s=>{ans[s]=months.map(m=>({m,a:(sdoc(c.id,m,s)||{}).answers||{}}))});
+ const sumA=months.map(m=>({m,a:(ent(c.id,m)||{}).answers||{}}));
+ const latest=(arr,k)=>{for(let i=arr.length-1;i>=0;i--){const v=arr[i].a[k];if(filled(v))return v}return''};
+ const joinA=(arr,k)=>arr.map(x=>{const v=x.a[k];return filled(v)?(Q?mLab(x.m)+':\n':'')+v:''}).filter(Boolean).join('\n\n');
+ const allRows=(arr,k)=>arr.flatMap(x=>Array.isArray(x.a[k])?x.a[k]:[]);
+ const needs=[];SK.forEach(s=>{if((c.services||[]).includes(s))lines(latest(ans[s],'clientNeeds')).forEach(l=>{if(!/^(nothing|none|n\/a|-)\.?$/i.test(l))needs.push(l)})});lines(latest(sumA,'clientReq')).forEach(l=>{if(!/^(nothing|none|n\/a|-)\.?$/i.test(l)&&!needs.includes(l))needs.push(l)});
+ return{c,Q,months,label:Q?qLab(S.month):mLab(S.month),range:Q?mLab(months[0])+' – '+mLab(end):'',prevLabel:Q?qLab(prevM[0]):mLab(prevM[0]),cur,prev,trend,pk,notes,hl:multi(m=>{const e=ent(c.id,m);return e&&e.highlights}),next:lastE?lastE.next:'',has:list.length>0,missing:months.filter(m=>!monthData(c.id,m)),ans,sumA,latest,joinA,allRows,needs,overall:latest(sumA,'overall'),risks:latest(sumA,'risks'),meeting:latest(sumA,'meeting')}}
+const TGT={revenue:['t_rev',1],conversions:['t_conv',1],cr:['t_cr',0],roas:['t_roas',0],cpa:['t_cpa',0],orgSessions:['t_org',1]};
+const BSL={sessions:'b_sessions',conversions:'b_conv',revenue:'b_rev',cr:'b_cr',psMobile:'b_ps',orgSessions:'b_org',roas:'b_roas',cpa:'b_cpa'};
+const hChip=h=>h?`<span class="r-health ${HCLS[h]||''}">${esc(h)}</span>`:'';
+const linkList=t=>lines(t).filter(l=>/^https:\/\//i.test(l)).map(l=>`<li><a href="${esc(l)}" target="_blank" rel="noopener">${esc(l.replace(/^https:\/\//,'').slice(0,70))}</a></li>`).join('');
+const blk=(t,v)=>filled(v)?`<div class="r-blk"><b class="t">${t}</b><p>${esc(v)}</p></div>`:'';
+const bul=(t,v)=>{const L=lines(v);return L.length?`<div class="r-blk"><b class="t">${t}</b><ul class="r-list">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''};
 function reportHTML(R){const c=R.c,cc=c.currency;
  const kp=(KPI[c.model]||KPI.ecom).map(k=>BY[k]).filter(d=>applies(d,c)&&R.cur[d.k]!=null).slice(0,6);
- let h=`<div class="r-head"><div>${logoOK()?`<img class="r-logo" alt="" src="${logoSrc()}">`:''}<div class="r-ag">${esc(settings.name||'Your agency')} · ${R.Q?'Quarterly review':'Monthly performance report'}</div><div class="r-cl">${esc(c.name)}</div></div><div class="r-pd"><b>${esc(R.label)}</b>${R.range?esc(R.range)+' · ':''}compared with ${esc(R.prevLabel)}</div></div>`;
- if(kp.length)h+=`<div class="r-kpis">${kp.map(d=>{const x=delta(R.cur[d.k],R.prev[d.k],d);return`<div class="r-k"><div class="r-kl">${esc(lab(d,c))}</div><div class="r-kv">${fmt(R.cur[d.k],d.u,cc)}</div><div class="r-d ${x.c}">${x.t?esc(x.t)+' vs '+esc(R.prevLabel):'&nbsp;'}</div></div>`}).join('')}</div>`;
+ let h=`<div class="r-head"><div>${logoOK()?`<img class="r-logo" alt="" src="${logoSrc()}">`:''}<div class="r-ag">${esc(settings.name||'Your agency')} · ${R.Q?'Quarterly review':'Monthly performance report'}</div><div class="r-cl">${esc(c.name)}${hChip(R.overall)}</div></div><div class="r-pd"><b>${esc(R.label)}</b>${R.range?esc(R.range)+' · ':''}compared with ${esc(R.prevLabel)}</div></div>`;
+ if(kp.length)h+=`<div class="r-kpis">${kp.map(d=>{const x=delta(R.cur[d.k],R.prev[d.k],d);const b=c.brief||{},n=R.months.length,v=R.cur[d.k];let extra='';
+  const tg=TGT[d.k];if(tg&&filled(b[tg[0]])){const tv=num(b[tg[0]])*(tg[1]?n:1);if(tv){const pct=d.b<0?(v<=tv?100:Math.max(0,tv/v*100)):Math.min(100,v/tv*100);extra+=`<div class="r-tgt">Target <b>${fmt(tv,d.u,cc)}</b> · ${d.b<0?(v<=tv?'on target':'above target'):Math.round(v/tv*100)+'% there'}</div><div class="r-meter"><i style="width:${pct.toFixed(0)}%"></i></div>`}}
+  const bk=BSL[d.k];if(bk&&filled(b[bk])){const bv=num(b[bk]),per=tg&&tg[1]||['sessions','conversions','revenue','orgSessions'].includes(d.k)?v/n:v,y=delta(per,bv,d);if(y.t)extra+=`<div class="r-tgt"><span class="r-d ${y.c}">${esc(y.t)}</span> since we started${b.b_month?' ('+esc(mLab(b.b_month))+')':''}</div>`}
+  return`<div class="r-k"><div class="r-kl">${esc(lab(d,c))}</div><div class="r-kv">${fmt(v,d.u,cc)}</div><div class="r-d ${x.c}">${x.t?esc(x.t)+' vs '+esc(R.prevLabel):'&nbsp;'}</div>${extra}</div>`}).join('')}</div>`;
  const mx=Math.max(...R.trend.map(t=>t.v||0),0);
  if(mx>0){const d=BY[R.pk];h+=`<div class="r-trend"><div class="r-cap">${esc(lab(d,c))}, last 6 months</div><div class="r-cols">${R.trend.map(t=>`<div class="r-col ${t.cur?'cur':''}"><span class="r-v">${t.v!=null?fmt(t.v,d.u,cc):''}</span><span class="r-bar" style="height:${((t.v||0)/mx*78).toFixed(1)}%"></span></div>`).join('')}</div><div class="r-ml">${R.trend.map(t=>`<span>${MN[+t.m.slice(5)-1]}</span>`).join('')}</div></div>`}
  if(R.hl||R.next)h+=`<div class="r-two">${R.hl?`<div class="r-box"><h4>Highlights</h4><p>${esc(R.hl)}</p></div>`:''}${R.next?`<div class="r-box"><h4>Plan for ${R.Q?'next quarter':'next month'}</h4><p>${esc(R.next)}</p></div>`:''}</div>`;
- for(const s of c.services||[]){if(!SVC[s])continue;const rows=ALL.filter(d=>d.s===s&&applies(d,c)&&(R.cur[d.k]!=null||R.prev[d.k]!=null));if(!rows.length&&!R.notes[s])continue;
-  h+=`<div class="r-sec"><h3>${SVC[s]}</h3>`;
+ if(R.needs.length)h+=`<div class="r-need"><h4>What we need from you</h4><ul>${R.needs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+ if(R.risks||R.meeting)h+=`<div class="r-grid2">${blk('Risks we are watching',R.risks)}${blk('Next review meeting',R.meeting)}</div>`;
+ for(const s of c.services||[]){if(!SVC[s])continue;const rows=ALL.filter(d=>d.s===s&&applies(d,c)&&(R.cur[d.k]!=null||R.prev[d.k]!=null)),A=R.ans[s],hasA=A.some(x=>Object.keys(x.a).length);if(!rows.length&&!R.notes[s]&&!hasA)continue;
+  h+=`<div class="r-sec"><h3>${SVC[s]}${hChip(R.latest(A,'health'))}</h3>`;
   if(rows.length)h+=`<div class="scroll"><table class="r-t"><thead><tr><th>Metric</th><th class="n">${esc(R.label)}</th><th class="n">${esc(R.prevLabel)}</th><th class="n">Change</th></tr></thead><tbody>${rows.map(d=>{const x=delta(R.cur[d.k],R.prev[d.k],d);return`<tr><td>${esc(lab(d,c))}</td><td class="n"><b>${fmt(R.cur[d.k],d.u,cc)}</b></td><td class="n">${fmt(R.prev[d.k],d.u,cc)}</td><td class="n"><span class="r-d ${x.c}">${esc(x.t||'—')}</span></td></tr>`}).join('')}</tbody></table></div>`;
-  if(R.notes[s])h+=`<div class="r-notes"><b>What we did</b><p>${esc(R.notes[s])}</p></div>`;h+=`</div>`}
+  h+=`<div class="r-grid2">${R.Q?blk('What we completed',R.notes[s]):bul('What we completed',R.notes[s])}${blk('Results',R.joinA(A,'impact'))}</div>`;
+  const sp=[];
+  if(s==='cro'){sp.push(blk('Pages and flows changed',R.joinA(A,'pages')),blk('What visitor recordings showed',R.joinA(A,'insights')))}
+  if(s==='dev'){sp.push(bul('Features shipped',R.joinA(A,'features')),bul('Bugs fixed',R.joinA(A,'bugs')),blk('Speed improvements',R.joinA(A,'speedWork')))}
+  if(s==='seo'){sp.push(bul('Content published',R.joinA(A,'content')),blk('Keyword movement',R.joinA(A,'kwWins')),blk('Technical fixes',R.joinA(A,'tech')),blk('Best performing post',R.joinA(A,'bestPost')))}
+  if(s==='ads'){sp.push(blk('Best campaign',R.joinA(A,'bestCamp')),blk('Weakest campaign and our fix',R.joinA(A,'worstCamp')),blk('Creatives and audiences tested',R.joinA(A,'creatives')),blk('Budget changes',R.joinA(A,'budgetChange')))}
+  const spH=sp.join('');if(spH)h+=`<div class="r-grid2">${spH}</div>`;
+  if(s==='seo'){const sum=k=>A.reduce((t,x)=>t+(num(x.a[k])||0),0),p=sum('posts'),bl=sum('backlinks');if(p||bl)h+=`<div class="r-stat">${p?`<div><b>${p}</b>social posts</div>`:''}${bl?`<div><b>${bl}</b>new backlinks</div>`:''}</div>`}
+  if(s==='dev'){const mt=[...new Set(A.flatMap(x=>Array.isArray(x.a.maint)?x.a.maint:[]))];if(mt.length)h+=`<div class="r-blk" style="margin-top:12px"><b class="t">Maintenance done</b><div class="r-ticks">${mt.map(x=>`<span>✓ ${esc(x)}</span>`).join('')}</div></div>`}
+  if(s==='cro'){const T=R.allRows(A,'tests');if(T.length)h+=`<div class="scroll" style="margin-top:12px"><table class="r-t"><thead><tr><th>A/B test</th><th>Result</th><th>Status</th></tr></thead><tbody>${T.map(r=>`<tr><td>${esc(r.name||'')}</td><td>${esc(r.result||'')}</td><td>${esc(r.status||'')}</td></tr>`).join('')}</tbody></table></div>`}
+  if(s==='ads'){const T=R.allRows(A,'campaigns');if(T.length)h+=`<div class="scroll" style="margin-top:12px"><table class="r-t"><thead><tr><th>Campaign</th><th>Platform</th><th>Change</th><th>Why / result</th></tr></thead><tbody>${T.map(r=>`<tr><td>${esc(r.name||'')}</td><td>${esc(r.platform||'')}</td><td>${esc(r.action||'')}</td><td>${esc(r.note||'')}</td></tr>`).join('')}</tbody></table></div>`}
+  const nx=R.latest(A,'nextPlan'),ch=R.joinA(A,'issues');h+=`<div class="r-grid2">${/^(none|nothing|no)\.?$/i.test(String(ch).trim())?'':blk('Challenges',ch)}${bul(R.Q?'Next quarter':'Next month',nx)}</div>`;
+  const lk=A.map(x=>x.a.links||'').join('\n'),ll=linkList(lk);if(ll)h+=`<div class="r-blk r-links" style="margin-top:12px"><b class="t">Resources</b><ul class="r-list">${ll}</ul></div>`;
+  h+=`</div>`}
  h+=`<div class="r-foot">Sources: Google Analytics 4, Google Search Console, PageSpeed Insights, Google Ads and Meta Ads Manager, as entered by ${esc(settings.name||'the agency')}. ${R.Q?'Quarter totals add up monthly figures; rates are monthly averages; rankings and speed show the latest month.':''}</div>`;
  return h}
 function viewReport(){const R=buildReport();
@@ -600,12 +837,13 @@ function exportHtml(R){const css=[...document.styleSheets].flatMap(s=>{try{retur
 :root{--ink:#1B1A3A;--mute:#6E6A92;--line:#E4E0F7;--soft:#ECE9FB;--acc:#5B4BFF;--good:#19B26B;--bad:#F43F6E;--panel:#fff;--display:"Bricolage Grotesque",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#F4F2FF;font:15px/1.55 "Instrument Sans",system-ui,sans-serif;color:var(--ink)}.page{max-width:960px;margin:32px auto;background:#fff;border-radius:24px;box-shadow:0 1px 0 #E4E0F7;padding:clamp(20px,4vw,48px)}.scroll{overflow-x:auto}@media print{body{background:#fff}.page{margin:0;border-radius:0}}
 ${css}</style></head><body><div class="page r">${reportHTML(R)}</div></body></html>`}
 function exportCsv(R){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Client','Month','Service','Metric','Value']];
- for(const m of R.months){const o=aggregate([monthData(R.c.id,m)]);for(const d of ALL)if(applies(d,R.c)&&o[d.k]!=null)rows.push([R.c.name,m,SVC[d.s],lab(d,R.c),+o[d.k].toFixed(4)])}
+ for(const m of R.months){const o=aggregate([monthData(R.c.id,m)]);for(const d of ALL)if(applies(d,R.c)&&o[d.k]!=null)rows.push([R.c.name,m,SVC[d.s],lab(d,R.c),+o[d.k].toFixed(4)]);
+  (R.c.services||[]).forEach(s=>{const a=sheetAnswers(R.c.id,m,s);svcQs(s).forEach(q=>{let v=a[q.k];if(!filled(v))return;if(q.type==='rows')v=v.map(r=>Object.values(r).join(' / ')).join('; ');else if(Array.isArray(v))v=v.join('; ');rows.push([R.c.name,m,SVC[s],qLabel(q,R.c),v])})})}
  return rows.map(r=>r.map(q).join(',')).join('\n')}
 function summaryText(R){const c=R.c,kp=(KPI[c.model]||KPI.ecom).map(k=>BY[k]).filter(d=>applies(d,c)&&R.cur[d.k]!=null).slice(0,6);
  let t=`${c.name}: ${R.Q?'quarterly':'monthly'} performance summary, ${R.label}\n\n`;
  kp.forEach(d=>{const x=delta(R.cur[d.k],R.prev[d.k],d);t+=`• ${lab(d,c)}: ${fmt(R.cur[d.k],d.u,c.currency)}${x.t?` (${x.t} vs ${R.prevLabel})`:''}\n`});
- if(R.hl)t+=`\nHighlights\n${R.hl}\n`;if(R.next)t+=`\nPlan for ${R.Q?'next quarter':'next month'}\n${R.next}\n`;
+ if(R.overall)t+=`\nOverall: ${R.overall}\n`;if(R.hl)t+=`\nHighlights\n${R.hl}\n`;if(R.needs.length)t+=`\nWhat we need from you\n${R.needs.map(x=>'• '+x).join('\n')}\n`;if(R.next)t+=`\nPlan for ${R.Q?'next quarter':'next month'}\n${R.next}\n`;
  t+=`\nThe full report is attached.\n\n${settings.name||''}`;return t.trim()}
 function save(name,data){const type=name.endsWith('.csv')?'text/csv':'text/html';const url=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Downloaded '+name)}
 
@@ -624,13 +862,15 @@ let warned=false;const leave=()=>{if(S.view!=='entry'||!dirty||warned){warned=fa
 
 async function saveEntry(btn){const c=curClient();if(!c||!db)return;btn.disabled=true;let n=0,party=0;const at=new Date().toISOString();
  try{for(const s of c.services||[]){if(!SVC[s]||!canSvc(c,s))continue;const old=sdoc(c.id,S.month,s);
-   let m=readSvc(s);const notes=(document.getElementById('n_'+s)||{}).value||'',done=!!(document.getElementById('d_'+s)||{}).checked;
-   const base=old?{m:old.m||{},notes:old.notes||'',done:!!old.done}:(()=>{const e=ent(c.id,S.month),lm={};BASE.forEach(d=>{if(d.s===s&&e&&e.m&&e.m[d.k]!=null)lm[d.k]=e.m[d.k]});return{m:lm,notes:(e&&e.notes&&e.notes[s])||'',done:false}})();
-   const changed=JSON.stringify(base.m)!==JSON.stringify(m)||base.notes!==notes.trim()||base.done!==done;
-   if(!changed||(!old&&!Object.keys(m).length&&!notes.trim()&&!done))continue;
-   if(done&&!base.done)party=1;await must(sb.from('report_sheets').upsert({client_id:c.id,month:S.month,service:s,metrics:m,notes:notes.trim(),done}));n++}
-  if(canSum(c)){const e=ent(c.id,S.month)||{},hl=$('#f_hl').value.trim(),nx=$('#f_next').value.trim(),st=(document.querySelector('input[name=f_st]:checked')||{}).value||'draft';
-   if((e.highlights||'')!==hl||(e.next||'')!==nx||(e.status||'draft')!==st){if(st==='ready'&&e.status!=='ready')party=2;await must(sb.from('report_summaries').upsert({client_id:c.id,month:S.month,highlights:hl,next_plan:nx,status:st}));n++}}
+   let m=readSvc(s);const ans=qRead('q_'+s+'_',svcQs(s)),notes=ans._notes||'';delete ans._notes;let done=!!(document.getElementById('d_'+s)||{}).checked;
+   if(done&&qMissing(svcQs(s),{...ans,_notes:notes},c.model).length)done=false;
+   const base=old?{m:old.m||{},notes:old.notes||'',done:!!old.done,a:old.answers||{}}:{m:{},notes:'',done:false,a:{}};
+   const changed=JSON.stringify(base.m)!==JSON.stringify(m)||base.notes!==notes||base.done!==done||JSON.stringify(base.a)!==JSON.stringify(ans);
+   if(!changed||(!old&&!Object.keys(m).length&&!notes&&!done&&!Object.keys(ans).length))continue;
+   if(done&&!base.done)party=1;await must(sb.from('report_sheets').upsert({client_id:c.id,month:S.month,service:s,metrics:m,notes,done,answers:ans}));n++}
+  if(canSum(c)){const e=ent(c.id,S.month)||{},sa=qRead('q_sum_',SUM_Q),hl=sa._hl||'',nx=sa._next||'';delete sa._hl;delete sa._next;let st=(document.querySelector('input[name=f_st]:checked')||{}).value||'draft';
+   if(st==='ready'&&qMissing(SUM_Q,{...sa,_hl:hl,_next:nx}).length)st='draft';
+   if((e.highlights||'')!==hl||(e.next||'')!==nx||(e.status||'draft')!==st||JSON.stringify(e.answers||{})!==JSON.stringify(sa)){if(st==='ready'&&e.status!=='ready')party=2;await must(sb.from('report_summaries').upsert({client_id:c.id,month:S.month,highlights:hl,next_plan:nx,status:st,answers:sa}));n++}}
   dirty=false;if(n)await Promise.all([loadT('sheets'),loadT('summaries')]);if(party)confetti(btn);toast(!n?'No changes to save':party===2?'Report is ready for '+c.name+'!':party?yay()+' Your part for '+c.name+' is done.':'Saved '+c.name+' · '+mLab(S.month))}
  catch(e){toast(errText(e))}
  btn.disabled=false}
@@ -649,16 +889,18 @@ document.addEventListener('click',async ev=>{
  if(a==='go'){if(!leave())return;go(t.dataset.v)}
  else if(a==='goEntry'||a==='goReport'){if(!leave())return;S.cid=id;remember();go(a==='goEntry'?'entry':'report')}
  else if(a==='openTask'){S.cid=id;S.focus=t.dataset.s;remember();formKey='';go('entry')}
- else if(a==='newClient'){S.edit='new';render();$('#c_name')&&$('#c_name').focus()}
- else if(a==='editClient'){S.edit=id;render();const f=$('#cform');f&&f.scrollIntoView({behavior:'smooth',block:'start'})}
- else if(a==='cancelClient'){S.edit=null;render()}
+ else if(a==='newClient'){S.edit='new';S.btab='basics';render();$('#c_name')&&$('#c_name').focus()}
+ else if(a==='editClient'){S.edit=id;S.btab='basics';render();const f=$('#cform');f&&f.scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(a==='cancelClient'){S.edit=null;S.btab='basics';render()}
+ else if(a==='btab'||a==='btabNext'){const svcOn=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value)),order=['basics',...BRIEF.filter(x=>!x.svc||svcOn.has(x.svc)).map(x=>x.id)];const nt=a==='btab'?t.dataset.t:order[Math.min(order.length-1,order.indexOf(S.btab||'basics')+1)];S.btab=nt;document.querySelectorAll('.bpane').forEach(p=>p.classList.toggle('on',p.dataset.pane===nt));document.querySelectorAll('.btabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===nt);b.setAttribute('aria-selected',b.dataset.t===nt)});const nb=$('[data-a=btabNext]');if(nb){const i=order.indexOf(nt);if(i>=order.length-1)nb.remove();else nb.textContent='Next: '+BRIEF.find(x=>x.id===order[i+1]).t+' ›'}$('#cform').scrollIntoView({behavior:'smooth',block:'start'})}
  else if(a==='askArchive'){S.confirm='c'+id;render()}
  else if(a==='archive'){S.confirm=null;try{await must(sb.from('report_clients').update({archived:true}).eq('id',id));await loadT('clients');toast('Client archived')}catch(e){toast(errText(e))}}
  else if(a==='saveClient'){const name=$('#c_name').value.trim();if(!name){toast('Add a client name');$('#c_name').focus();return}
   const services=[...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value),assign={};SK.forEach(s=>{const v=$('#c_as_'+s).value;if(v)assign[s]=v});
   const data={name,website:$('#c_web').value.trim(),platform:$('#c_plat').value,currency:$('#c_cur').value,model:(document.querySelector('input[name=c_model]:checked')||{}).value||'ecom',services,assign,manager:$('#c_mgr').value||'',archived:false};
   data.manager=data.manager||null;
-  t.disabled=true;try{if(id){await must(sb.from('report_clients').update(data).eq('id',id))}else{const r=await must(sb.from('report_clients').insert(data).select('id').single());S.cid=r.id;remember()}await loadT('clients');S.edit=null;toast(id?'Client updated':'Welcome aboard, '+name+'!');render()}catch(e){t.disabled=false;toast(errText(e))}}
+  const old=id&&clients.find(x=>x.id===id),brief=Object.assign({},old&&old.brief||{});BRIEF.forEach(x=>x.q.forEach(q=>delete brief[q.k]));Object.assign(brief,qRead('b_',BRIEF.flatMap(x=>x.q)));data.brief=brief;
+  t.disabled=true;try{if(id){await must(sb.from('report_clients').update(data).eq('id',id))}else{const r=await must(sb.from('report_clients').insert(data).select('id').single());S.cid=r.id;remember()}await loadT('clients');S.edit=null;const pct=briefPct({...data});toast((id?'Client saved':'Welcome aboard, '+name+'!')+(pct<100?` Brief is ${pct}% done.`:' Brief complete!'));if(pct===100&&!(old&&briefPct(old)===100))confetti(t);render()}catch(e){t.disabled=false;toast(errText(e))}}
  else if(a==='saveSettings'){const d=Math.round(num($('#due').value)||5);try{await must(sb.from('report_settings').update({agency_name:$('#ag').value.trim()||'Growfast',due_day:Math.min(28,Math.max(1,d))}).eq('id',1));await loadT('settings');toast('Settings saved')}catch(e){toast(errText(e))}}
  else if(a==='saveEntry')saveEntry(t);
  else if(a==='rmLogo'){try{await must(sb.from('report_settings').update({logo:null}).eq('id',1));await loadT('settings');toast('Back to the Growfast logo')}catch(e){toast(errText(e))}}
@@ -668,12 +910,18 @@ document.addEventListener('click',async ev=>{
   try{await navigator.clipboard.writeText(txt);toast('Summary copied. Paste it into your email.')}catch(e){const p=$('#rep');if(p&&!$('#sumtxt')){p.insertAdjacentHTML('beforebegin','<div class="panel" style="margin-bottom:16px"><label class="muted" for="sumtxt">Copy this summary</label><textarea id="sumtxt" style="min-height:200px"></textarea></div>')}const ta=$('#sumtxt');if(ta){ta.value=txt;ta.select()}}}
 });
 document.addEventListener('input',e=>{const t=e.target;
- if(S.view==='entry'&&t.closest('#view')){dirty=true;if(t.id&&t.id.startsWith('f_'))liveCalc()}});
+ if(S.view==='entry'&&t.closest('#view')){dirty=true;if(t.id&&t.id.startsWith('f_'))liveCalc();meters()}});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='cl'){if(!leave()){t.value=S.cid;return}S.cid=t.value;remember();render()}
  else if(t.name==='per'){S.period=t.value;render()}
+ else if(t.name==='c_model'){const f=$('#cform');if(f)f.dataset.model=t.value}
+ else if(t.name==='c_svc'){const f=$('#cform');if(f)f.classList.toggle('has-'+t.value,t.checked)}
  else if(t.id==='logoIn'&&t.files&&t.files[0]){const f=t.files[0];try{const url=await shrinkLogo(f);await must(sb.from('report_settings').update({logo:url}).eq('id',1));await loadT('settings');toast('Logo saved. It now shows on every report.')}catch(x){toast(x&&x.message||'Could not use that image')}}
- else if(S.view==='entry'&&t.closest('#view')){dirty=true;if(t.checked&&(t.id.startsWith('d_')||t.value==='ready')){const card=t.closest('.card');card&&card.classList.add('done');t.closest('label').animate([{transform:'scale(1)'},{transform:'scale(1.08) rotate(-2deg)'},{transform:'scale(1)'}],{duration:350});toast('Hit Save to lock it in.')}else if(t.id&&t.id.startsWith('d_')){const card=t.closest('.card');card&&card.classList.remove('done')}}});
+ else if(S.view==='entry'&&t.closest('#view')){dirty=true;meters();
+  if(t.checked&&t.id.startsWith('d_')){const c=curClient(),sv=t.id.slice(2),L=svcQs(sv),o=qRead('q_'+sv+'_',L),miss=qMissing(L,o,c&&c.model);qMark('q_'+sv+'_',L,o,c&&c.model);if(miss.length){t.checked=false;toast('Answer these first: '+miss.map(q=>qLabel(q,c)).join(', '));const w=document.querySelector(`[data-q="q_${sv}_${miss[0].k}"]`);w&&w.scrollIntoView({behavior:'smooth',block:'center'});return}}
+  if(t.checked&&t.name==='f_st'&&t.value==='ready'){const c=curClient(),o=qRead('q_sum_',SUM_Q),miss=qMissing(SUM_Q,o);qMark('q_sum_',SUM_Q,o);const open=(c.services||[]).filter(s=>!(document.getElementById('d_'+s)||{}).checked);
+   if(miss.length||open.length){document.querySelector('input[name=f_st][value=draft]').checked=true;toast(open.length?'Waiting for: '+open.map(s=>SVC[s]).join(', ')+'. Each part must be marked done first.':'Answer these first: '+miss.map(q=>q.l).join(', '));return}}
+  if(t.checked&&(t.id.startsWith('d_')||t.value==='ready')){const card=t.closest('.card');card&&card.classList.add('done');t.closest('label').animate([{transform:'scale(1)'},{transform:'scale(1.08) rotate(-2deg)'},{transform:'scale(1)'}],{duration:350});toast('Hit Save to lock it in.')}else if(t.id&&t.id.startsWith('d_')){const card=t.closest('.card');card&&card.classList.remove('done')}}});
 window.addEventListener('hashchange',route);
 window.addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
 
@@ -681,9 +929,9 @@ window.addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
 async function must(q){const{data,error}=await q;if(error)throw error;return data}
 function errText(e){const m=(e&&(e.message||e.error_description))||'';if(/row-level security|permission denied|violates/i.test(m))return'You don’t have permission to change this part.';if(/JWT|session|not signed/i.test(m))return'Your session ended. Sign in again.';if(/Failed to fetch|NetworkError/i.test(m))return'No connection. Check your internet and try again.';return'Could not save: '+(m||'unknown error')}
 const LOADERS={
- clients:async()=>{const r=await must(sb.from('report_clients').select('*'));clients=r.map(x=>({id:x.id,name:x.name,website:x.website,platform:x.platform,currency:x.currency,model:x.model,services:x.services||[],assign:x.assign||{},manager:x.manager||'',archived:x.archived}))},
- sheets:async()=>{const r=await must(sb.from('report_sheets').select('*'));const o={};r.forEach(x=>o[x.client_id+'_'+x.month+'_'+x.service]={m:x.metrics||{},notes:x.notes||'',done:x.done,updatedBy:x.updated_by,updatedAt:x.updated_at});svc=o},
- summaries:async()=>{const r=await must(sb.from('report_summaries').select('*'));const o={};r.forEach(x=>o[x.client_id+'_'+x.month]={highlights:x.highlights,next:x.next_plan,status:x.status,updatedBy:x.updated_by,updatedAt:x.updated_at});entries=o},
+ clients:async()=>{const r=await must(sb.from('report_clients').select('*'));clients=r.map(x=>({id:x.id,name:x.name,website:x.website,platform:x.platform,currency:x.currency,model:x.model,services:x.services||[],assign:x.assign||{},manager:x.manager||'',archived:x.archived,brief:x.brief||{}}))},
+ sheets:async()=>{const r=await must(sb.from('report_sheets').select('*'));const o={};r.forEach(x=>o[x.client_id+'_'+x.month+'_'+x.service]={m:x.metrics||{},notes:x.notes||'',done:x.done,answers:x.answers||{},updatedBy:x.updated_by,updatedAt:x.updated_at});svc=o},
+ summaries:async()=>{const r=await must(sb.from('report_summaries').select('*'));const o={};r.forEach(x=>o[x.client_id+'_'+x.month]={highlights:x.highlights,next:x.next_plan,status:x.status,answers:x.answers||{},updatedBy:x.updated_by,updatedAt:x.updated_at});entries=o},
  settings:async()=>{const r=await must(sb.from('report_settings').select('*').eq('id',1).maybeSingle());settings=r?{name:r.agency_name,dueDay:r.due_day,logo:r.logo}:{name:'Growfast',dueDay:5}},
  team:async()=>{const r=await must(sb.rpc('report_team'));const o={};(r||[]).forEach(x=>o[x.id]={name:x.name,role:x.role,active:true});members=o}};
 let rq=0;const later=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})};

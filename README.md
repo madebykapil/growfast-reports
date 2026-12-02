@@ -30,10 +30,22 @@ Live at **https://reports.growfast.agency**
 | Edit a service's monthly sheet | ✓ | ✓ (all services of that client) | ✓ (their service only) | |
 | Write highlights, plan, mark report ready | ✓ | ✓ | | |
 
+## Detailed questions
+
+- **Client brief** (Clients → Add / Edit): Basics & team, Business (markets, ages, personas, USP, competitors),
+  Goals & targets, Products & offers (best sellers confirmed with sales data, products to avoid),
+  Ads setup (only when the client has Google & Meta Ads: budgets, accounts, Pixel, CAPI, Merchant Center, creatives),
+  Compliance (claims to avoid, policy history), Access & tracking, Starting point (baseline), Contact & reporting.
+- **Monthly update** per service: health, what we completed, results, blockers, what we need from the client,
+  next month, links, hours, plus service-specific questions (A/B tests, maintenance checklist, content and backlinks,
+  campaign changes). Required questions (*) must be answered before "My part is done".
+- **Report ready** needs every service marked done and the summary questions answered.
+- Reports show progress vs targets and vs the starting point, service health, and "What we need from you".
+
 ## Database tables
 
 `report_settings`, `report_clients`, `report_sheets` (one row per client, month and service),
-`report_summaries` (one row per client and month). Helper functions: `report_team()`,
+`report_summaries` (one row per client and month). The brief is `report_clients.brief`; monthly answers are `report_sheets.answers` and `report_summaries.answers` (all jsonb). Helper functions: `report_team()`,
 `can_edit_report_sheet()`, `can_edit_report_summary()`, `is_employee()`.
 
 ## Testing the UI offline
