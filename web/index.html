@@ -87,7 +87,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .f{display:flex;flex-direction:column;gap:5px}
 .f .hint{font-size:12px;color:var(--mute)}
 .card{--sc:var(--work);border-radius:22px;padding:18px;margin-top:16px;background:var(--panel);box-shadow:0 1px 0 var(--line);border-top:4px solid var(--sc)}
-.card[data-s=cro]{--sc:var(--work)}.card[data-s=dev]{--sc:var(--wfh)}.card[data-s=seo]{--sc:var(--tea)}.card[data-s=ads]{--sc:var(--lunch)}.card[data-s=sum]{--sc:var(--ink)}
+.card[data-s=cro]{--sc:var(--work)}.card[data-s=dev]{--sc:var(--wfh)}.card[data-s=seo]{--sc:var(--tea)}.card[data-s=social]{--sc:var(--warn)}.card[data-s=gads]{--sc:var(--lunch)}.card[data-s=meta]{--sc:#8A62C9}.card[data-s=sum]{--sc:var(--ink)}
 .card h3{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:18px}
 .card h3>span:first-child{display:flex;align-items:center;gap:10px}
 .card h3>span:first-child::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--sc)}
@@ -133,7 +133,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .who{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font:700 10px var(--display);color:#fff;background:var(--k,var(--work));flex:none}
 .sdot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0}
-.sdot.cro{background:var(--work)}.sdot.dev{background:var(--wfh)}.sdot.seo{background:var(--tea)}.sdot.ads{background:var(--lunch)}
+.sdot.cro{background:var(--work)}.sdot.dev{background:var(--wfh)}.sdot.seo{background:var(--tea)}.sdot.social{background:var(--warn)}.sdot.gads{background:var(--lunch)}.sdot.meta{background:#8A62C9}
 .cf{position:fixed;top:0;left:0;width:9px;height:13px;pointer-events:none;z-index:40;border-radius:2px}
 .badge{display:inline-block;background:color-mix(in srgb,var(--done) 14%,var(--panel));color:var(--done);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:6px}
 .logo-set{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -229,6 +229,7 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 .r-box h4{margin:0 0 6px;font-size:15px}
 .r-box p{margin:0;white-space:pre-wrap;font-size:15px}
 .r-foot{margin-top:26px;font-size:12px;color:var(--r-mute)}
+.r-scope{font-size:13px;color:var(--r-mute);margin:-4px 0 10px}
 .r-health{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin-left:8px;vertical-align:3px;font-family:var(--text,"Instrument Sans",system-ui,sans-serif)}
 .r-health.ok{background:#14B8A61f;color:#0d8a7c}.r-health.risk{background:#FF9F1C26;color:#a35c00}.r-health.off{background:#F43F6E1f;color:#c4204d}
 .r-tgt{font-size:12px;color:var(--r-mute);margin-top:4px}
@@ -248,6 +249,11 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.acts{justify-content:flex-start}.dial{grid-template-columns:minmax(0,1fr)}.tick .mn{font-size:11px}.r-pd{text-align:left}.r-t{font-size:13px}}
 .assign{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;max-width:720px}
 .chk{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:16px;padding:9px 14px;min-height:44px;cursor:pointer;font-size:15px;font-weight:600;background:var(--panel)}
+.sgroup{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px}
+.sgh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.sgh b{font:700 15px var(--display)}
+.svcrow{margin-top:8px}.svcrow .scopes{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px 4px;padding-left:14px;border-left:3px solid var(--line)}
+.svcrow:not(:has(input[name=c_svc]:checked)) .scopes{display:none}
+.svcrow:not(:has(input[name=c_svc]:checked)) select{opacity:.5}
 .chk:has(input:checked){border-color:var(--work);background:color-mix(in srgb,var(--work) 8%,var(--panel))}
 .chk input{accent-color:var(--work);width:20px;height:20px;margin:0}
 .presults{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -292,9 +298,9 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 .btabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 6px 16px -10px rgba(27,26,58,.5)}
 .btabs button i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--lunch) 25%,transparent);color:light-dark(#8a4b00,var(--lunch))}
 .btabs button i.full{background:color-mix(in srgb,var(--done) 18%,transparent);color:var(--done)}
+.btabs button[hidden]{display:none}
 .bpane{display:none}.bpane.on{display:block}
 #cform[data-model=ecom] .q-lead,#cform[data-model=lead] .q-ecom{display:none}
-#cform:not(.has-ads) [data-svc=ads]{display:none}
 .bhint{font-size:14px;color:var(--mute);margin:-4px 0 14px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--work) 6%,var(--panel))}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .qgrid .wide{grid-column:1/-1}
@@ -375,7 +381,14 @@ const d0=new Date(),NOW=d0.getFullYear()+'-'+pad(d0.getMonth()+1),TODAY=NOW+'-'+
 const div=(a,b)=>a!=null&&b?a/b:null;
 const sum=(...v)=>v.some(x=>x!=null)?v.reduce((a,b)=>a+(b||0),0):null;
 
-const SVC={cro:'Conversion (UX/UI)',dev:'Features & speed',seo:'SEO & social',ads:'Google & Meta Ads'};
+const SVC={cro:'Conversion (UX/UI)',dev:'Development & speed',seo:'SEO',social:'Social media',gads:'Google Ads',meta:'Meta Ads'};
+const GROUPS=[['Website',['cro','dev'],'Make the site convert better and run faster'],['Traffic',['seo','social'],'Grow organic visitors and audience'],['Paid ads',['gads','meta'],'Pick only the platforms this client runs']];
+const SCOPE={cro:['UX audit','A/B testing','Landing pages','Checkout / form optimisation','UI redesign','Heatmaps & recordings'],
+ dev:['Website maintenance','New features','Speed optimisation','Bug fixes','Migration / rebuild','Tracking setup'],
+ seo:['Technical SEO','On-page SEO','Content & blogs','Local SEO (Google Business Profile)','Link building','Product / collection SEO'],
+ social:['Instagram','Facebook','LinkedIn','YouTube','Pinterest','TikTok','Content creation','Community management'],
+ gads:['Search','Shopping','Performance Max','YouTube / video','Display','Demand Gen','Remarketing'],
+ meta:['Facebook','Instagram','Catalog / Advantage+ shopping','Lead forms','Retargeting','Reels / video','Awareness']};
 const SK=Object.keys(SVC);
 const PLAT=['WordPress','Shopify','PrestaShop','Framer','Other'];
 const CUR=['INR','USD','EUR','GBP','AED','AUD','CAD','SGD'];
@@ -402,35 +415,41 @@ const BASE=[
  {k:'top10',l:'Keywords in top 10',s:'seo',u:'n',a:'last',b:1,g:'SEO'},
  {k:'orgConv',l:'Organic conversions',s:'seo',u:'n',a:'sum',b:1,g:'SEO'},
  {k:'orgRev',l:'Organic revenue',s:'seo',u:'m',a:'sum',b:1,only:'ecom',g:'SEO'},
- {k:'socReach',l:'Social reach',s:'seo',u:'n',a:'sum',b:1,g:'Social media'},
- {k:'socEng',l:'Social engagement rate',s:'seo',u:'p',a:'avg',b:1,g:'Social media'},
- {k:'followers',l:'Followers, total',s:'seo',u:'n',a:'last',b:1,g:'Social media'},
- {k:'socSessions',l:'Sessions from social',s:'seo',u:'n',a:'sum',b:1,g:'Social media'},
- {k:'gSpend',l:'Google Ads spend',s:'ads',u:'m',a:'sum',b:0,g:'Google Ads'},
- {k:'gClicks',l:'Google Ads clicks',s:'ads',u:'n',a:'sum',b:1,g:'Google Ads'},
- {k:'gImpr',l:'Google Ads impressions',s:'ads',u:'n',a:'sum',b:1,g:'Google Ads'},
- {k:'gConv',l:'Google Ads conversions',s:'ads',u:'n',a:'sum',b:1,g:'Google Ads'},
- {k:'gValue',l:'Google Ads conv. value',s:'ads',u:'m',a:'sum',b:1,only:'ecom',g:'Google Ads'},
- {k:'mSpend',l:'Meta Ads spend',s:'ads',u:'m',a:'sum',b:0,g:'Meta Ads'},
- {k:'mClicks',l:'Meta Ads clicks',s:'ads',u:'n',a:'sum',b:1,g:'Meta Ads'},
- {k:'mImpr',l:'Meta Ads impressions',s:'ads',u:'n',a:'sum',b:1,g:'Meta Ads'},
- {k:'mConv',l:'Meta Ads conversions',s:'ads',u:'n',a:'sum',b:1,g:'Meta Ads'},
- {k:'mValue',l:'Meta Ads conv. value',s:'ads',u:'m',a:'sum',b:1,only:'ecom',g:'Meta Ads'}];
+ {k:'socReach',l:'Social reach',s:'social',u:'n',a:'sum',b:1,g:'Audience'},
+ {k:'socEng',l:'Social engagement rate',s:'social',u:'p',a:'avg',b:1,g:'Audience'},
+ {k:'followers',l:'Followers, total',s:'social',u:'n',a:'last',b:1,g:'Audience'},
+ {k:'socSessions',l:'Sessions from social',s:'social',u:'n',a:'sum',b:1,g:'Audience'},
+ {k:'gSpend',l:'Google Ads spend',s:'gads',u:'m',a:'sum',b:0,g:'Google Ads'},
+ {k:'gClicks',l:'Google Ads clicks',s:'gads',u:'n',a:'sum',b:1,g:'Google Ads'},
+ {k:'gImpr',l:'Google Ads impressions',s:'gads',u:'n',a:'sum',b:1,g:'Google Ads'},
+ {k:'gConv',l:'Google Ads conversions',s:'gads',u:'n',a:'sum',b:1,g:'Google Ads'},
+ {k:'gValue',l:'Google Ads conv. value',s:'gads',u:'m',a:'sum',b:1,only:'ecom',g:'Google Ads'},
+ {k:'mSpend',l:'Meta Ads spend',s:'meta',u:'m',a:'sum',b:0,g:'Meta Ads'},
+ {k:'mReach',l:'Meta Ads reach',s:'meta',u:'n',a:'sum',b:1,g:'Meta Ads'},
+ {k:'mClicks',l:'Meta Ads clicks',s:'meta',u:'n',a:'sum',b:1,g:'Meta Ads'},
+ {k:'mImpr',l:'Meta Ads impressions',s:'meta',u:'n',a:'sum',b:1,g:'Meta Ads'},
+ {k:'mConv',l:'Meta Ads conversions',s:'meta',u:'n',a:'sum',b:1,g:'Meta Ads'},
+ {k:'mValue',l:'Meta Ads conv. value',s:'meta',u:'m',a:'sum',b:1,only:'ecom',g:'Meta Ads'}];
 const CALC=[
  {k:'cr',l:'Conversion rate',s:'cro',u:'p',b:1,c:o=>div(o.conversions,o.sessions)*100||null,after:'conversions'},
  {k:'aov',l:'Average order value',s:'cro',u:'m',b:1,only:'ecom',c:o=>div(o.revenue,o.conversions),after:'revenue'},
  {k:'gscCtr',l:'Search CTR',s:'seo',u:'p',b:1,c:o=>div(o.gscClicks,o.gscImpr)*100||null,after:'gscImpr'},
  {k:'adSpend',l:'Total ad spend',s:'ads',u:'m',b:0,c:o=>sum(o.gSpend,o.mSpend)},
  {k:'adConv',l:'Total ad conversions',s:'ads',u:'n',b:1,c:o=>sum(o.gConv,o.mConv)},
- {k:'roas',l:'Blended ROAS',s:'ads',u:'x',b:1,only:'ecom',c:o=>div(sum(o.gValue,o.mValue),sum(o.gSpend,o.mSpend))},
- {k:'cpa',l:'Blended cost per conversion',l2:'Blended cost per lead',s:'ads',u:'m',b:-1,c:o=>div(sum(o.gSpend,o.mSpend),sum(o.gConv,o.mConv))},
- {k:'gCpc',l:'Google Ads CPC',s:'ads',u:'m',b:-1,c:o=>div(o.gSpend,o.gClicks),after:'gValue'},
- {k:'gCtr',l:'Google Ads CTR',s:'ads',u:'p',b:1,c:o=>div(o.gClicks,o.gImpr)*100||null,after:'gValue'},
- {k:'mCpc',l:'Meta Ads CPC',s:'ads',u:'m',b:-1,c:o=>div(o.mSpend,o.mClicks),after:'mValue'},
- {k:'mCtr',l:'Meta Ads CTR',s:'ads',u:'p',b:1,c:o=>div(o.mClicks,o.mImpr)*100||null,after:'mValue'}];
+ {k:'roas',l:'Ad ROAS',s:'ads',u:'x',b:1,only:'ecom',c:o=>div(sum(o.gValue,o.mValue),sum(o.gSpend,o.mSpend))},
+ {k:'cpa',l:'Ad cost per conversion',l2:'Ad cost per lead',s:'ads',u:'m',b:-1,c:o=>div(sum(o.gSpend,o.mSpend),sum(o.gConv,o.mConv))},
+ {k:'gCpc',l:'Google Ads CPC',s:'gads',u:'m',b:-1,c:o=>div(o.gSpend,o.gClicks),after:'gValue'},
+ {k:'gCtr',l:'Google Ads CTR',s:'gads',u:'p',b:1,c:o=>div(o.gClicks,o.gImpr)*100||null,after:'gValue'},
+ {k:'mCpc',l:'Meta Ads CPC',s:'meta',u:'m',b:-1,c:o=>div(o.mSpend,o.mClicks),after:'mValue'},
+ {k:'gRoas',l:'Google Ads ROAS',s:'gads',u:'x',b:1,only:'ecom',c:o=>div(o.gValue,o.gSpend),after:'gValue'},
+ {k:'gCpa',l:'Google Ads cost per conversion',l2:'Google Ads cost per lead',s:'gads',u:'m',b:-1,c:o=>div(o.gSpend,o.gConv),after:'gValue'},
+ {k:'mRoas',l:'Meta Ads ROAS',s:'meta',u:'x',b:1,only:'ecom',c:o=>div(o.mValue,o.mSpend),after:'mValue'},
+ {k:'mCpa',l:'Meta Ads cost per conversion',l2:'Meta Ads cost per lead',s:'meta',u:'m',b:-1,c:o=>div(o.mSpend,o.mConv),after:'mValue'},
+ {k:'mFreq',l:'Meta Ads frequency',s:'meta',u:'d',b:0,c:o=>div(o.mImpr,o.mReach),after:'mValue'},
+ {k:'mCtr',l:'Meta Ads CTR',s:'meta',u:'p',b:1,c:o=>div(o.mClicks,o.mImpr)*100||null,after:'mValue'}];
 const ALL=(()=>{const out=[];for(const d of BASE){out.push(d);for(const c of CALC)if(c.after===d.k)out.push({...c,calc:1})}for(const c of CALC)if(!c.after)out.push({...c,calc:1});return out})();
 const BY=Object.fromEntries(ALL.map(d=>[d.k,d]));
-const KPI={ecom:['revenue','conversions','cr','roas','orgSessions','psMobile','aov','adSpend'],lead:['conversions','cr','cpa','sessions','orgSessions','psMobile','adSpend']};
+const KPI={ecom:['revenue','conversions','cr','roas','adConv','adSpend','orgSessions','socReach','psMobile','aov'],lead:['conversions','cr','cpa','adConv','adSpend','sessions','orgSessions','socReach','psMobile']};
 
 const SUPABASE_URL="https://hiinrbnsqnqirzrmkbba.supabase.co",SUPABASE_KEY="sb_publishable_imEag_78uDzZEoowJJqjTw_A9uEbCe-";
 const SBLIB=window.__mockSupabase||window.supabase;
@@ -449,7 +468,7 @@ const delta=(a,b,d)=>{if(a==null||b==null||!isFinite(a)||!isFinite(b))return{t:'
  if(d.u==='p'){t=(diff>=0?'+':'−')+Math.abs(diff).toFixed(1)+' pts'}else if(b===0){t=diff===0?'0%':'new'}else{const p=diff/Math.abs(b)*100;t=(p>=0?'+':'−')+Math.abs(p).toFixed(Math.abs(p)<10?1:0)+'%'}
  const c=Math.abs(diff)<1e-9||!d.b?'flat':(diff>0)===(d.b>0)?'good':'bad';return{t,c}};
 const lab=(d,c)=>c&&c.model==='lead'&&d.l2?d.l2:d.l;
-const applies=(d,c)=>c&&(c.services||[]).includes(d.s)&&(!d.only||d.only===c.model);
+const applies=(d,c)=>{if(!c)return false;const sv=c.services||[];const on=d.s==='ads'?(sv.includes('gads')||sv.includes('meta')):sv.includes(d.s);return on&&(!d.only||d.only===c.model)};
 const num=v=>{if(v==null||v==='')return null;const n=typeof v==='number'?v:parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:null};
 const aggregate=list=>{const o={};for(const d of BASE){const v=list.map(e=>num(e&&e.m&&e.m[d.k])).filter(x=>x!=null);o[d.k]=!v.length?null:d.a==='sum'?v.reduce((a,b)=>a+b,0):d.a==='avg'?v.reduce((a,b)=>a+b,0)/v.length:v[v.length-1]}for(const d of CALC)o[d.k]=d.c(o);return o};
 const curClient=()=>clients.find(c=>c.id===S.cid)||null;
@@ -584,24 +603,31 @@ const BRIEF=[
   {k:'seasonalProducts',l:'Products with seasonal demand',type:'long'},
   {k:'firstDiscount',l:'First-time customer discount?',type:'select',o:['Yes','No','Planning one']},
   {k:'offers',l:'Current offers, bundles or free-shipping rules',type:'long'}]},
- {id:'ads',t:'Ads setup',svc:'ads',hint:'Shown because this client has Google & Meta Ads. Answers come from the Ads team’s onboarding checklist.',q:[
-  {k:'adsGoal',l:'Main focus for ads',type:'select',o:['Online sales','Brand awareness','Both','Leads'],req:1},
-  {k:'adsGoals',l:'Business goals and expectations from Google and Meta Ads',type:'long',req:1,wide:1},
-  {k:'budgetGoogle',l:'Monthly Google Ads budget',type:'money',req:1},
-  {k:'budgetMeta',l:'Monthly Meta Ads budget',type:'money',req:1},
+ {id:'adsgoal',t:'Ads goals & budget',svc:['gads','meta'],hint:'Shown because this client runs paid ads. From the Ads team’s kick-off checklist.',q:[
+  {k:'adsGoal',l:'Main focus for ads',type:'select',o:['Online sales','Leads','Brand awareness','Sales + awareness'],req:1},
+  {k:'adsGoals',l:'Business goals and expectations from ads',type:'long',req:1,wide:1},
   {k:'budgetFlex',l:'Is the budget fixed?',type:'select',o:['Fixed','Can increase if results are good','Flexible month to month'],req:1},
   {k:'history',l:'Past campaign performance reports available?',type:'select',o:['Yes, shared with us','Yes, not shared yet','No past campaigns'],req:1},
+  {k:'audiences',l:'Customer lists or website visitor data for retargeting?',type:'select',o:['Yes, customer list','Yes, website visitors only','Both','No']},
+  {k:'creatives',l:'Creatives available',type:'multi',o:['Product images','Lifestyle photos','Videos','Reels','Customer testimonials','UGC','Brand guidelines'],wide:1},
+  {k:'adsNotes',l:'Anything else from the ads kick-off',type:'long',wide:1}]},
+ {id:'google',t:'Google Ads setup',svc:['gads'],hint:'Only shown when the client has Google Ads.',q:[
+  {k:'budgetGoogle',l:'Monthly Google Ads budget',type:'money',req:1},
   {k:'gAds',l:'Google Ads account',type:'select',o:['Yes, active','Yes, but paused','No, we will create it'],req:1},
   {k:'gmc',l:'Google Merchant Center',type:'select',o:['Yes, active','Yes, with errors / suspended','No','Not needed (no products)'],req:1},
   {k:'gtm',l:'Google Tag Manager access',type:'select',o:YN,req:1},
+  {k:'gConvSetup',l:'How are Google Ads conversions tracked?',type:'select',o:['Google tag / GTM','Imported from GA4','Enhanced conversions on','Not set up','Not sure'],req:1},
+  {k:'gHistory',l:'Ran Google Ads before? What worked or failed?',type:'long',wide:1},
+  {k:'gKeywords',l:'Must-have keywords or brand terms to protect',type:'long',wide:1}]},
+ {id:'metaSetup',t:'Meta Ads setup',svc:['meta'],hint:'Only shown when the client has Meta Ads (Facebook and Instagram).',q:[
+  {k:'budgetMeta',l:'Monthly Meta Ads budget',type:'money',req:1},
   {k:'metaBM',l:'Meta Business Manager',type:'select',o:YN,req:1},
   {k:'fbIg',l:'Facebook page and Instagram business account connected?',type:'select',o:YN,req:1},
   {k:'pixel',l:'Meta Pixel installed on the website?',type:'select',o:YN,req:1},
   {k:'capi',l:'Conversion API (CAPI) configured?',type:'select',o:YN,req:1},
+  {k:'catalog',l:'Product catalog connected to Meta?',type:'select',o:['Yes','No','Not needed']},
   {k:'pastMeta',l:'Run Facebook / Instagram sales campaigns before?',type:'select',o:YN},
-  {k:'audiences',l:'Customer lists or website visitor data for retargeting?',type:'select',o:['Yes, customer list','Yes, website visitors only','Both','No']},
-  {k:'creatives',l:'Creatives available',type:'multi',o:['Product images','Lifestyle photos','Videos','Reels','Customer testimonials','UGC','Brand guidelines'],wide:1},
-  {k:'adsNotes',l:'Anything else from the ads kick-off',type:'long',wide:1}]},
+  {k:'metaHistory',l:'What worked or failed in past Meta campaigns?',type:'long',wide:1}]},
  {id:'compliance',t:'Compliance',hint:'Very important for health, wellness, herbal, supplement, beauty, finance and alcohol brands. Google and Meta reject ads with risky claims.',q:[
   {k:'regulated',l:'Does the client sell health, wellness, herbal, supplement, finance or other sensitive products?',type:'select',o:['Yes','No'],req:1},
   {k:'claimsApproved',l:'Approved product descriptions and ad claims for each product?',type:'select',o:['Yes, documented','Partly','No']},
@@ -648,11 +674,21 @@ const SPEC_Q={
   {k:'insights',l:'What heatmaps or recordings showed',type:'long'}],
  dev:[{k:'features',l:'Features shipped',type:'long'},{k:'bugs',l:'Bugs fixed',type:'long'},{k:'speedWork',l:'Speed improvements made',type:'long'},
   {k:'maint',l:'Maintenance done this month',type:'multi',wide:1,req:1,o:['Backup taken','Plugins / apps updated','Security scan','Uptime checked','Forms tested','Checkout tested','Broken links checked']}],
- seo:[{k:'content',l:'Content published (titles or links)',type:'long'},{k:'posts',l:'Social posts published',type:'num'},{k:'backlinks',l:'New backlinks earned',type:'num'},
-  {k:'kwWins',l:'Keyword wins and drops',type:'long',ph:'e.g. "sofa sets mumbai" 14 → 6'},{k:'tech',l:'Technical SEO fixes',type:'long'},{k:'bestPost',l:'Best performing post and why',type:'long'}],
- ads:[{k:'campaigns',l:'Campaign changes',type:'rows',max:5,wide:1,f:[{k:'name',l:'Campaign'},{k:'platform',l:'Platform',o:['Google','Meta']},{k:'action',l:'Change',o:['Launched','Paused','Scaled up','Scaled down','Optimised']},{k:'note',l:'Why / result'}]},
+ seo:[{k:'content',l:'Content published (titles or links)',type:'long'},{k:'backlinks',l:'New backlinks earned',type:'num'},
+  {k:'kwWins',l:'Keyword wins and drops',type:'long',req:1,ph:'e.g. "sofa sets mumbai" 14 → 6'},{k:'tech',l:'Technical SEO fixes',type:'long'},
+  {k:'local',l:'Google Business Profile work (posts, reviews, photos)',type:'long'}],
+ social:[{k:'posts',l:'Posts published',type:'num',req:1},{k:'reels',l:'Reels / videos published',type:'num'},
+  {k:'platforms',l:'Platforms active this month',type:'multi',wide:1,o:['Instagram','Facebook','LinkedIn','YouTube','Pinterest','TikTok']},
+  {k:'bestPost',l:'Best performing post and why',type:'long',req:1},{k:'community',l:'Comments, DMs and reviews handled',type:'long'},
+  {k:'contentPlan',l:'Content themes planned for next month',type:'long'}],
+ gads:[{k:'campaigns',l:'Campaign changes',type:'rows',max:5,wide:1,f:[{k:'name',l:'Campaign'},{k:'type',l:'Type',o:['Search','Shopping','Performance Max','YouTube','Display','Demand Gen','Remarketing']},{k:'action',l:'Change',o:['Launched','Paused','Scaled up','Scaled down','Optimised']},{k:'note',l:'Why / result'}]},
   {k:'bestCamp',l:'Best campaign and why',type:'long',req:1},{k:'worstCamp',l:'Weakest campaign and what we are doing',type:'long'},
-  {k:'creatives',l:'Creatives or audiences tested',type:'long'},{k:'budgetChange',l:'Budget changes and reason',type:'long'}]};
+  {k:'searchTerms',l:'Keywords added, negatives added, search-term insights',type:'long'},
+  {k:'feed',l:'Merchant Center / product feed issues fixed',type:'long'},{k:'budgetChange',l:'Budget changes and reason',type:'long'}],
+ meta:[{k:'campaigns',l:'Campaign changes',type:'rows',max:5,wide:1,f:[{k:'name',l:'Campaign'},{k:'type',l:'Objective',o:['Sales','Leads','Traffic','Awareness','Engagement','Retargeting','Advantage+ shopping']},{k:'action',l:'Change',o:['Launched','Paused','Scaled up','Scaled down','Optimised']},{k:'note',l:'Why / result'}]},
+  {k:'bestCamp',l:'Best campaign and why',type:'long',req:1},{k:'worstCamp',l:'Weakest campaign and what we are doing',type:'long'},
+  {k:'creatives',l:'Creatives tested and the winner',type:'long',req:1},{k:'audiences',l:'Audiences tested',type:'long'},
+  {k:'fatigue',l:'Creative fatigue or frequency issues',type:'long'},{k:'budgetChange',l:'Budget changes and reason',type:'long'}]};
 const SUM_Q=[
  {k:'overall',l:'Overall, how is this client doing?',type:'seg',o:HEALTH,req:1,wide:1},
  {k:'_hl',l:'Highlights and wins',type:'long',req:1,ph:'The 2–3 things the client should notice first'},
@@ -683,18 +719,18 @@ function qMark(pre,list,obj,model){list.forEach(q=>{const w=document.querySelect
 const meter=(done,total,label)=>`<span class="meter${done>=total?' full':''}"><span class="bar"><i style="width:${total?Math.round(done/total*100):100}%"></i></span>${done} of ${total} ${label}</span>`;
 const svcQs=s=>[...COMMON_Q,...(SPEC_Q[s]||[])];
 const reqCount=(list,model)=>list.filter(q=>q.req&&qOn(q,model)).length;
-const briefSecs=c=>BRIEF.filter(x=>!x.svc||(c.services||[]).includes(x.svc));
+const briefSecs=c=>BRIEF.filter(x=>!x.svc||x.svc.some(v=>(c.services||[]).includes(v)));
 const briefPct=c=>{const all=briefSecs(c).flatMap(x=>x.q),b=c.brief||{},t=reqCount(all,c.model);return t?Math.round((t-qMissing(all,b,c.model).length)/t*100):100};
 const sheetAnswers=(cid,ym,s)=>{const sd=sdoc(cid,ym,s);return Object.assign({},sd&&sd.answers||{},{_notes:notesOf(cid,ym,s)})};
 const lines=t=>String(t||'').split(/\n+/).map(x=>x.replace(/^[-•*]\s*/,'').trim()).filter(Boolean);
 
 /* ---------- clients ---------- */
 const personSelect=(id,val,blank)=>`<select id="${id}"><option value="">${blank}</option>${team().map(p=>`<option value="${esc(p.id)}" data-uid="${esc(p.id)}"${p.id===val?' selected':''}>…</option>`).join('')}${val&&!members[val]?`<option value="${esc(val)}" selected data-uid="${esc(val)}">…</option>`:''}</select>`;
-function clientForm(c){c=c||{services:['cro','dev','seo','ads'],model:'ecom',currency:'INR',platform:'Shopify',brief:{}};const b=c.brief||{},tab=S.btab||'basics';
+function clientForm(c){c=c||{services:[],model:'ecom',currency:'INR',platform:'Shopify',brief:{}};const b=c.brief||{},tab=S.btab||'basics';
  const tabs=[['basics','Basics & team',null],...BRIEF.map(x=>[x.id,x.t,x])],svcs=c.services||[];
  const badge=x=>{if(!x)return'';const t=reqCount(x.q,c.model),m=qMissing(x.q,b,c.model).length;return t?`<i class="${m?'':'full'}">${m?m+' left':'✓'}</i>`:''};
- return `<div class="card${svcs.map(v=>' has-'+v).join('')}" id="cform" data-model="${c.model==='lead'?'lead':'ecom'}"><h3><span>${c.id?'Edit client':'Add a client'}</span>${c.id?meter(Math.round(briefPct(c)),100,'% of brief done').replace(' of 100 ','').replace('% of brief','% of brief'):''}</h3>
- <div class="btabs" role="tablist">${tabs.map(([id,t,x])=>`<button type="button" data-a="btab" data-t="${id}" ${x&&x.svc?`data-svc="${x.svc}"`:''} class="${id===tab?'on':''}" role="tab" aria-selected="${id===tab}">${t}${badge(x)}</button>`).join('')}</div>
+ return `<div class="card" id="cform" data-model="${c.model==='lead'?'lead':'ecom'}"><h3><span>${c.id?'Edit client':'Add a client'}</span>${c.id?meter(Math.round(briefPct(c)),100,'% of brief done').replace(' of 100 ','').replace('% of brief','% of brief'):''}</h3>
+ <div class="btabs" role="tablist">${tabs.map(([id,t,x])=>`<button type="button" data-a="btab" data-t="${id}" ${x&&x.svc?`data-svc="${x.svc.join(' ')}"${x.svc.some(v=>svcs.includes(v))?'':' hidden'}`:''} class="${id===tab?'on':''}" role="tab" aria-selected="${id===tab}">${t}${badge(x)}</button>`).join('')}</div>
  <div class="bpane${tab==='basics'?' on':''}" data-pane="basics">
  <div class="grid">
   <div class="f"><label for="c_name">Client / brand name</label><input type="text" id="c_name" value="${esc(c.name||'')}" placeholder="e.g. Kaveri Home Store"></div>
@@ -706,11 +742,11 @@ function clientForm(c){c=c||{services:['cro','dev','seo','ads'],model:'ecom',cur
  <div class="seg"><label><input type="radio" name="c_model" value="ecom"${c.model!=='lead'?' checked':''}>E-commerce (orders, revenue)</label><label><input type="radio" name="c_model" value="lead"${c.model==='lead'?' checked':''}>Lead generation (leads, cost per lead)</label></div>
  <div class="sub">Services and who is responsible</div>
  ${team().length?'':'<p class="muted" style="margin:0 0 10px">No teammates yet. Add people in GrowFast Teams → Admin → People.</p>'}
- <div class="assign">${SK.map(s=>`<label class="chk"><input type="checkbox" name="c_svc" value="${s}"${(c.services||[]).includes(s)?' checked':''}>${SVC[s]}</label>${personSelect('c_as_'+s,assignee(c,s),'Unassigned')}`).join('')}
- <span class="chk" style="border:0;padding-left:2px">Account manager</span>${personSelect('c_mgr',c.manager||'','No manager (an admin reviews)')}</div>
+ ${GROUPS.map(([g,list,hint])=>`<div class="sgroup"><div class="sgh"><b>${g}</b><span class="muted">${hint}</span></div>${list.map(s=>{const on=(c.services||[]).includes(s),sc=((b.scope||{})[s])||[];return`<div class="svcrow"><div class="assign"><label class="chk"><input type="checkbox" name="c_svc" value="${s}"${on?' checked':''}><span class="sdot ${s}"></span>${SVC[s]}</label>${personSelect('c_as_'+s,assignee(c,s),'Who is responsible?')}</div><div class="scopes"><span class="muted">What's included:</span><div class="chips">${SCOPE[s].map(o=>`<label><input type="checkbox" name="c_scope_${s}" value="${esc(o)}"${sc.includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div></div></div>`}).join('')}</div>`).join('')}
+ <div class="assign" style="margin-top:14px"><span class="chk" style="border:0;padding-left:2px">Account manager</span>${personSelect('c_mgr',c.manager||'','No manager (an admin reviews)')}</div>
  <p class="muted" style="margin:10px 0 0">The account manager writes the highlights and next month's plan, and marks the report ready for the client.</p></div>
  ${BRIEF.map(x=>`<div class="bpane${tab===x.id?' on':''}" data-pane="${x.id}"><div class="bhint">${esc(x.hint)}</div><div class="qgrid">${x.q.map(q=>qField('b_',q,b[q.k],false,c)).join('')}</div></div>`).join('')}
- <div class="row" style="margin-top:18px;justify-content:flex-start"><button class="btn pri" data-a="saveClient" data-id="${esc(c.id||'')}">${c.id?'Save changes':'Add client'}</button><button class="btn" data-a="cancelClient">Cancel</button>${(()=>{const vis=tabs.filter(t=>!t[2]||!t[2].svc||svcs.includes(t[2].svc)),i=vis.findIndex(t=>t[0]===tab);return i>=0&&i<vis.length-1?`<button class="btn" data-a="btabNext">Next: ${vis[i+1][1]} ›</button>`:''})()}<span class="muted">Save any time. Questions marked <span class="req">*</span> fill the report.</span></div></div>`}
+ <div class="row" style="margin-top:18px;justify-content:flex-start"><button class="btn pri" data-a="saveClient" data-id="${esc(c.id||'')}">${c.id?'Save changes':'Add client'}</button><button class="btn" data-a="cancelClient">Cancel</button>${(()=>{const vis=tabs.filter(t=>!t[2]||!t[2].svc||t[2].svc.some(v=>svcs.includes(v))),i=vis.findIndex(t=>t[0]===tab);return i>=0&&i<vis.length-1?`<button class="btn" data-a="btabNext">Next: ${vis[i+1][1]} ›</button>`:''})()}<span class="muted">Save any time. Questions marked <span class="req">*</span> fill the report.</span></div></div>`}
 function viewClients(){const L=live();
  let h=`<div class="panel"><div class="row"><div><h2>Clients · ${mLab(S.month)}</h2><p class="muted" style="margin:4px 0 0">${L.length} active clients</p></div>${isAdmin?`<button class="btn acc" data-a="newClient">+ Add client</button>`:''}</div>`;
  if(S.edit!==null&&isAdmin)h+=clientForm(S.edit==='new'?null:clients.find(c=>c.id===S.edit));
@@ -752,7 +788,7 @@ function viewEntry(){const c=curClient();
  let h=`<div class="panel"><div class="row"><div><h2>${esc(c.name)} · ${mLab(S.month)}</h2>${ctx.length?`<p class="muted" style="margin:6px 0 0"><b style="color:var(--ink)">Keep in mind:</b> ${esc(ctx.join(' · '))}</p>`:''}<details class="briefview" style="margin-top:8px"><summary>View client brief (${briefPct(c)}% complete)</summary>${briefSecs(c).map(x=>{const rows=x.q.filter(q=>qOn(q,c.model)&&filled(B[q.k]));return rows.length?`<div class="sub">${esc(x.t)}</div><dl>${rows.map(q=>{let v=B[q.k];if(q.type==='rows')v=v.map(r=>Object.values(r).join(' · ')).join('; ');else if(Array.isArray(v))v=v.join(', ');else if(q.type==='money')v=fmt(num(v),'m',c.currency);return`<dt>${esc(qLabel(q,c))}</dt><dd>${esc(v)}</dd>`}).join('')}</dl>`:''}).join('')||'<p class="muted">No brief yet. An admin can fill it in from Clients → Edit.</p>'}</details><p class="muted" style="margin:4px 0 0">Add your numbers, answer the monthly questions, then tick "My part is done". Questions marked <span class="req">*</span> are needed before you can finish. Due by ${dueLab(S.month)}.</p></div></div>`;
  
  for(const s of c.services||[]){if(!SVC[s])continue;const ed=canSvc(c,s),dis=ed?'':'disabled',defs=BASE.filter(d=>d.s===s&&applies(d,c));let g='';
-  const sdn=sdoc(c.id,S.month,s);const BB=c.brief||{},warn=s==='ads'&&(BB.claimsAvoid||BB.regulated==='Yes')?`<div class="note" style="margin:0 0 12px"><b>Compliance:</b> ${BB.regulated==='Yes'?'Sensitive product category. ':''}${BB.claimsAvoid?'Avoid: '+esc(BB.claimsAvoid):'Check claims before launching ads.'}${BB.avoid?'<br><b>Do not advertise:</b> '+esc(BB.avoid):''}</div>`:'';h+=`<div class="card${S.focus===s?' focus':''}${sdn&&sdn.done?' done':''}" data-s="${s}" id="card_${s}"><h3><span>${SVC[s]}</span><span style="display:flex;gap:10px;align-items:center;font-weight:400;font-size:14px">${who(assignee(c,s),'Responsible: ')}<span id="st_${s}"></span></span></h3>
+  const sdn=sdoc(c.id,S.month,s);const BB=c.brief||{},warn=(s==='gads'||s==='meta')&&(BB.claimsAvoid||BB.regulated==='Yes'||BB.avoid)?`<div class="note" style="margin:0 0 12px"><b>Compliance:</b> ${BB.regulated==='Yes'?'Sensitive product category. ':''}${BB.claimsAvoid?'Avoid: '+esc(BB.claimsAvoid):'Check claims before launching ads.'}${BB.avoid?'<br><b>Do not advertise:</b> '+esc(BB.avoid):''}</div>`:'';h+=`<div class="card${S.focus===s?' focus':''}${sdn&&sdn.done?' done':''}" data-s="${s}" id="card_${s}"><h3><span>${SVC[s]}</span><span style="display:flex;gap:10px;align-items:center;font-weight:400;font-size:14px">${who(assignee(c,s),'Responsible: ')}<span id="st_${s}"></span></span></h3>
   ${!ed&&canWrite?`<p class="muted" style="margin:-4px 0 10px">Read-only: this part belongs to the responsible person.</p>`:''}${warn}<div class="grid">`+defs.map(d=>{const sub=d.g!==g?`<div class="sub">${d.g}</div>`:'';g=d.g;const pv=prev&&prev.m[d.k];
    return sub+`<div class="f"><label for="f_${d.k}">${esc(lab(d,c))}${d.u==='m'?' ('+esc(c.currency)+')':d.u==='p'?' (%)':''}</label><input inputmode="decimal" id="f_${d.k}" autocomplete="off" ${dis}><span class="hint">${d.h?d.h+' · ':''}${pv!=null?'last month '+fmt(num(pv),d.u,c.currency):''}</span></div>`}).join('')+
    `</div><div class="calc" id="calc_${s}"></div>
@@ -771,7 +807,7 @@ function buildReport(){const c=curClient();if(!c)return null;const Q=S.period===
  const months=Q?qOf(S.month):[S.month],prevM=months.map(m=>addM(m,Q?-3:-1));
  const list=months.map(m=>monthData(c.id,m)).filter(Boolean),plist=prevM.map(m=>monthData(c.id,m)).filter(Boolean);
  const cur=aggregate(list),prev=aggregate(plist),end=months[months.length-1],tm=[...Array(6)].map((_,i)=>addM(end,i-5));
- const sv=c.services||[],pk=sv.includes('cro')?(c.model==='ecom'?'revenue':'conversions'):sv.includes('ads')?'adConv':'orgSessions';
+ const sv=c.services||[],pk=sv.includes('cro')?(c.model==='ecom'?'revenue':'conversions'):(sv.includes('gads')||sv.includes('meta'))?'adConv':'orgSessions';
  const trend=tm.map(m=>({m,v:aggregate([monthData(c.id,m)])[pk],cur:months.includes(m)}));
  const multi=f=>months.map(m=>{const v=f(m);return v?(Q?mLab(m)+':\n':'')+v:''}).filter(Boolean).join('\n\n');
  const notes={};SK.forEach(s=>notes[s]=multi(m=>notesOf(c.id,m,s)));
@@ -799,26 +835,31 @@ function reportHTML(R){const c=R.c,cc=c.currency;
  const mx=Math.max(...R.trend.map(t=>t.v||0),0);
  if(mx>0){const d=BY[R.pk];h+=`<div class="r-trend"><div class="r-cap">${esc(lab(d,c))}, last 6 months</div><div class="r-cols">${R.trend.map(t=>`<div class="r-col ${t.cur?'cur':''}"><span class="r-v">${t.v!=null?fmt(t.v,d.u,cc):''}</span><span class="r-bar" style="height:${((t.v||0)/mx*78).toFixed(1)}%"></span></div>`).join('')}</div><div class="r-ml">${R.trend.map(t=>`<span>${MN[+t.m.slice(5)-1]}</span>`).join('')}</div></div>`}
  if(R.hl||R.next)h+=`<div class="r-two">${R.hl?`<div class="r-box"><h4>Highlights</h4><p>${esc(R.hl)}</p></div>`:''}${R.next?`<div class="r-box"><h4>Plan for ${R.Q?'next quarter':'next month'}</h4><p>${esc(R.next)}</p></div>`:''}</div>`;
+ if((c.services||[]).includes('gads')&&(c.services||[]).includes('meta')){const ov=['adSpend','adConv','roas','cpa'].map(k=>BY[k]).filter(d=>applies(d,c)&&R.cur[d.k]!=null);if(ov.length)h+=`<div class="r-sec"><h3>Paid ads overview</h3><div class="r-scope">Google Ads and Meta Ads combined</div><div class="scroll"><table class="r-t"><thead><tr><th>Metric</th><th class="n">${esc(R.label)}</th><th class="n">${esc(R.prevLabel)}</th><th class="n">Change</th></tr></thead><tbody>${ov.map(d=>{const x=delta(R.cur[d.k],R.prev[d.k],d);return`<tr><td>${esc(lab(d,c))}</td><td class="n"><b>${fmt(R.cur[d.k],d.u,cc)}</b></td><td class="n">${fmt(R.prev[d.k],d.u,cc)}</td><td class="n"><span class="r-d ${x.c}">${esc(x.t||'—')}</span></td></tr>`}).join('')}</tbody></table></div></div>`}
  if(R.needs.length)h+=`<div class="r-need"><h4>What we need from you</h4><ul>${R.needs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
  if(R.risks||R.meeting)h+=`<div class="r-grid2">${blk('Risks we are watching',R.risks)}${blk('Next review meeting',R.meeting)}</div>`;
  for(const s of c.services||[]){if(!SVC[s])continue;const rows=ALL.filter(d=>d.s===s&&applies(d,c)&&(R.cur[d.k]!=null||R.prev[d.k]!=null)),A=R.ans[s],hasA=A.some(x=>Object.keys(x.a).length);if(!rows.length&&!R.notes[s]&&!hasA)continue;
-  h+=`<div class="r-sec"><h3>${SVC[s]}${hChip(R.latest(A,'health'))}</h3>`;
+  const scp=((c.brief||{}).scope||{})[s];h+=`<div class="r-sec"><h3>${SVC[s]}${hChip(R.latest(A,'health'))}</h3>${scp&&scp.length?`<div class="r-scope">Scope: ${esc(scp.join(' · '))}</div>`:''}`;
   if(rows.length)h+=`<div class="scroll"><table class="r-t"><thead><tr><th>Metric</th><th class="n">${esc(R.label)}</th><th class="n">${esc(R.prevLabel)}</th><th class="n">Change</th></tr></thead><tbody>${rows.map(d=>{const x=delta(R.cur[d.k],R.prev[d.k],d);return`<tr><td>${esc(lab(d,c))}</td><td class="n"><b>${fmt(R.cur[d.k],d.u,cc)}</b></td><td class="n">${fmt(R.prev[d.k],d.u,cc)}</td><td class="n"><span class="r-d ${x.c}">${esc(x.t||'—')}</span></td></tr>`}).join('')}</tbody></table></div>`;
   h+=`<div class="r-grid2">${R.Q?blk('What we completed',R.notes[s]):bul('What we completed',R.notes[s])}${blk('Results',R.joinA(A,'impact'))}</div>`;
   const sp=[];
   if(s==='cro'){sp.push(blk('Pages and flows changed',R.joinA(A,'pages')),blk('What visitor recordings showed',R.joinA(A,'insights')))}
   if(s==='dev'){sp.push(bul('Features shipped',R.joinA(A,'features')),bul('Bugs fixed',R.joinA(A,'bugs')),blk('Speed improvements',R.joinA(A,'speedWork')))}
-  if(s==='seo'){sp.push(bul('Content published',R.joinA(A,'content')),blk('Keyword movement',R.joinA(A,'kwWins')),blk('Technical fixes',R.joinA(A,'tech')),blk('Best performing post',R.joinA(A,'bestPost')))}
-  if(s==='ads'){sp.push(blk('Best campaign',R.joinA(A,'bestCamp')),blk('Weakest campaign and our fix',R.joinA(A,'worstCamp')),blk('Creatives and audiences tested',R.joinA(A,'creatives')),blk('Budget changes',R.joinA(A,'budgetChange')))}
+  if(s==='seo'){sp.push(bul('Content published',R.joinA(A,'content')),blk('Keyword movement',R.joinA(A,'kwWins')),blk('Technical fixes',R.joinA(A,'tech')),blk('Google Business Profile',R.joinA(A,'local')))}
+  if(s==='social'){sp.push(blk('Best performing post',R.joinA(A,'bestPost')),blk('Community',R.joinA(A,'community')),blk('Coming up next',R.joinA(A,'contentPlan')))}
+  if(s==='gads'){sp.push(blk('Best campaign',R.joinA(A,'bestCamp')),blk('Weakest campaign and our fix',R.joinA(A,'worstCamp')),blk('Keywords and search terms',R.joinA(A,'searchTerms')),blk('Product feed',R.joinA(A,'feed')),blk('Budget changes',R.joinA(A,'budgetChange')))}
+  if(s==='meta'){sp.push(blk('Best campaign',R.joinA(A,'bestCamp')),blk('Weakest campaign and our fix',R.joinA(A,'worstCamp')),blk('Creatives tested',R.joinA(A,'creatives')),blk('Audiences tested',R.joinA(A,'audiences')),blk('Budget changes',R.joinA(A,'budgetChange')))}
   const spH=sp.join('');if(spH)h+=`<div class="r-grid2">${spH}</div>`;
-  if(s==='seo'){const sum=k=>A.reduce((t,x)=>t+(num(x.a[k])||0),0),p=sum('posts'),bl=sum('backlinks');if(p||bl)h+=`<div class="r-stat">${p?`<div><b>${p}</b>social posts</div>`:''}${bl?`<div><b>${bl}</b>new backlinks</div>`:''}</div>`}
+  {const sum=k=>A.reduce((t,x)=>t+(num(x.a[k])||0),0);if(s==='seo'){const bl=sum('backlinks');if(bl)h+=`<div class="r-stat"><div><b>${bl}</b>new backlinks</div></div>`}
+   if(s==='social'){const p=sum('posts'),rl=sum('reels'),pl=[...new Set(A.flatMap(x=>Array.isArray(x.a.platforms)?x.a.platforms:[]))];if(p||rl||pl.length)h+=`<div class="r-stat">${p?`<div><b>${p}</b>posts published</div>`:''}${rl?`<div><b>${rl}</b>reels / videos</div>`:''}${pl.length?`<div><b>${pl.length}</b>${esc(pl.join(', '))}</div>`:''}</div>`}}
   if(s==='dev'){const mt=[...new Set(A.flatMap(x=>Array.isArray(x.a.maint)?x.a.maint:[]))];if(mt.length)h+=`<div class="r-blk" style="margin-top:12px"><b class="t">Maintenance done</b><div class="r-ticks">${mt.map(x=>`<span>✓ ${esc(x)}</span>`).join('')}</div></div>`}
   if(s==='cro'){const T=R.allRows(A,'tests');if(T.length)h+=`<div class="scroll" style="margin-top:12px"><table class="r-t"><thead><tr><th>A/B test</th><th>Result</th><th>Status</th></tr></thead><tbody>${T.map(r=>`<tr><td>${esc(r.name||'')}</td><td>${esc(r.result||'')}</td><td>${esc(r.status||'')}</td></tr>`).join('')}</tbody></table></div>`}
-  if(s==='ads'){const T=R.allRows(A,'campaigns');if(T.length)h+=`<div class="scroll" style="margin-top:12px"><table class="r-t"><thead><tr><th>Campaign</th><th>Platform</th><th>Change</th><th>Why / result</th></tr></thead><tbody>${T.map(r=>`<tr><td>${esc(r.name||'')}</td><td>${esc(r.platform||'')}</td><td>${esc(r.action||'')}</td><td>${esc(r.note||'')}</td></tr>`).join('')}</tbody></table></div>`}
+  if(s==='gads'||s==='meta'){const T=R.allRows(A,'campaigns');if(T.length)h+=`<div class="scroll" style="margin-top:12px"><table class="r-t"><thead><tr><th>Campaign</th><th>${s==='gads'?'Type':'Objective'}</th><th>Change</th><th>Why / result</th></tr></thead><tbody>${T.map(r=>`<tr><td>${esc(r.name||'')}</td><td>${esc(r.type||r.platform||'')}</td><td>${esc(r.action||'')}</td><td>${esc(r.note||'')}</td></tr>`).join('')}</tbody></table></div>`}
   const nx=R.latest(A,'nextPlan'),ch=R.joinA(A,'issues');h+=`<div class="r-grid2">${/^(none|nothing|no)\.?$/i.test(String(ch).trim())?'':blk('Challenges',ch)}${bul(R.Q?'Next quarter':'Next month',nx)}</div>`;
   const lk=A.map(x=>x.a.links||'').join('\n'),ll=linkList(lk);if(ll)h+=`<div class="r-blk r-links" style="margin-top:12px"><b class="t">Resources</b><ul class="r-list">${ll}</ul></div>`;
   h+=`</div>`}
- h+=`<div class="r-foot">Sources: Google Analytics 4, Google Search Console, PageSpeed Insights, Google Ads and Meta Ads Manager, as entered by ${esc(settings.name||'the agency')}. ${R.Q?'Quarter totals add up monthly figures; rates are monthly averages; rankings and speed show the latest month.':''}</div>`;
+ const sv2=c.services||[],src=['Google Analytics 4',sv2.includes('seo')&&'Google Search Console',sv2.includes('dev')&&'PageSpeed Insights',sv2.includes('social')&&'social media insights',sv2.includes('gads')&&'Google Ads',sv2.includes('meta')&&'Meta Ads Manager'].filter(Boolean);
+ h+=`<div class="r-foot">Sources: ${esc(src.join(', '))}, as entered by ${esc(settings.name||'the agency')}. ${R.Q?'Quarter totals add up monthly figures; rates are monthly averages; rankings and speed show the latest month.':''}</div>`;
  return h}
 function viewReport(){const R=buildReport();
  if(!R)return `<div class="panel empty"><h2>No client selected</h2><p>Add a client and enter a month of data to see their report.</p><button class="btn acc" data-a="go" data-v="clients">Go to clients</button></div>`;
@@ -892,14 +933,15 @@ document.addEventListener('click',async ev=>{
  else if(a==='newClient'){S.edit='new';S.btab='basics';render();$('#c_name')&&$('#c_name').focus()}
  else if(a==='editClient'){S.edit=id;S.btab='basics';render();const f=$('#cform');f&&f.scrollIntoView({behavior:'smooth',block:'start'})}
  else if(a==='cancelClient'){S.edit=null;S.btab='basics';render()}
- else if(a==='btab'||a==='btabNext'){const svcOn=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value)),order=['basics',...BRIEF.filter(x=>!x.svc||svcOn.has(x.svc)).map(x=>x.id)];const nt=a==='btab'?t.dataset.t:order[Math.min(order.length-1,order.indexOf(S.btab||'basics')+1)];S.btab=nt;document.querySelectorAll('.bpane').forEach(p=>p.classList.toggle('on',p.dataset.pane===nt));document.querySelectorAll('.btabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===nt);b.setAttribute('aria-selected',b.dataset.t===nt)});const nb=$('[data-a=btabNext]');if(nb){const i=order.indexOf(nt);if(i>=order.length-1)nb.remove();else nb.textContent='Next: '+BRIEF.find(x=>x.id===order[i+1]).t+' ›'}$('#cform').scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(a==='btab'||a==='btabNext'){const svcOn=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value)),order=['basics',...BRIEF.filter(x=>!x.svc||x.svc.some(v=>svcOn.has(v))).map(x=>x.id)];const nt=a==='btab'?t.dataset.t:order[Math.min(order.length-1,order.indexOf(S.btab||'basics')+1)];S.btab=nt;document.querySelectorAll('.bpane').forEach(p=>p.classList.toggle('on',p.dataset.pane===nt));document.querySelectorAll('.btabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===nt);b.setAttribute('aria-selected',b.dataset.t===nt)});const nb=$('[data-a=btabNext]');if(nb){const i=order.indexOf(nt);if(i>=order.length-1)nb.remove();else nb.textContent='Next: '+BRIEF.find(x=>x.id===order[i+1]).t+' ›'}$('#cform').scrollIntoView({behavior:'smooth',block:'start'})}
  else if(a==='askArchive'){S.confirm='c'+id;render()}
  else if(a==='archive'){S.confirm=null;try{await must(sb.from('report_clients').update({archived:true}).eq('id',id));await loadT('clients');toast('Client archived')}catch(e){toast(errText(e))}}
  else if(a==='saveClient'){const name=$('#c_name').value.trim();if(!name){toast('Add a client name');$('#c_name').focus();return}
+  if(!document.querySelector('input[name=c_svc]:checked')){toast('Pick at least one service for this client');S.btab='basics';document.querySelector('[data-a=btab][data-t=basics]').click();return}
   const services=[...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value),assign={};SK.forEach(s=>{const v=$('#c_as_'+s).value;if(v)assign[s]=v});
   const data={name,website:$('#c_web').value.trim(),platform:$('#c_plat').value,currency:$('#c_cur').value,model:(document.querySelector('input[name=c_model]:checked')||{}).value||'ecom',services,assign,manager:$('#c_mgr').value||'',archived:false};
   data.manager=data.manager||null;
-  const old=id&&clients.find(x=>x.id===id),brief=Object.assign({},old&&old.brief||{});BRIEF.forEach(x=>x.q.forEach(q=>delete brief[q.k]));Object.assign(brief,qRead('b_',BRIEF.flatMap(x=>x.q)));data.brief=brief;
+  const old=id&&clients.find(x=>x.id===id),brief=Object.assign({},old&&old.brief||{});BRIEF.forEach(x=>x.q.forEach(q=>delete brief[q.k]));Object.assign(brief,qRead('b_',BRIEF.flatMap(x=>x.q)));const scope={};services.forEach(v=>{const a=[...document.querySelectorAll(`input[name="c_scope_${v}"]:checked`)].map(i=>i.value);if(a.length)scope[v]=a});brief.scope=scope;data.brief=brief;
   t.disabled=true;try{if(id){await must(sb.from('report_clients').update(data).eq('id',id))}else{const r=await must(sb.from('report_clients').insert(data).select('id').single());S.cid=r.id;remember()}await loadT('clients');S.edit=null;const pct=briefPct({...data});toast((id?'Client saved':'Welcome aboard, '+name+'!')+(pct<100?` Brief is ${pct}% done.`:' Brief complete!'));if(pct===100&&!(old&&briefPct(old)===100))confetti(t);render()}catch(e){t.disabled=false;toast(errText(e))}}
  else if(a==='saveSettings'){const d=Math.round(num($('#due').value)||5);try{await must(sb.from('report_settings').update({agency_name:$('#ag').value.trim()||'Growfast',due_day:Math.min(28,Math.max(1,d))}).eq('id',1));await loadT('settings');toast('Settings saved')}catch(e){toast(errText(e))}}
  else if(a==='saveEntry')saveEntry(t);
@@ -915,7 +957,7 @@ document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='cl'){if(!leave()){t.value=S.cid;return}S.cid=t.value;remember();render()}
  else if(t.name==='per'){S.period=t.value;render()}
  else if(t.name==='c_model'){const f=$('#cform');if(f)f.dataset.model=t.value}
- else if(t.name==='c_svc'){const f=$('#cform');if(f)f.classList.toggle('has-'+t.value,t.checked)}
+ else if(t.name==='c_svc'){const f=$('#cform');if(f){const on=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value));document.querySelectorAll('.btabs [data-svc]').forEach(b=>b.hidden=!b.dataset.svc.split(' ').some(v=>on.has(v)))}}
  else if(t.id==='logoIn'&&t.files&&t.files[0]){const f=t.files[0];try{const url=await shrinkLogo(f);await must(sb.from('report_settings').update({logo:url}).eq('id',1));await loadT('settings');toast('Logo saved. It now shows on every report.')}catch(x){toast(x&&x.message||'Could not use that image')}}
  else if(S.view==='entry'&&t.closest('#view')){dirty=true;meters();
   if(t.checked&&t.id.startsWith('d_')){const c=curClient(),sv=t.id.slice(2),L=svcQs(sv),o=qRead('q_'+sv+'_',L),miss=qMissing(L,o,c&&c.model);qMark('q_'+sv+'_',L,o,c&&c.model);if(miss.length){t.checked=false;toast('Answer these first: '+miss.map(q=>qLabel(q,c)).join(', '));const w=document.querySelector(`[data-q="q_${sv}_${miss[0].k}"]`);w&&w.scrollIntoView({behavior:'smooth',block:'center'});return}}

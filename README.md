@@ -30,6 +30,22 @@ Live at **https://reports.growfast.agency**
 | Edit a service's monthly sheet | ✓ | ✓ (all services of that client) | ✓ (their service only) | |
 | Write highlights, plan, mark report ready | ✓ | ✓ | | |
 
+## Services
+
+Six separate services in three groups, each with its own responsible person, metrics, monthly questions and scope:
+
+| Group | Service | Example scope options |
+| --- | --- | --- |
+| Website | Conversion (UX/UI) | UX audit, A/B testing, landing pages, checkout |
+| Website | Development & speed | Maintenance, new features, speed, tracking setup |
+| Traffic | SEO | Technical, on-page, content, local SEO, links |
+| Traffic | Social media | Instagram, Facebook, LinkedIn, content creation |
+| Paid ads | Google Ads | Search, Shopping, Performance Max, YouTube |
+| Paid ads | Meta Ads | Facebook, Instagram, Advantage+ shopping, lead forms |
+
+A client can have any mix (for example Meta Ads only). Brief tabs for ads appear only for the platforms the client runs.
+When a client runs both Google and Meta, the report adds a combined "Paid ads overview".
+
 ## Detailed questions
 
 - **Client brief** (Clients → Add / Edit): Basics & team, Business (markets, ages, personas, USP, competitors),
