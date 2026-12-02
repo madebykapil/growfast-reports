@@ -46,6 +46,17 @@ Six separate services in three groups, each with its own responsible person, met
 A client can have any mix (for example Meta Ads only). Brief tabs for ads appear only for the platforms the client runs.
 When a client runs both Google and Meta, the report adds a combined "Paid ads overview".
 
+## Questions adapt to platform and business model
+
+- **Website & platform** brief tab: WordPress (page builder, WooCommerce, SEO/cache/form/backup/security plugins),
+  Shopify (plan, theme, apps, GA4 connection, Markets, Payments), PrestaShop (version, modules, multi-store),
+  Framer (plan, CMS, where forms go, custom code, how people buy).
+- **E-commerce vs lead generation**: products, shipping, payments, returns and repeat buying for stores; customer value,
+  what counts as a qualified lead, close rate, sales cycle, CRM and who follows up for lead gen.
+- **Monthly**: maintenance checklist per platform, plugin/app/module changes, checkout questions for stores,
+  form changes and client lead-quality feedback for lead gen. Lead-gen numbers add qualified leads, won leads,
+  phone/WhatsApp enquiries, qualified rate, close rate and ad cost per qualified lead.
+
 ## Detailed questions
 
 - **Client brief** (Clients → Add / Edit): Basics & team, Business (markets, ages, personas, USP, competitors),

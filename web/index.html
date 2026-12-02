@@ -300,7 +300,7 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 .btabs button i.full{background:color-mix(in srgb,var(--done) 18%,transparent);color:var(--done)}
 .btabs button[hidden]{display:none}
 .bpane{display:none}.bpane.on{display:block}
-#cform[data-model=ecom] .q-lead,#cform[data-model=lead] .q-ecom{display:none}
+#cform [data-q][hidden]{display:none}
 .bhint{font-size:14px;color:var(--mute);margin:-4px 0 14px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--work) 6%,var(--panel))}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .qgrid .wide{grid-column:1/-1}
@@ -402,6 +402,11 @@ const BASE=[
  {k:'atc',l:'Add-to-cart rate',s:'cro',u:'p',a:'avg',b:1,only:'ecom',g:'Funnel'},
  {k:'abandon',l:'Checkout abandonment',s:'cro',u:'p',a:'avg',b:-1,only:'ecom',g:'Funnel'},
  {k:'formRate',l:'Form completion rate',s:'cro',u:'p',a:'avg',b:1,only:'lead',g:'Funnel'},
+ {k:'calls',l:'Phone / WhatsApp enquiries',s:'cro',u:'n',a:'sum',b:1,only:'lead',g:'Lead quality'},
+ {k:'qualLeads',l:'Qualified leads (client confirmed)',s:'cro',u:'n',a:'sum',b:1,only:'lead',g:'Lead quality'},
+ {k:'wonLeads',l:'Leads that became customers',s:'cro',u:'n',a:'sum',b:1,only:'lead',g:'Lead quality'},
+ {k:'returning',l:'Returning customer rate',s:'cro',u:'p',a:'avg',b:1,only:'ecom',g:'Funnel'},
+ {k:'refunds',l:'Refunds / returns',s:'cro',u:'n',a:'sum',b:-1,only:'ecom',g:'Funnel'},
  {k:'engage',l:'Engagement rate',s:'cro',u:'p',a:'avg',b:1,g:'Funnel'},
  {k:'abTests',l:'A/B tests / UX changes shipped',s:'cro',u:'n',a:'sum',b:1,g:'Funnel'},
  {k:'lcp',l:'LCP, mobile',s:'dev',u:'s',a:'last',b:-1,g:'Core Web Vitals',h:'seconds · good < 2.5'},
@@ -436,6 +441,9 @@ const BASE=[
 const CALC=[
  {k:'cr',l:'Conversion rate',s:'cro',u:'p',b:1,c:o=>div(o.conversions,o.sessions)*100||null,after:'conversions'},
  {k:'aov',l:'Average order value',s:'cro',u:'m',b:1,only:'ecom',c:o=>div(o.revenue,o.conversions),after:'revenue'},
+ {k:'qualRate',l:'Qualified lead rate',s:'cro',u:'p',b:1,only:'lead',c:o=>div(o.qualLeads,o.conversions)*100||null,after:'wonLeads'},
+ {k:'closeRate',l:'Lead-to-customer rate',s:'cro',u:'p',b:1,only:'lead',c:o=>div(o.wonLeads,o.conversions)*100||null,after:'wonLeads'},
+ {k:'cpql',l:'Ad cost per qualified lead',s:'ads',u:'m',b:-1,only:'lead',c:o=>div(sum(o.gSpend,o.mSpend),o.qualLeads)},
  {k:'gscCtr',l:'Search CTR',s:'seo',u:'p',b:1,c:o=>div(o.gscClicks,o.gscImpr)*100||null,after:'gscImpr'},
  {k:'adSpend',l:'Total ad spend',s:'ads',u:'m',b:0,c:o=>sum(o.gSpend,o.mSpend)},
  {k:'adConv',l:'Total ad conversions',s:'ads',u:'n',b:1,c:o=>sum(o.gConv,o.mConv)},
@@ -452,7 +460,7 @@ const CALC=[
  {k:'mCtr',l:'Meta Ads CTR',s:'meta',u:'p',b:1,c:o=>div(o.mClicks,o.mImpr)*100||null,after:'mValue'}];
 const ALL=(()=>{const out=[];for(const d of BASE){out.push(d);for(const c of CALC)if(c.after===d.k)out.push({...c,calc:1})}for(const c of CALC)if(!c.after)out.push({...c,calc:1});return out})();
 const BY=Object.fromEntries(ALL.map(d=>[d.k,d]));
-const KPI={ecom:['revenue','conversions','cr','roas','adConv','adSpend','orgSessions','socReach','psMobile','aov'],lead:['conversions','cr','cpa','adConv','adSpend','sessions','orgSessions','socReach','psMobile']};
+const KPI={ecom:['revenue','conversions','cr','roas','adConv','adSpend','orgSessions','socReach','psMobile','aov'],lead:['conversions','qualLeads','cr','cpa','cpql','adSpend','sessions','orgSessions','socReach','psMobile']};
 
 const SUPABASE_URL="https://hiinrbnsqnqirzrmkbba.supabase.co",SUPABASE_KEY="sb_publishable_imEag_78uDzZEoowJJqjTw_A9uEbCe-";
 const SBLIB=window.__mockSupabase||window.supabase;
@@ -481,7 +489,7 @@ function showDraftNote(kind,t,live,stale){const host=kind==='e'?$('#saved'):$('#
 function restoreDraft(kind){const k=draftKey(kind),d=k&&LS.get(k),root=kind==='e'?$('#view'):$('#cform');if(!d||!root)return false;
  if(kind==='c'&&d.btab&&d.btab!==S.btab){const b=document.querySelector(`[data-a=btab][data-t="${d.btab}"]`);if(b&&!b.hidden)b.click()}
  applyForm(root,d.f);if(kind==='e'){dirty=true;liveCalc();meters();document.querySelectorAll('[id^=d_]').forEach(x=>{const cd=x.closest('.card');cd&&cd.classList.toggle('done',x.checked)})}
- else{Object.keys(d.f||{}).forEach(x=>touched.add(x));const m=document.querySelector('input[name=c_model]:checked');if(m)$('#cform').dataset.model=m.value;const on=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value));document.querySelectorAll('.btabs [data-svc]').forEach(b=>b.hidden=!b.dataset.svc.split(' ').some(v=>on.has(v)))}
+ else{Object.keys(d.f||{}).forEach(x=>touched.add(x));syncBrief();const on=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value));document.querySelectorAll('.btabs [data-svc]').forEach(b=>b.hidden=!b.dataset.svc.split(' ').some(v=>on.has(v)))}
  showDraftNote(kind,d.t,false,kind==='e'&&d.base&&entryStamp()&&entryStamp()>d.base&&entryStamp()!==d.base);return true}
 const touched=new Set();
 
@@ -625,14 +633,25 @@ const BRIEF=[
   {k:'adBudget',l:'Monthly ad budget',type:'money'},
   {k:'retainer',l:'Our monthly fee',type:'money'},
   {k:'focus',l:'KPIs the client cares about most',type:'multi',o:KPI_PICK.map(x=>x[1]),wide:1}]},
- {id:'products',t:'Products & offers',hint:'Confirm best-sellers with real sales data, not just what the website shows as "best selling".',q:[
-  {k:'priority',l:'Products or services to prioritise',type:'long',req:1,ph:'One per line'},
-  {k:'topSellers',l:'Top 5–10 best sellers (from actual sales data)',type:'long',req:1,ph:'One per line, ideally with monthly units or revenue'},
-  {k:'salesConfirmed',l:'Best-seller list confirmed with the client’s sales data?',type:'select',o:['Yes, confirmed','Not yet: using the website list for now'],req:1},
-  {k:'avoid',l:'Products we should NOT advertise',type:'long',ph:'Low stock, low margin, discontinued… or "None"'},
-  {k:'seasonalProducts',l:'Products with seasonal demand',type:'long'},
-  {k:'firstDiscount',l:'First-time customer discount?',type:'select',o:['Yes','No','Planning one']},
-  {k:'offers',l:'Current offers, bundles or free-shipping rules',type:'long'}]},
+ {id:'products',t:'Products & offers',t2:'Services & offers',hint:'Confirm the facts with real sales data, not just what the website shows.',q:[
+  {k:'priority',l:'Products to prioritise',l2:'Services to prioritise',type:'long',req:1,ph:'One per line'},
+  {k:'topSellers',l:'Top 5–10 best sellers (from actual sales data)',type:'long',req:1,only:'ecom',ph:'One per line, ideally with monthly units or revenue'},
+  {k:'salesConfirmed',l:'Best-seller list confirmed with the client’s sales data?',type:'select',o:['Yes, confirmed','Not yet: using the website list for now'],req:1,only:'ecom'},
+  {k:'avoid',l:'Products we should NOT advertise',l2:'Services we should NOT promote',type:'long',ph:'Low stock, low margin, discontinued… or "None"'},
+  {k:'seasonalProducts',l:'Products with seasonal demand',l2:'Services with seasonal demand',type:'long'},
+  {k:'productCount',l:'Roughly how many products are live?',type:'num',only:'ecom'},
+  {k:'aovNow',l:'Typical order value today',type:'money',only:'ecom'},
+  {k:'shipping',l:'Shipping zones and free-shipping threshold',type:'text',only:'ecom',ph:'e.g. All NL, free over €50'},
+  {k:'payments',l:'Payment methods offered',type:'multi',only:'ecom',o:['Cards','iDEAL','PayPal','Klarna / BNPL','UPI','Cash on delivery','Apple / Google Pay','Bank transfer']},
+  {k:'returns',l:'Returns and refund policy (short)',type:'text',only:'ecom'},
+  {k:'repeat',l:'Do customers buy again? How often?',type:'text',only:'ecom',ph:'e.g. 30% reorder within 60 days'},
+  {k:'firstDiscount',l:'First-time customer discount?',type:'select',o:['Yes','No','Planning one'],only:'ecom'},
+  {k:'offers',l:'Current offers, bundles or free-shipping rules',l2:'Current offers (free consultation, audit, discount)',type:'long'},
+  {k:'customerValue',l:'Average value of a new customer',type:'money',only:'lead',req:1,ph:'First project or yearly value'},
+  {k:'qualified',l:'What makes a lead "qualified" for this client?',type:'long',only:'lead',req:1,ph:'e.g. Business owner, budget over ₹50k, in Mumbai'},
+  {k:'closeRate',l:'Roughly how many leads become customers? (%)',type:'num',only:'lead'},
+  {k:'salesCycle',l:'How long from first enquiry to sale?',type:'select',only:'lead',o:['Same day','Within a week','2–4 weeks','1–3 months','Longer']},
+  {k:'followUp',l:'Who follows up leads, and how fast?',type:'text',only:'lead',req:1,ph:'e.g. Sales team, within 2 hours by phone'}]},
  {id:'adsgoal',t:'Ads goals & budget',svc:['gads','meta'],hint:'Shown because this client runs paid ads. From the Ads team’s kick-off checklist.',q:[
   {k:'adsGoal',l:'Main focus for ads',type:'select',o:['Online sales','Leads','Brand awareness','Sales + awareness'],req:1},
   {k:'adsGoals',l:'Business goals and expectations from ads',type:'long',req:1,wide:1},
@@ -664,6 +683,42 @@ const BRIEF=[
   {k:'docs',l:'Documents supporting ingredients, quality and certifications?',type:'select',o:['Yes, shared with us','Yes, not shared yet','No']},
   {k:'claimsAvoid',l:'Claims or health statements we must avoid',type:'long',wide:1,ph:'e.g. "cures", "treats", before/after promises, medical comparisons'},
   {k:'policyHistory',l:'Have any products or past ads faced Google or Meta policy restrictions?',type:'long',wide:1,ph:'Which product, which platform, what happened'}]},
+ {id:'site',t:'Website & platform',hint:'Questions change with the platform and business model chosen in Basics.',q:[
+  {k:'hosting',l:'Hosting provider',type:'text',plat:['WordPress','PrestaShop','Other'],ph:'e.g. Hostinger, SiteGround, Cloudways'},
+  {k:'domainAt',l:'Where is the domain registered?',type:'text',ph:'e.g. GoDaddy, Hostinger, Cloudflare'},
+  {k:'staging',l:'Is there a staging / test copy of the site?',type:'select',o:YN},
+  {k:'adminLevel',l:'Our access level on the site',type:'select',o:['Full admin','Staff / editor account','No access yet'],req:1},
+  {k:'wpBuilder',l:'Theme / page builder',type:'select',plat:['WordPress'],req:1,o:['Elementor','Gutenberg (block editor)','Divi','WPBakery','Bricks','Oxygen','Custom theme','Other']},
+  {k:'wpWoo',l:'WooCommerce installed?',type:'select',plat:['WordPress'],only:'ecom',o:YN,req:1},
+  {k:'wpSeo',l:'SEO plugin',type:'select',plat:['WordPress'],o:['Rank Math','Yoast','All in One SEO','SEOPress','None']},
+  {k:'wpCache',l:'Caching / speed plugin',type:'select',plat:['WordPress'],o:['WP Rocket','LiteSpeed Cache','W3 Total Cache','WP Super Cache','Host-level caching','None']},
+  {k:'wpForms',l:'Form plugin used for leads',type:'select',plat:['WordPress'],only:'lead',req:1,o:['Contact Form 7','WPForms','Gravity Forms','Elementor Forms','Fluent Forms','Ninja Forms','Other']},
+  {k:'wpBackup',l:'How are backups taken?',type:'select',plat:['WordPress'],o:['Host backups','UpdraftPlus','Jetpack / VaultPress','BlogVault','None']},
+  {k:'wpSecurity',l:'Security plugin',type:'select',plat:['WordPress'],o:['Wordfence','Sucuri','Solid Security','Host firewall','None']},
+  {k:'wpPlugins',l:'Number of active plugins',type:'num',plat:['WordPress'],ph:'High counts often slow the site'},
+  {k:'shPlan',l:'Shopify plan',type:'select',plat:['Shopify'],req:1,o:['Basic','Shopify','Advanced','Plus']},
+  {k:'shTheme',l:'Theme',type:'text',plat:['Shopify'],req:1,ph:'e.g. Dawn, Impulse, Prestige, custom'},
+  {k:'shApps',l:'Number of installed apps',type:'num',plat:['Shopify']},
+  {k:'shKeyApps',l:'Key apps in use',type:'multi',plat:['Shopify'],o:['Reviews (Judge.me / Loox / Yotpo)','Email (Klaviyo / Omnisend)','Upsell / cross-sell','Subscriptions','Wishlist','Search & filter','Page builder (GemPages / PageFly)','WhatsApp chat']},
+  {k:'shTracking',l:'How is GA4 connected?',type:'select',plat:['Shopify'],o:['Google & YouTube app','Custom pixel / GTM','Theme code (old)','Not connected']},
+  {k:'shMarkets',l:'Shopify Markets / multi-currency used?',type:'select',plat:['Shopify'],o:YN},
+  {k:'shPayments',l:'Shopify Payments enabled?',type:'select',plat:['Shopify'],o:YN},
+  {k:'psVersion',l:'PrestaShop version',type:'select',plat:['PrestaShop'],req:1,o:['1.6','1.7','8.x','9.x','Not sure']},
+  {k:'psTheme',l:'Theme',type:'text',plat:['PrestaShop']},
+  {k:'psModules',l:'Key modules (analytics, payments, SEO)',type:'long',plat:['PrestaShop']},
+  {k:'psTracking',l:'How is GA4 / GTM installed?',type:'select',plat:['PrestaShop'],o:['Module','GTM in theme','Not installed','Not sure']},
+  {k:'psMulti',l:'Multi-store or multi-language?',type:'select',plat:['PrestaShop'],o:['No','Multi-language','Multi-store','Both']},
+  {k:'frPlan',l:'Framer site plan',type:'select',plat:['Framer'],req:1,o:['Mini','Basic','Pro','Scale','Not sure']},
+  {k:'frCms',l:'Is Framer CMS used (blog, case studies)?',type:'select',plat:['Framer'],o:YN},
+  {k:'frForms',l:'Where do form submissions go?',type:'select',plat:['Framer'],req:1,o:['Framer forms (email)','Webhook','Zapier / Make','HubSpot','Google Sheets','No forms']},
+  {k:'frCode',l:'GTM / GA4 added in Site Settings → Custom code?',type:'select',plat:['Framer'],o:YN,req:1},
+  {k:'frLocal',l:'Framer localization (multiple languages)?',type:'select',plat:['Framer'],o:YN},
+  {k:'frEcom',l:'How do people buy? (Framer has no built-in checkout)',type:'select',plat:['Framer'],only:'ecom',o:['Shopify Buy Button','Lemon Squeezy / Gumroad','Stripe payment links','Links to another store']},
+  {k:'leadChannels',l:'How do leads reach the client?',type:'multi',only:'lead',req:1,o:['Contact form','Phone call','WhatsApp','Booking calendar','Email','Live chat','Lead forms on Meta / Google']},
+  {k:'crm',l:'Where are leads stored?',type:'select',only:'lead',req:1,o:['HubSpot','Zoho CRM','Salesforce','Pipedrive','Google Sheets','Email inbox only','Other']},
+  {k:'callTrack',l:'Are calls and WhatsApp clicks tracked as conversions?',type:'select',only:'lead',o:['Yes','Clicks only','No']},
+  {k:'checkoutFlow',l:'Checkout type',type:'select',only:'ecom',plat:['WordPress','PrestaShop','Other'],o:['One-page checkout','Multi-step checkout','Guest checkout allowed','Account required']},
+  {k:'siteNotes',l:'Platform notes (custom code, known issues, developer contacts)',type:'long',wide:1}]},
  {id:'access',t:'Access & tracking',hint:'Missing access is the most common reason work gets delayed.',q:[
   {k:'access',l:'Access we already have',type:'multi',o:['Website admin','Google Analytics 4','Google Tag Manager','Search Console','Google Ads','Meta Business Manager','Microsoft Clarity or Hotjar','Domain and hosting','Google Business Profile','Email marketing tool','Social media accounts'],wide:1,req:1},
   {k:'tracking',l:'Conversion tracking status',type:'select',o:['Working and tested','Partly set up','Not set up yet','Not sure'],req:1},
@@ -700,11 +755,29 @@ const COMMON_Q=[
  {k:'hours',l:'Hours spent (internal)',type:'num'}];
 const SPEC_Q={
  cro:[{k:'pages',l:'Pages or flows we changed',type:'long'},
+  {k:'checkout',l:'Product page, cart or checkout changes',type:'long',only:'ecom'},
+  {k:'abandon',l:'Why people abandoned checkout (from recordings / surveys)',type:'long',only:'ecom'},
+  {k:'forms',l:'Form changes (fields, steps, validation)',type:'long',only:'lead'},
+  {k:'leadFeedback',l:'Lead quality feedback from the client',type:'select',only:'lead',req:1,o:['Mostly good','Mixed','Mostly poor','No feedback yet']},
+  {k:'landing',l:'Landing pages created or improved',type:'long',only:'lead'},
   {k:'tests',l:'A/B tests',type:'rows',max:4,wide:1,f:[{k:'name',l:'Test'},{k:'result',l:'Result'},{k:'status',l:'Status',o:['Running','Won','Lost','No clear winner']}]},
   {k:'insights',l:'What heatmaps or recordings showed',type:'long'}],
  dev:[{k:'features',l:'Features shipped',type:'long'},{k:'bugs',l:'Bugs fixed',type:'long'},{k:'speedWork',l:'Speed improvements made',type:'long'},
-  {k:'maint',l:'Maintenance done this month',type:'multi',wide:1,req:1,o:['Backup taken','Plugins / apps updated','Security scan','Uptime checked','Forms tested','Checkout tested','Broken links checked']}],
- seo:[{k:'content',l:'Content published (titles or links)',type:'long'},{k:'backlinks',l:'New backlinks earned',type:'num'},
+  {k:'maint',l:'Maintenance done this month',type:'multi',wide:1,req:1,oBy:{
+   WordPress:['Full backup taken','WordPress core updated','Plugins updated','Theme updated','Security scan (malware)','Spam / comments cleaned','Forms tested','Checkout tested','Uptime checked','Broken links checked'],
+   Shopify:['Apps reviewed (unused removed)','Theme updated','Checkout tested','Product feed checked','Broken links checked','Speed checked','Uptime checked'],
+   PrestaShop:['Full backup taken','Modules updated','Security patches applied','Cache cleared','Checkout tested','Payment modules tested','Broken links checked'],
+   Framer:['Site published and checked on mobile','Forms tested','CMS items reviewed','Redirects checked','Custom code / tracking checked','Broken links checked'],
+   _:['Backup taken','Plugins / apps updated','Security scan','Uptime checked','Forms tested','Checkout tested','Broken links checked']}},
+  {k:'wpChanges',l:'Plugins added or removed, and why',type:'long',plat:['WordPress']},
+  {k:'wpPhp',l:'PHP version now',type:'text',plat:['WordPress'],ph:'e.g. 8.2'},
+  {k:'shAppsChange',l:'Shopify apps added or removed, and why',type:'long',plat:['Shopify']},
+  {k:'shAdmin',l:'Store settings changed (shipping, payments, markets, taxes)',type:'long',plat:['Shopify']},
+  {k:'psModChange',l:'Modules added, updated or removed',type:'long',plat:['PrestaShop']},
+  {k:'frPublish',l:'Pages, CMS items or components published',type:'long',plat:['Framer']}],
+ seo:[{k:'content',l:'Content published (titles or links)',type:'long'},
+  {k:'pagesOpt',l:'Product / collection pages optimised',l2:'Service / location pages optimised',type:'long'},
+  {k:'schema',l:'Structured data added or fixed',type:'select',o:['Product / offer schema','Review schema','FAQ schema','Local business schema','Article schema','None this month']},{k:'backlinks',l:'New backlinks earned',type:'num'},
   {k:'kwWins',l:'Keyword wins and drops',type:'long',req:1,ph:'e.g. "sofa sets mumbai" 14 → 6'},{k:'tech',l:'Technical SEO fixes',type:'long'},
   {k:'local',l:'Google Business Profile work (posts, reviews, photos)',type:'long'}],
  social:[{k:'posts',l:'Posts published',type:'num',req:1},{k:'reels',l:'Reels / videos published',type:'num'},
@@ -714,31 +787,41 @@ const SPEC_Q={
  gads:[{k:'campaigns',l:'Campaign changes',type:'rows',max:5,wide:1,f:[{k:'name',l:'Campaign'},{k:'type',l:'Type',o:['Search','Shopping','Performance Max','YouTube','Display','Demand Gen','Remarketing']},{k:'action',l:'Change',o:['Launched','Paused','Scaled up','Scaled down','Optimised']},{k:'note',l:'Why / result'}]},
   {k:'bestCamp',l:'Best campaign and why',type:'long',req:1},{k:'worstCamp',l:'Weakest campaign and what we are doing',type:'long'},
   {k:'searchTerms',l:'Keywords added, negatives added, search-term insights',type:'long'},
-  {k:'feed',l:'Merchant Center / product feed issues fixed',type:'long'},{k:'budgetChange',l:'Budget changes and reason',type:'long'}],
+  {k:'feed',l:'Merchant Center / product feed issues fixed',type:'long',only:'ecom'},
+  {k:'leadQ',l:'Lead quality from Google Ads (spam, qualified share)',type:'long',only:'lead'},{k:'budgetChange',l:'Budget changes and reason',type:'long'}],
  meta:[{k:'campaigns',l:'Campaign changes',type:'rows',max:5,wide:1,f:[{k:'name',l:'Campaign'},{k:'type',l:'Objective',o:['Sales','Leads','Traffic','Awareness','Engagement','Retargeting','Advantage+ shopping']},{k:'action',l:'Change',o:['Launched','Paused','Scaled up','Scaled down','Optimised']},{k:'note',l:'Why / result'}]},
   {k:'bestCamp',l:'Best campaign and why',type:'long',req:1},{k:'worstCamp',l:'Weakest campaign and what we are doing',type:'long'},
   {k:'creatives',l:'Creatives tested and the winner',type:'long',req:1},{k:'audiences',l:'Audiences tested',type:'long'},
-  {k:'fatigue',l:'Creative fatigue or frequency issues',type:'long'},{k:'budgetChange',l:'Budget changes and reason',type:'long'}]};
+  {k:'fatigue',l:'Creative fatigue or frequency issues',type:'long'},
+  {k:'catalogAds',l:'Catalog / Advantage+ shopping performance',type:'long',only:'ecom'},
+  {k:'leadForms',l:'Instant lead forms vs website leads: quality',type:'long',only:'lead'},{k:'budgetChange',l:'Budget changes and reason',type:'long'}]};
 const SUM_Q=[
  {k:'overall',l:'Overall, how is this client doing?',type:'seg',o:HEALTH,req:1,wide:1},
  {k:'_hl',l:'Highlights and wins',type:'long',req:1,ph:'The 2–3 things the client should notice first'},
  {k:'_next',l:'Plan for next month',type:'long',req:1},
  {k:'clientReq',l:'What we need from the client',type:'long',ph:'Combined list; service requests are added to the report automatically'},
  {k:'risks',l:'Risks to flag',type:'long',ph:'e.g. Stock-outs during sale, tracking gap'},
- {k:'meeting',l:'Next review meeting',type:'text',ph:'e.g. 10 Dec, 4 pm call'}];
+ {k:'meeting',l:'Next review meeting',type:'text',ph:'e.g. 10 Dec, 4 pm call'},
+ {k:'leadQuality',l:'Client\u2019s feedback on lead quality this month',type:'select',only:'lead',req:1,o:['Mostly good','Mixed','Mostly poor','No feedback yet']},
+ {k:'stockIssues',l:'Stock, pricing or delivery issues that affected sales',type:'long',only:'ecom'}];
 const qLabel=(q,c)=>c&&c.model==='lead'&&q.l2?q.l2:q.l;
-const qOn=(q,model)=>!q.only||!model||q.only===model;
+function syncBrief(){const f=$('#cform');if(!f)return;const m=(document.querySelector('input[name=c_model]:checked')||{}).value||'ecom',pl=($('#c_plat')||{}).value||'';f.dataset.model=m;
+ f.querySelectorAll('[data-q]').forEach(el=>{const o=el.dataset.only,p=el.dataset.plat;el.hidden=!!((o&&o!==m)||(p&&pl&&!p.split('|').includes(pl)))});
+ f.querySelectorAll('.btabs [data-t]').forEach(b=>{const x=BRIEF.find(z=>z.id===b.dataset.t);if(x&&x.t2){const i=b.querySelector('i');b.firstChild.textContent=m==='lead'?x.t2:x.t;if(i)b.appendChild(i)}});
+ f.querySelectorAll('[data-pl-only]').forEach(el=>el.hidden=!el.dataset.plOnly.split('|').includes(pl))}
+const qOn=(q,x)=>{const m=typeof x==='string'?x:x&&x.model,pl=x&&typeof x==='object'?x.platform:null;return(!q.only||!m||q.only===m)&&(!q.plat||!pl||q.plat.includes(pl))};
+const qOpts=(q,c)=>{const o=q.oBy?(q.oBy[c&&c.platform]||q.oBy._):q.o;return c&&c.model==='lead'&&q.oBy?o.filter(x=>!/checkout|product feed|payment/i.test(x)):o};
 const filled=v=>Array.isArray(v)?v.length>0:v!=null&&String(v).trim()!=='';
 const qMissing=(list,obj,model)=>list.filter(q=>q.req&&qOn(q,model)&&!filled(obj[q.k]));
-function qField(pre,q,v,dis,c){const id=pre+q.k,L=esc(qLabel(q,c))+(q.req?'<span class="req" title="Required">*</span>':''),cls='f'+(q.wide||q.type==='long'&&q.wide?' wide':'')+(q.only?' q-'+q.only:''),D=dis?' disabled':'';
- if(q.type==='long')return`<div class="${cls}${q.wide?' wide':''}" data-q="${id}"><label for="${id}">${L}</label><textarea id="${id}" placeholder="${esc(q.ph||'')}"${D}>${esc(v||'')}</textarea></div>`;
- if(q.type==='select')return`<div class="${cls}" data-q="${id}"><label for="${id}">${L}</label><select id="${id}"${D}><option value="">Choose…</option>${q.o.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
- if(q.type==='seg')return`<div class="${cls} wide" data-q="${id}"><label>${L}</label><div class="seg h3">${q.o.map(o=>`<label><input type="radio" name="${id}" value="${esc(o)}"${o===v?' checked':''}${D}>${esc(o)}</label>`).join('')}</div></div>`;
- if(q.type==='multi'){const a=Array.isArray(v)?v:[];return`<div class="${cls} wide" data-q="${id}"><label>${L}</label><div class="chips">${q.o.map(o=>`<label><input type="checkbox" name="${id}" value="${esc(o)}"${a.includes(o)?' checked':''}${D}>${esc(o)}</label>`).join('')}</div></div>`}
+function qField(pre,q,v,dis,c){const O=qOpts(q,c),id=pre+q.k,L=esc(qLabel(q,c))+(q.req?'<span class="req" title="Required">*</span>':''),cls='f'+(q.wide||q.type==='long'&&q.wide?' wide':''),D=dis?' disabled':'',DA=(q.only?` data-only="${q.only}"`:'')+(q.plat?` data-plat="${q.plat.join('|')}"`:'');
+ if(q.type==='long')return`<div class="${cls}${q.wide?' wide':''}" data-q="${id}"${DA}><label for="${id}">${L}</label><textarea id="${id}" placeholder="${esc(q.ph||'')}"${D}>${esc(v||'')}</textarea></div>`;
+ if(q.type==='select')return`<div class="${cls}" data-q="${id}"${DA}><label for="${id}">${L}</label><select id="${id}"${D}><option value="">Choose…</option>${O.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+ if(q.type==='seg')return`<div class="${cls} wide" data-q="${id}"${DA}><label>${L}</label><div class="seg h3">${O.map(o=>`<label><input type="radio" name="${id}" value="${esc(o)}"${o===v?' checked':''}${D}>${esc(o)}</label>`).join('')}</div></div>`;
+ if(q.type==='multi'){const a=Array.isArray(v)?v:[];return`<div class="${cls} wide" data-q="${id}"${DA}><label>${L}</label><div class="chips">${O.map(o=>`<label><input type="checkbox" name="${id}" value="${esc(o)}"${a.includes(o)?' checked':''}${D}>${esc(o)}</label>`).join('')}</div></div>`}
  if(q.type==='rows'){const a=Array.isArray(v)?v:[];let r='';for(let i=0;i<q.max;i++){const row=a[i]||{};r+=`<div class="qrow">${q.f.map(f=>f.o?`<select id="${id}_${i}_${f.k}" aria-label="${esc(f.l)}"${D}><option value="">${esc(f.l)}…</option>${f.o.map(o=>`<option${o===row[f.k]?' selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input type="text" id="${id}_${i}_${f.k}" placeholder="${esc(f.l)}" value="${esc(row[f.k]||'')}" aria-label="${esc(f.l)}"${D}>`).join('')}</div>`}
-  return`<div class="${cls} wide" data-q="${id}"><label>${L}</label><div class="qrows">${r}</div></div>`}
+  return`<div class="${cls} wide" data-q="${id}"${DA}><label>${L}</label><div class="qrows">${r}</div></div>`}
  const unit=q.type==='money'&&c?' ('+esc(c.currency)+')':'',it=q.type==='month'?'month':'text',im=q.type==='num'||q.type==='money'?' inputmode="decimal"':'';
- return`<div class="${cls}" data-q="${id}"><label for="${id}">${esc(qLabel(q,c))}${unit}${q.req?'<span class="req" title="Required">*</span>':''}</label><input type="${it}" id="${id}"${im} placeholder="${esc(q.ph||'')}" value="${esc(v??'')}"${D}></div>`}
+ return`<div class="${cls}" data-q="${id}"${DA}><label for="${id}">${esc(qLabel(q,c))}${unit}${q.req?'<span class="req" title="Required">*</span>':''}</label><input type="${it}" id="${id}"${im} placeholder="${esc(q.ph||'')}" value="${esc(v??'')}"${D}></div>`}
 function qRead(pre,list){const o={};list.forEach(q=>{const id=pre+q.k;let v;
  if(q.type==='seg')v=(document.querySelector(`input[name="${id}"]:checked`)||{}).value||'';
  else if(q.type==='multi')v=[...document.querySelectorAll(`input[name="${id}"]:checked`)].map(i=>i.value);
@@ -750,15 +833,15 @@ const meter=(done,total,label)=>`<span class="meter${done>=total?' full':''}"><s
 const svcQs=s=>[...COMMON_Q,...(SPEC_Q[s]||[])];
 const reqCount=(list,model)=>list.filter(q=>q.req&&qOn(q,model)).length;
 const briefSecs=c=>BRIEF.filter(x=>!x.svc||x.svc.some(v=>(c.services||[]).includes(v)));
-const briefPct=c=>{const all=briefSecs(c).flatMap(x=>x.q),b=c.brief||{},t=reqCount(all,c.model);return t?Math.round((t-qMissing(all,b,c.model).length)/t*100):100};
+const briefPct=c=>{const all=briefSecs(c).flatMap(x=>x.q),b=c.brief||{},t=reqCount(all,c);return t?Math.round((t-qMissing(all,b,c).length)/t*100):100};
 const sheetAnswers=(cid,ym,s)=>{const sd=sdoc(cid,ym,s);return Object.assign({},sd&&sd.answers||{},{_notes:notesOf(cid,ym,s)})};
 const lines=t=>String(t||'').split(/\n+/).map(x=>x.replace(/^[-•*]\s*/,'').trim()).filter(Boolean);
 
 /* ---------- clients ---------- */
 const personSelect=(id,val,blank)=>`<select id="${id}"><option value="">${blank}</option>${team().map(p=>`<option value="${esc(p.id)}" data-uid="${esc(p.id)}"${p.id===val?' selected':''}>…</option>`).join('')}${val&&!members[val]?`<option value="${esc(val)}" selected data-uid="${esc(val)}">…</option>`:''}</select>`;
 function clientForm(c){if(!c){const D=defaultsOf(),as={};SK.forEach(k=>{if(D[k]&&members[D[k]])as[k]=D[k]});c={services:[],model:'ecom',currency:'INR',platform:'Shopify',brief:{},assign:as,manager:D.manager&&members[D.manager]?D.manager:''}}const b=c.brief||{},tab=S.btab||'basics';
- const tabs=[['basics','Basics & team',null],...BRIEF.map(x=>[x.id,x.t,x])],svcs=c.services||[];
- const badge=x=>{if(!x)return'';const t=reqCount(x.q,c.model),m=qMissing(x.q,b,c.model).length;return t?`<i class="${m?'':'full'}">${m?m+' left':'✓'}</i>`:''};
+ const tabs=[['basics','Basics & team',null],...BRIEF.map(x=>[x.id,c.model==='lead'&&x.t2?x.t2:x.t,x])],svcs=c.services||[];
+ const badge=x=>{if(!x)return'';const t=reqCount(x.q,c),m=qMissing(x.q,b,c).length;return t?`<i class="${m?'':'full'}">${m?m+' left':'✓'}</i>`:''};
  return `<div class="card" id="cform" data-model="${c.model==='lead'?'lead':'ecom'}"><h3><span>${c.id?'Edit client':'Add a client'}</span>${c.id?meter(Math.round(briefPct(c)),100,'% of brief done').replace(' of 100 ','').replace('% of brief','% of brief'):''}</h3>
  <div class="btabs" role="tablist">${tabs.map(([id,t,x])=>`<button type="button" data-a="btab" data-t="${id}" ${x&&x.svc?`data-svc="${x.svc.join(' ')}"${x.svc.some(v=>svcs.includes(v))?'':' hidden'}`:''} class="${id===tab?'on':''}" role="tab" aria-selected="${id===tab}">${t}${badge(x)}</button>`).join('')}</div>
  <div class="bpane${tab==='basics'?' on':''}" data-pane="basics">
@@ -801,8 +884,8 @@ function qSet(pre,list,obj){list.forEach(q=>{const id=pre+q.k,v=obj[q.k];
  else if(q.type==='rows'){const a=Array.isArray(v)?v:[];for(let i=0;i<q.max;i++)q.f.forEach(f=>{const e=document.getElementById(`${id}_${i}_${f.k}`);if(e)e.value=(a[i]&&a[i][f.k])||''})}
  else{const e=document.getElementById(id);if(e)e.value=v??''}})}
 function meters(){const c=curClient();if(!c)return;
- (c.services||[]).forEach(s=>{const el=document.getElementById('m_'+s);if(!el)return;const L=svcQs(s),o=qRead('q_'+s+'_',L),t=reqCount(L,c.model);el.innerHTML=meter(t-qMissing(L,o,c.model).length,t,'required answered')});
- const ms=$('#m_sum');if(ms){const o=qRead('q_sum_',SUM_Q),t=reqCount(SUM_Q);ms.innerHTML=meter(t-qMissing(SUM_Q,o).length,t,'required answered')}}
+ (c.services||[]).forEach(s=>{const el=document.getElementById('m_'+s);if(!el)return;const L=svcQs(s),o=qRead('q_'+s+'_',L),t=reqCount(L,c);el.innerHTML=meter(t-qMissing(L,o,c).length,t,'required answered')});
+ const ms=$('#m_sum');if(ms){const o=qRead('q_sum_',SUM_Q),t=reqCount(SUM_Q,c);ms.innerHTML=meter(t-qMissing(SUM_Q,o,c).length,t,'required answered')}}
 function readSvc(s){const m={};BASE.forEach(d=>{if(d.s!==s)return;const i=document.getElementById('f_'+d.k);if(i){const v=num(i.value);if(v!=null)m[d.k]=v}});return m}
 function liveCalc(){const c=curClient();if(!c)return;const m={};SK.forEach(s=>Object.assign(m,readSvc(s)));const o=aggregate([{m}]);
  SK.forEach(s=>{const box=document.getElementById('calc_'+s);if(box)box.innerHTML=CALC.filter(d=>d.s===s&&applies(d,c)).map(d=>`<span>${esc(lab(d,c))}: <b>${fmt(o[d.k],d.u,c.currency)}</b></span>`).join('')})}
@@ -815,19 +898,19 @@ function viewEntry(){const c=curClient();
  if(!c)return `<div class="panel empty"><h2>No client selected</h2><p>Add a client first, then come back here to enter their monthly numbers.</p><button class="btn acc" data-a="go" data-v="clients">Go to clients</button></div>`;
  const prev=monthData(c.id,addM(S.month,-1)),anyEdit=SK.some(s=>(c.services||[]).includes(s)&&canSvc(c,s))||canSum(c);
  const B=c.brief||{},ctx=[B.goal&&'Goal: '+B.goal,B.t_rev&&'Revenue target '+fmt(num(B.t_rev),'m',c.currency),B.t_conv&&(c.model==='lead'?'Leads':'Orders')+' target '+fmt(num(B.t_conv),'n'),B.focus&&B.focus.length&&'Client cares about: '+B.focus.join(', ')].filter(Boolean);
- let h=`<div class="panel"><div class="row"><div><h2>${esc(c.name)} · ${mLab(S.month)}</h2>${ctx.length?`<p class="muted" style="margin:6px 0 0"><b style="color:var(--ink)">Keep in mind:</b> ${esc(ctx.join(' · '))}</p>`:''}<details class="briefview" style="margin-top:8px"><summary>View client brief (${briefPct(c)}% complete)</summary>${briefSecs(c).map(x=>{const rows=x.q.filter(q=>qOn(q,c.model)&&filled(B[q.k]));return rows.length?`<div class="sub">${esc(x.t)}</div><dl>${rows.map(q=>{let v=B[q.k];if(q.type==='rows')v=v.map(r=>Object.values(r).join(' · ')).join('; ');else if(Array.isArray(v))v=v.join(', ');else if(q.type==='money')v=fmt(num(v),'m',c.currency);return`<dt>${esc(qLabel(q,c))}</dt><dd>${esc(v)}</dd>`}).join('')}</dl>`:''}).join('')||'<p class="muted">No brief yet. An admin can fill it in from Clients → Edit.</p>'}</details><p class="muted" style="margin:4px 0 0">Add your numbers, answer the monthly questions, then tick "My part is done". Questions marked <span class="req">*</span> are needed before you can finish. Due by ${dueLab(S.month)}.</p></div></div>`;
+ let h=`<div class="panel"><div class="row"><div><h2>${esc(c.name)} · ${mLab(S.month)}</h2>${ctx.length?`<p class="muted" style="margin:6px 0 0"><b style="color:var(--ink)">Keep in mind:</b> ${esc(ctx.join(' · '))}</p>`:''}<details class="briefview" style="margin-top:8px"><summary>View client brief (${briefPct(c)}% complete)</summary>${briefSecs(c).map(x=>{const rows=x.q.filter(q=>qOn(q,c)&&filled(B[q.k]));return rows.length?`<div class="sub">${esc(x.t)}</div><dl>${rows.map(q=>{let v=B[q.k];if(q.type==='rows')v=v.map(r=>Object.values(r).join(' · ')).join('; ');else if(Array.isArray(v))v=v.join(', ');else if(q.type==='money')v=fmt(num(v),'m',c.currency);return`<dt>${esc(qLabel(q,c))}</dt><dd>${esc(v)}</dd>`}).join('')}</dl>`:''}).join('')||'<p class="muted">No brief yet. An admin can fill it in from Clients → Edit.</p>'}</details><p class="muted" style="margin:4px 0 0">Add your numbers, answer the monthly questions, then tick "My part is done". Questions marked <span class="req">*</span> are needed before you can finish. Due by ${dueLab(S.month)}.</p></div></div>`;
  
  for(const s of c.services||[]){if(!SVC[s])continue;const ed=canSvc(c,s),dis=ed?'':'disabled',defs=BASE.filter(d=>d.s===s&&applies(d,c));let g='';
   const sdn=sdoc(c.id,S.month,s);const BB=c.brief||{},warn=(s==='gads'||s==='meta')&&(BB.claimsAvoid||BB.regulated==='Yes'||BB.avoid)?`<div class="note" style="margin:0 0 12px"><b>Compliance:</b> ${BB.regulated==='Yes'?'Sensitive product category. ':''}${BB.claimsAvoid?'Avoid: '+esc(BB.claimsAvoid):'Check claims before launching ads.'}${BB.avoid?'<br><b>Do not advertise:</b> '+esc(BB.avoid):''}</div>`:'';h+=`<div class="card${S.focus===s?' focus':''}${sdn&&sdn.done?' done':''}" data-s="${s}" id="card_${s}"><h3><span>${SVC[s]}</span><span style="display:flex;gap:10px;align-items:center;font-weight:400;font-size:14px">${who(assignee(c,s),'Responsible: ')}<span id="st_${s}"></span></span></h3>
   ${!ed&&canWrite?`<p class="muted" style="margin:-4px 0 10px">Read-only: this part belongs to the responsible person.</p>`:''}${warn}<div class="grid">`+defs.map(d=>{const sub=d.g!==g?`<div class="sub">${d.g}</div>`:'';g=d.g;const pv=prev&&prev.m[d.k];
    return sub+`<div class="f"><label for="f_${d.k}">${esc(lab(d,c))}${d.u==='m'?' ('+esc(c.currency)+')':d.u==='p'?' (%)':''}</label><input inputmode="decimal" id="f_${d.k}" autocomplete="off" ${dis}><span class="hint">${d.h?d.h+' · ':''}${pv!=null?'last month '+fmt(num(pv),d.u,c.currency):''}</span></div>`}).join('')+
    `</div><div class="calc" id="calc_${s}"></div>
-   <div class="qsec"><h4><span>Monthly update</span><span id="m_${s}"></span></h4><div class="qgrid">${svcQs(s).map(q=>qField('q_'+s+'_',q,'',!ed,c)).join('')}</div></div>
+   <div class="qsec"><h4><span>Monthly update</span><span id="m_${s}"></span></h4><div class="qgrid">${svcQs(s).filter(q=>qOn(q,c)).map(q=>qField('q_'+s+'_',q,'',!ed,c)).join('')}</div></div>
    <div class="seg" style="margin-top:14px"><label class="donebox"><input type="checkbox" id="d_${s}" ${dis}>My part is done for ${mLab(S.month)}</label></div></div>`}
  if(!(c.services||[]).length)h+=`<div class="note" style="margin-top:16px">This client has no services selected yet.</div>`;
  const es=canSum(c),dis2=es?'':'disabled';
  h+=`<div class="card" data-s="sum" id="card_sum"><h3><span>Summary for the client</span><span style="font-weight:400;font-size:14px">${c.manager?who(c.manager,'Account manager: '):'<span class="muted">Reviewed by an admin</span>'}</span></h3><div class="qgrid">
-  ${SUM_Q.map(q=>qField('q_sum_',q,'',!es,c)).join('')}</div><div style="margin-top:10px" id="m_sum"></div>
+  ${SUM_Q.filter(q=>qOn(q,c)).map(q=>qField('q_sum_',q,'',!es,c)).join('')}</div><div style="margin-top:10px" id="m_sum"></div>
   <div class="sub">Report status</div><div class="seg"><label><input type="radio" name="f_st" value="draft" ${dis2}>Draft, still collecting</label><label class="donebox"><input type="radio" name="f_st" value="ready" ${dis2}>Ready for client</label></div></div>
  <div class="sticky"><span class="muted" id="saved"></span><div class="acts"><button class="btn" data-a="go" data-v="report">Preview report</button>${anyEdit?'<button class="btn pri" data-a="saveEntry">Save</button>':''}</div></div></div>`;
  return h}
@@ -867,18 +950,18 @@ function reportHTML(R){const c=R.c,cc=c.currency;
  if(R.hl||R.next)h+=`<div class="r-two">${R.hl?`<div class="r-box"><h4>Highlights</h4><p>${esc(R.hl)}</p></div>`:''}${R.next?`<div class="r-box"><h4>Plan for ${R.Q?'next quarter':'next month'}</h4><p>${esc(R.next)}</p></div>`:''}</div>`;
  if((c.services||[]).includes('gads')&&(c.services||[]).includes('meta')){const ov=['adSpend','adConv','roas','cpa'].map(k=>BY[k]).filter(d=>applies(d,c)&&R.cur[d.k]!=null);if(ov.length)h+=`<div class="r-sec"><h3>Paid ads overview</h3><div class="r-scope">Google Ads and Meta Ads combined</div><div class="scroll"><table class="r-t"><thead><tr><th>Metric</th><th class="n">${esc(R.label)}</th><th class="n">${esc(R.prevLabel)}</th><th class="n">Change</th></tr></thead><tbody>${ov.map(d=>{const x=delta(R.cur[d.k],R.prev[d.k],d);return`<tr><td>${esc(lab(d,c))}</td><td class="n"><b>${fmt(R.cur[d.k],d.u,cc)}</b></td><td class="n">${fmt(R.prev[d.k],d.u,cc)}</td><td class="n"><span class="r-d ${x.c}">${esc(x.t||'—')}</span></td></tr>`}).join('')}</tbody></table></div></div>`}
  if(R.needs.length)h+=`<div class="r-need"><h4>What we need from you</h4><ul>${R.needs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
- if(R.risks||R.meeting)h+=`<div class="r-grid2">${blk('Risks we are watching',R.risks)}${blk('Next review meeting',R.meeting)}</div>`;
+ {const lq=R.latest(R.sumA,'leadQuality'),st=R.latest(R.sumA,'stockIssues');if(R.risks||R.meeting||lq||st)h+=`<div class="r-grid2">${blk('Risks we are watching',R.risks)}${blk('Stock, pricing and delivery',st)}${blk('Lead quality this month',lq)}${blk('Next review meeting',R.meeting)}</div>`}
  for(const s of c.services||[]){if(!SVC[s])continue;const rows=ALL.filter(d=>d.s===s&&applies(d,c)&&(R.cur[d.k]!=null||R.prev[d.k]!=null)),A=R.ans[s],hasA=A.some(x=>Object.keys(x.a).length);if(!rows.length&&!R.notes[s]&&!hasA)continue;
   const scp=((c.brief||{}).scope||{})[s];h+=`<div class="r-sec"><h3>${SVC[s]}${hChip(R.latest(A,'health'))}</h3>${scp&&scp.length?`<div class="r-scope">Scope: ${esc(scp.join(' · '))}</div>`:''}`;
   if(rows.length)h+=`<div class="scroll"><table class="r-t"><thead><tr><th>Metric</th><th class="n">${esc(R.label)}</th><th class="n">${esc(R.prevLabel)}</th><th class="n">Change</th></tr></thead><tbody>${rows.map(d=>{const x=delta(R.cur[d.k],R.prev[d.k],d);return`<tr><td>${esc(lab(d,c))}</td><td class="n"><b>${fmt(R.cur[d.k],d.u,cc)}</b></td><td class="n">${fmt(R.prev[d.k],d.u,cc)}</td><td class="n"><span class="r-d ${x.c}">${esc(x.t||'—')}</span></td></tr>`}).join('')}</tbody></table></div>`;
   h+=`<div class="r-grid2">${R.Q?blk('What we completed',R.notes[s]):bul('What we completed',R.notes[s])}${blk('Results',R.joinA(A,'impact'))}</div>`;
   const sp=[];
-  if(s==='cro'){sp.push(blk('Pages and flows changed',R.joinA(A,'pages')),blk('What visitor recordings showed',R.joinA(A,'insights')))}
-  if(s==='dev'){sp.push(bul('Features shipped',R.joinA(A,'features')),bul('Bugs fixed',R.joinA(A,'bugs')),blk('Speed improvements',R.joinA(A,'speedWork')))}
-  if(s==='seo'){sp.push(bul('Content published',R.joinA(A,'content')),blk('Keyword movement',R.joinA(A,'kwWins')),blk('Technical fixes',R.joinA(A,'tech')),blk('Google Business Profile',R.joinA(A,'local')))}
+  if(s==='cro'){sp.push(blk('Pages and flows changed',R.joinA(A,'pages')),blk('Product, cart and checkout',R.joinA(A,'checkout')),blk('Why people left checkout',R.joinA(A,'abandon')),blk('Form changes',R.joinA(A,'forms')),blk('Landing pages',R.joinA(A,'landing')),blk('Lead quality (your feedback)',R.latest(A,'leadFeedback')),blk('What visitor recordings showed',R.joinA(A,'insights')))}
+  if(s==='dev'){sp.push(bul('Features shipped',R.joinA(A,'features')),bul('Bugs fixed',R.joinA(A,'bugs')),blk('Speed improvements',R.joinA(A,'speedWork')),blk('Plugins changed',R.joinA(A,'wpChanges')),blk('Apps changed',R.joinA(A,'shAppsChange')),blk('Store settings changed',R.joinA(A,'shAdmin')),blk('Modules changed',R.joinA(A,'psModChange')),blk('Published in Framer',R.joinA(A,'frPublish')))}
+  if(s==='seo'){sp.push(bul('Content published',R.joinA(A,'content')),blk('Keyword movement',R.joinA(A,'kwWins')),blk('Technical fixes',R.joinA(A,'tech')),blk('Google Business Profile',R.joinA(A,'local')),blk(c.model==='lead'?'Service and location pages':'Product and collection pages',R.joinA(A,'pagesOpt')))}
   if(s==='social'){sp.push(blk('Best performing post',R.joinA(A,'bestPost')),blk('Community',R.joinA(A,'community')),blk('Coming up next',R.joinA(A,'contentPlan')))}
-  if(s==='gads'){sp.push(blk('Best campaign',R.joinA(A,'bestCamp')),blk('Weakest campaign and our fix',R.joinA(A,'worstCamp')),blk('Keywords and search terms',R.joinA(A,'searchTerms')),blk('Product feed',R.joinA(A,'feed')),blk('Budget changes',R.joinA(A,'budgetChange')))}
-  if(s==='meta'){sp.push(blk('Best campaign',R.joinA(A,'bestCamp')),blk('Weakest campaign and our fix',R.joinA(A,'worstCamp')),blk('Creatives tested',R.joinA(A,'creatives')),blk('Audiences tested',R.joinA(A,'audiences')),blk('Budget changes',R.joinA(A,'budgetChange')))}
+  if(s==='gads'){sp.push(blk('Best campaign',R.joinA(A,'bestCamp')),blk('Weakest campaign and our fix',R.joinA(A,'worstCamp')),blk('Keywords and search terms',R.joinA(A,'searchTerms')),blk('Product feed',R.joinA(A,'feed')),blk('Lead quality',R.joinA(A,'leadQ')),blk('Budget changes',R.joinA(A,'budgetChange')))}
+  if(s==='meta'){sp.push(blk('Best campaign',R.joinA(A,'bestCamp')),blk('Weakest campaign and our fix',R.joinA(A,'worstCamp')),blk('Creatives tested',R.joinA(A,'creatives')),blk('Audiences tested',R.joinA(A,'audiences')),blk('Catalog / Advantage+ shopping',R.joinA(A,'catalogAds')),blk('Lead forms vs website leads',R.joinA(A,'leadForms')),blk('Budget changes',R.joinA(A,'budgetChange')))}
   const spH=sp.join('');if(spH)h+=`<div class="r-grid2">${spH}</div>`;
   {const sum=k=>A.reduce((t,x)=>t+(num(x.a[k])||0),0);if(s==='seo'){const bl=sum('backlinks');if(bl)h+=`<div class="r-stat"><div><b>${bl}</b>new backlinks</div></div>`}
    if(s==='social'){const p=sum('posts'),rl=sum('reels'),pl=[...new Set(A.flatMap(x=>Array.isArray(x.a.platforms)?x.a.platforms:[]))];if(p||rl||pl.length)h+=`<div class="r-stat">${p?`<div><b>${p}</b>posts published</div>`:''}${rl?`<div><b>${rl}</b>reels / videos</div>`:''}${pl.length?`<div><b>${pl.length}</b>${esc(pl.join(', '))}</div>`:''}</div>`}}
@@ -926,7 +1009,7 @@ function render(){renderHead();const v=$('#view');
  formKey='';const ae=document.activeElement,aid=ae&&ae.id,pos=ae&&ae.selectionStart,keep=touched.size?snapForm(v):null,hadForm=!!$('#cform'),dn=$('#draftNote'),dnHTML=dn&&dn.outerHTML;
  v.innerHTML=S.view==='report'?viewReport():S.view==='team'?viewTeam():S.view==='mine'?viewMine():viewClients();
  if(keep)applyForm(v,keep,touched);
- if(S.view==='clients'&&S.edit!==null&&$('#cform')){if(!hadForm)restoreDraft('c');else if(dnHTML&&!$('#draftNote')){const h=$('#cform .btabs');h&&h.insertAdjacentHTML('beforebegin',dnHTML)}}
+ if(S.view==='clients'&&S.edit!==null&&$('#cform')){if(!hadForm)restoreDraft('c');else if(dnHTML&&!$('#draftNote')){const h=$('#cform .btabs');h&&h.insertAdjacentHTML('beforebegin',dnHTML)}syncBrief()}
  if(aid&&aid!=='cl'){const n=document.getElementById(aid);if(n&&n!==ae&&n.tagName==='INPUT'){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
  paintNames()}
 function route(){if(S.view&&location.hash.slice(1)!==S.view)touched.clear();const h=location.hash.slice(1),ok=['mine','team','clients','entry','report'];S.view=ok.includes(h)?h:(isAdmin?'team':'mine');if(S.view==='team'&&!isAdmin)S.view='mine';render()}
@@ -936,13 +1019,13 @@ const leave=()=>{if(S.view==='entry'&&dirty){saveDraft('e');toast('Your unsaved 
 async function saveEntry(btn){const c=curClient();if(!c||!db)return;btn.disabled=true;let n=0,party=0;const at=new Date().toISOString();
  try{for(const s of c.services||[]){if(!SVC[s]||!canSvc(c,s))continue;const old=sdoc(c.id,S.month,s);
    let m=readSvc(s);const ans=qRead('q_'+s+'_',svcQs(s)),notes=ans._notes||'';delete ans._notes;let done=!!(document.getElementById('d_'+s)||{}).checked;
-   if(done&&qMissing(svcQs(s),{...ans,_notes:notes},c.model).length)done=false;
+   if(done&&qMissing(svcQs(s),{...ans,_notes:notes},c).length)done=false;
    const base=old?{m:old.m||{},notes:old.notes||'',done:!!old.done,a:old.answers||{}}:{m:{},notes:'',done:false,a:{}};
    const changed=JSON.stringify(base.m)!==JSON.stringify(m)||base.notes!==notes||base.done!==done||JSON.stringify(base.a)!==JSON.stringify(ans);
    if(!changed||(!old&&!Object.keys(m).length&&!notes&&!done&&!Object.keys(ans).length))continue;
    if(done&&!base.done)party=1;await must(sb.from('report_sheets').upsert({client_id:c.id,month:S.month,service:s,metrics:m,notes,done,answers:ans}));n++}
   if(canSum(c)){const e=ent(c.id,S.month)||{},sa=qRead('q_sum_',SUM_Q),hl=sa._hl||'',nx=sa._next||'';delete sa._hl;delete sa._next;let st=(document.querySelector('input[name=f_st]:checked')||{}).value||'draft';
-   if(st==='ready'&&qMissing(SUM_Q,{...sa,_hl:hl,_next:nx}).length)st='draft';
+   if(st==='ready'&&qMissing(SUM_Q,{...sa,_hl:hl,_next:nx},c).length)st='draft';
    if((e.highlights||'')!==hl||(e.next||'')!==nx||(e.status||'draft')!==st||JSON.stringify(e.answers||{})!==JSON.stringify(sa)){if(st==='ready'&&e.status!=='ready')party=2;await must(sb.from('report_summaries').upsert({client_id:c.id,month:S.month,highlights:hl,next_plan:nx,status:st,answers:sa}));n++}}
   clearDraft('e');dirty=false;if(n)await Promise.all([loadT('sheets'),loadT('summaries')]);if(party)confetti(btn);toast(!n?'No changes to save':party===2?'Report is ready for '+c.name+'!':party?yay()+' Your part for '+c.name+' is done.':'Saved '+c.name+' · '+mLab(S.month))}
  catch(e){toast(errText(e))}
@@ -992,13 +1075,13 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='cl'){if(!leave()){t.value=S.cid;return}S.cid=t.value;remember();render()}
  else if(t.name==='per'){S.period=t.value;remember();render()}
- else if(t.name==='c_model'){const f=$('#cform');if(f)f.dataset.model=t.value}
+ else if(t.name==='c_model'||t.id==='c_plat')syncBrief();
  else if(t.name==='c_svc'){const f=$('#cform');if(f){const on=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value));document.querySelectorAll('.btabs [data-svc]').forEach(b=>b.hidden=!b.dataset.svc.split(' ').some(v=>on.has(v)))}}
  else if(t.classList.contains('ptitle')){const ti={...(((settings.team||{}).titles)||{})},v=t.value.trim().slice(0,40);if(v)ti[t.dataset.id]=v;else delete ti[t.dataset.id];try{await must(sb.from('report_settings').update({team:{...(settings.team||{}),titles:ti}}).eq('id',1));await loadT('settings');toast('Role saved')}catch(x){toast(errText(x))}}
  else if(t.id==='logoIn'&&t.files&&t.files[0]){const f=t.files[0];try{const url=await shrinkLogo(f);await must(sb.from('report_settings').update({logo:url}).eq('id',1));await loadT('settings');toast('Logo saved. It now shows on every report.')}catch(x){toast(x&&x.message||'Could not use that image')}}
  else if(S.view==='entry'&&t.closest('#view')){dirty=true;meters();
-  if(t.checked&&t.id.startsWith('d_')){const c=curClient(),sv=t.id.slice(2),L=svcQs(sv),o=qRead('q_'+sv+'_',L),miss=qMissing(L,o,c&&c.model);qMark('q_'+sv+'_',L,o,c&&c.model);if(miss.length){t.checked=false;toast('Answer these first: '+miss.map(q=>qLabel(q,c)).join(', '));const w=document.querySelector(`[data-q="q_${sv}_${miss[0].k}"]`);w&&w.scrollIntoView({behavior:'smooth',block:'center'});return}}
-  if(t.checked&&t.name==='f_st'&&t.value==='ready'){const c=curClient(),o=qRead('q_sum_',SUM_Q),miss=qMissing(SUM_Q,o);qMark('q_sum_',SUM_Q,o);const open=(c.services||[]).filter(s=>!(document.getElementById('d_'+s)||{}).checked);
+  if(t.checked&&t.id.startsWith('d_')){const c=curClient(),sv=t.id.slice(2),L=svcQs(sv),o=qRead('q_'+sv+'_',L),miss=qMissing(L,o,c);qMark('q_'+sv+'_',L,o,c);if(miss.length){t.checked=false;toast('Answer these first: '+miss.map(q=>qLabel(q,c)).join(', '));const w=document.querySelector(`[data-q="q_${sv}_${miss[0].k}"]`);w&&w.scrollIntoView({behavior:'smooth',block:'center'});return}}
+  if(t.checked&&t.name==='f_st'&&t.value==='ready'){const c=curClient(),o=qRead('q_sum_',SUM_Q),miss=qMissing(SUM_Q,o,c);qMark('q_sum_',SUM_Q,o,c);const open=(c.services||[]).filter(s=>!(document.getElementById('d_'+s)||{}).checked);
    if(miss.length||open.length){document.querySelector('input[name=f_st][value=draft]').checked=true;toast(open.length?'Waiting for: '+open.map(s=>SVC[s]).join(', ')+'. Each part must be marked done first.':'Answer these first: '+miss.map(q=>q.l).join(', '));return}}
   if(t.checked&&(t.id.startsWith('d_')||t.value==='ready')){const card=t.closest('.card');card&&card.classList.add('done');t.closest('label').animate([{transform:'scale(1)'},{transform:'scale(1.08) rotate(-2deg)'},{transform:'scale(1)'}],{duration:350});toast('Hit Save to lock it in.')}else if(t.id&&t.id.startsWith('d_')){const card=t.closest('.card');card&&card.classList.remove('done')}}});
 window.addEventListener('hashchange',route);
