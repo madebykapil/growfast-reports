@@ -12,6 +12,8 @@
    LAYOUT: header + month band, one working panel up to 1240px; stacks under 600px. */
 :root{color-scheme:light dark;--bg:light-dark(#F4F2FF,#121128);--panel:light-dark(#FFFFFF,#1C1A3A);--ink:light-dark(#1B1A3A,#F1EFFF);--mute:light-dark(#6E6A92,#A29FC6);--line:light-dark(#E4E0F7,#2E2B57);--hair:var(--line);--soft:light-dark(#ECE9FB,#24224A);--work:light-dark(#5B4BFF,#8A7DFF);--acc:var(--work);--accink:var(--work);--tea:#14B8A6;--lunch:#FF9F1C;--wfh:#0EA5E9;--done:#19B26B;--warn:#F43F6E;--amber:#F59E0B;--good:var(--done);--bad:var(--warn);--display:"Bricolage Grotesque",system-ui,sans-serif;--text:"Instrument Sans",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-surface=neutral]{--bg:light-dark(#F5F5F4,#0D0D0E);--panel:light-dark(#FFFFFF,#161617);--ink:light-dark(#111111,#FFFFFF);--mute:light-dark(#5F5F5E,#B7B7B6);--line:light-dark(#E5E5E3,#2A2A2B);--soft:light-dark(#EFEFED,#1F1F20)}
+:root[data-font=cabinet]{--display:"Cabinet Grotesk","Bricolage Grotesque",system-ui,sans-serif;--text:"Inter",system-ui,sans-serif}:root[data-font=inter]{--display:"Inter",system-ui,sans-serif;--text:"Inter",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;color:var(--ink);font:400 15px/1.5 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip;background:radial-gradient(120% 50% at 50% -10%,color-mix(in srgb,var(--work) 20%,transparent),transparent 70%),var(--bg)}
 .band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
@@ -87,7 +89,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .f{display:flex;flex-direction:column;gap:5px}
 .f .hint{font-size:12px;color:var(--mute)}
 .card{--sc:var(--work);border-radius:22px;padding:18px;margin-top:16px;background:var(--panel);box-shadow:0 1px 0 var(--line);border-top:4px solid var(--sc)}
-.card[data-s=cro]{--sc:var(--work)}.card[data-s=dev]{--sc:var(--wfh)}.card[data-s=seo]{--sc:var(--tea)}.card[data-s=social]{--sc:var(--warn)}.card[data-s=gads]{--sc:var(--lunch)}.card[data-s=meta]{--sc:#8A62C9}.card[data-s=sum]{--sc:var(--ink)}
+.card[data-s=cro]{--sc:var(--work)}.card[data-s=dev]{--sc:var(--wfh)}.card[data-s=seo]{--sc:var(--tea)}.card[data-s=social]{--sc:var(--warn)}.card[data-s=gads]{--sc:#FF9F1C}.card[data-s=meta]{--sc:#8A62C9}.card[data-s=sum]{--sc:var(--ink)}
 .card h3{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:18px}
 .card h3>span:first-child{display:flex;align-items:center;gap:10px}
 .card h3>span:first-child::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--sc)}
@@ -133,7 +135,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .who{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font:700 10px var(--display);color:#fff;background:var(--k,var(--work));flex:none}
 .sdot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0}
-.sdot.cro{background:var(--work)}.sdot.dev{background:var(--wfh)}.sdot.seo{background:var(--tea)}.sdot.social{background:var(--warn)}.sdot.gads{background:var(--lunch)}.sdot.meta{background:#8A62C9}
+.sdot.cro{background:var(--work)}.sdot.dev{background:var(--wfh)}.sdot.seo{background:var(--tea)}.sdot.social{background:var(--warn)}.sdot.gads{background:#FF9F1C}.sdot.meta{background:#8A62C9}
 .cf{position:fixed;top:0;left:0;width:9px;height:13px;pointer-events:none;z-index:40;border-radius:2px}
 .badge{display:inline-block;background:color-mix(in srgb,var(--done) 14%,var(--panel));color:var(--done);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:6px}
 .logo-set{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -545,6 +547,10 @@ let myName='';
 const initials=n=>String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'A';
 const customLogo=()=>!!settings.logo&&/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(settings.logo);
 const logoOK=()=>true;
+const brandX=()=>(settings.brand||WS&&WS.brand||{});
+const FONTCSS={cabinet:['https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800&display=swap','https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap'],inter:['https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap']};
+function loadFont(f){(FONTCSS[f]||[]).forEach(u=>{if(document.querySelector(`link[data-f="${u}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;l.dataset.f=u;document.head.appendChild(l)})}
+const printAcc=()=>{const p=brandP(),a=brandA();return hexLum(p)<=.55?p:(hexLum(a)<=.45?a:'#1B1A3A')};
 const brandP=()=>((settings.brand||WS&&WS.brand||{}).primary)||'#5B4BFF',brandA=()=>((settings.brand||WS&&WS.brand||{}).accent)||'#FF9F1C';
 const initialsLogo=(n,col)=>'data:image/svg+xml;base64,'+btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="30" fill="${col}"/><text x="60" y="76" font-family="Arial,Helvetica,sans-serif" font-size="46" font-weight="700" fill="${onColor(col)}" text-anchor="middle">${String(initials(n||'A')).replace(/[^A-Z0-9]/gi,'').slice(0,2)||'A'}</text></svg>`);
 const isGrowfastWs=()=>!!(WS&&WS.slug==='growfast');
@@ -552,7 +558,11 @@ const logoSrc=()=>customLogo()?settings.logo:(isGrowfastWs()?GF_LOGO:initialsLog
 function hexLum(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return .5;const n=parseInt(m[1],16),c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 const onColor=h=>hexLum(h)>.42?'#1B1A3A':'#FFFFFF';
 const validHex=h=>/^#[0-9a-f]{6}$/i.test(h||'');
-function applyBrand(){const r=document.documentElement.style,p=brandP(),a=brandA();if(validHex(p)){r.setProperty('--work',p);r.setProperty('--onwork',onColor(p))}if(validHex(a)){r.setProperty('--lunch',a);r.setProperty('--onacc',onColor(a))}
+function applyBrand(){const X=brandX(),de=document.documentElement;
+ if(X.look==='dark'||X.look==='light')de.dataset.theme=X.look;else delete de.dataset.theme;
+ if(X.surface==='neutral')de.dataset.surface='neutral';else delete de.dataset.surface;
+ if(FONTCSS[X.font]){loadFont(X.font);de.dataset.font=X.font}else delete de.dataset.font;
+ const r=de.style,p=brandP(),a=brandA();if(validHex(p)){r.setProperty('--work',p);r.setProperty('--onwork',onColor(p))}if(validHex(a)){r.setProperty('--lunch',a);r.setProperty('--onacc',onColor(a))}
  const nm=(settings.name||WS&&WS.name||'Reports'),src=logoSrc();document.title=nm+' Reports';
  let fav=document.querySelector('link[rel=icon]');if(fav){fav.href=src;fav.type=src.startsWith('data:image/svg')?'image/svg+xml':'image/png'}
  const ll=$('#loginLogo');if(ll&&ll.getAttribute('src')!==src)ll.src=src;const ln=$('#loginName');if(ln)ln.textContent=nm+' Reports';
@@ -640,9 +650,9 @@ function brandPanel(){const p=brandP(),a=brandA();
  <div class="row" style="justify-content:flex-start;align-items:flex-end;gap:16px;margin-top:8px">
   <div class="logo-set"><div class="logo"><img alt="" src="${logoSrc()}"></div><label class="btn filebtn">${customLogo()?'Replace logo':'Upload logo'}<input type="file" id="logoIn" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>${customLogo()?'<button class="btn danger" data-a="rmLogo">Remove logo</button>':''}</div></div>
  <div class="colorrow" style="margin-top:16px"><div class="f"><label for="br_p">Main colour</label><input type="color" id="br_p" value="${esc(p)}"></div><div class="f"><label for="br_a">Accent colour</label><input type="color" id="br_a" value="${esc(a)}"></div>
-  <div class="f"><label>Quick picks</label><div class="swatches">${PRESETS.map(([x,y])=>`<button type="button" data-a="preset" data-p="${x}" data-c="${y}" title="${x} + ${y}" style="background:linear-gradient(135deg,${x} 55%,${y} 55%)"></button>`).join('')}</div></div></div>
+  <div class="f"><label for="br_look">Look</label><select id="br_look"><option value="">Follow device (light/dark)</option><option value="light"${brandX().look==='light'?' selected':''}>Always light</option><option value="dark"${brandX().look==='dark'?' selected':''}>Always dark</option></select></div><div class="f"><label for="br_surf">Background</label><select id="br_surf"><option value="">Soft lavender</option><option value="neutral"${brandX().surface==='neutral'?' selected':''}>Neutral (black / white)</option></select></div><div class="f"><label for="br_font">Font</label><select id="br_font"><option value="">Bricolage + Instrument (default)</option><option value="cabinet"${brandX().font==='cabinet'?' selected':''}>Cabinet Grotesk + Inter</option><option value="inter"${brandX().font==='inter'?' selected':''}>Inter</option></select></div><div class="f"><label>Quick picks</label><div class="swatches">${PRESETS.map(([x,y])=>`<button type="button" data-a="preset" data-p="${x}" data-c="${y}" title="${x} + ${y}" style="background:linear-gradient(135deg,${x} 55%,${y} 55%)"></button>`).join('')}</div></div></div>
  <div class="brandprev" style="margin-top:14px" id="brandPrev"><span class="btn pri" style="pointer-events:none">Main button</span><span class="btn acc" style="pointer-events:none;background:var(--lunch);color:var(--onacc)">Accent</span><span class="chip draft">In progress</span><span class="muted">Preview</span></div>
- <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn pri" data-a="saveBrand">Save colours</button><button class="btn" data-a="resetBrand">Reset to default</button></div></div>`}
+ <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn pri" data-a="saveBrand">Save branding</button><button class="btn" data-a="resetBrand">Reset to default</button></div></div>`}
 function domainPanel(){const ds=settings.domains||[],pend=settings.domainPending;
  const base=WS.teams_linked?'reports.growfast.agency':`reports.growfast.agency/?ws=${WS.slug}`;
  const info=domainInfo&&domainInfo.records?`<div class="note" style="margin-top:12px"><b>${domainInfo.live?'✓ '+esc(domainInfo.host)+' is live.':'Add this DNS record where '+esc(domainInfo.host.split('.').slice(-2).join('.'))+' is managed (GoDaddy, Hostinger, Cloudflare…):'}</b>
@@ -1101,8 +1111,8 @@ function viewReport(){const R=buildReport();
 /* ---------- exports ---------- */
 const fileBase=R=>(R.c.name+' '+R.label).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-');
 function exportHtml(R){const css=[...document.styleSheets].flatMap(s=>{try{return[...s.cssRules].map(r=>r.cssText)}catch(e){return[]}}).filter(t=>/\.r[-\s{,.]/.test(t)).join('\n');
- return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(R.c.name)} · ${esc(R.label)}</title><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet"><style>
-:root{--ink:#1B1A3A;--mute:#6E6A92;--line:#E4E0F7;--soft:#ECE9FB;--acc:${brandP()};--good:#19B26B;--bad:#F43F6E;--panel:#fff;--display:"Bricolage Grotesque",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#F4F2FF;font:15px/1.55 "Instrument Sans",system-ui,sans-serif;color:var(--ink)}.page{max-width:960px;margin:32px auto;background:#fff;border-radius:24px;box-shadow:0 1px 0 #E4E0F7;padding:clamp(20px,4vw,48px)}.scroll{overflow-x:auto}@media print{body{background:#fff}.page{margin:0;border-radius:0}}
+ return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(R.c.name)} · ${esc(R.label)}</title><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">${(FONTCSS[brandX().font]||[]).map(u=>`<link href="${u}" rel="stylesheet">`).join('')}<style>${brandX().font==='cabinet'?':root{--display:"Cabinet Grotesk",system-ui,sans-serif}body{font-family:Inter,system-ui,sans-serif!important}':brandX().font==='inter'?':root{--display:Inter,system-ui,sans-serif}body{font-family:Inter,system-ui,sans-serif!important}':''}
+:root{--ink:#1B1A3A;--mute:#6E6A92;--line:#E4E0F7;--soft:#ECE9FB;--acc:${printAcc()};--good:#19B26B;--bad:#F43F6E;--panel:#fff;--display:"Bricolage Grotesque",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#F4F2FF;font:15px/1.55 "Instrument Sans",system-ui,sans-serif;color:var(--ink)}.page{max-width:960px;margin:32px auto;background:#fff;border-radius:24px;box-shadow:0 1px 0 #E4E0F7;padding:clamp(20px,4vw,48px)}.scroll{overflow-x:auto}@media print{body{background:#fff}.page{margin:0;border-radius:0}}
 ${css}</style></head><body><div class="page r">${reportHTML(R)}</div></body></html>`}
 function exportCsv(R){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Client','Month','Service','Metric','Value']];
  for(const m of R.months){const o=aggregate([monthData(R.c.id,m)]);for(const d of ALL)if(applies(d,R.c)&&o[d.k]!=null)rows.push([R.c.name,m,SVC[d.s],lab(d,R.c),+o[d.k].toFixed(4)]);
@@ -1180,7 +1190,7 @@ document.addEventListener('click',async ev=>{
  else if(a==='rmPerson'){S.confirm=null;try{await must(sb.from('report_members').update({active:false}).eq('id',id));await loadT('team');toast('Removed. Their past entries stay.')}catch(e){toast(errText(e))}}
  else if(a==='resetPin'){try{await callFn('report-pin-auth',{action:'reset_pin',member_id:id});await loadT('team');toast('PIN reset. They create a new one at next sign-in.')}catch(e){toast(e.message)}}
  else if(a==='preset'){$('#br_p').value=t.dataset.p;$('#br_a').value=t.dataset.c;previewBrand()}
- else if(a==='saveBrand'){const p=$('#br_p').value,c=$('#br_a').value;if(!validHex(p)||!validHex(c))return;try{await must(sb.from('report_workspaces').update({brand:{primary:p,accent:c}}).eq('id',WS.id));await loadT('settings');toast('Colours saved')}catch(e){toast(errText(e))}}
+ else if(a==='saveBrand'){const p=$('#br_p').value,c=$('#br_a').value;if(!validHex(p)||!validHex(c))return;try{await must(sb.from('report_workspaces').update({brand:{primary:p,accent:c,look:$('#br_look').value||null,surface:$('#br_surf').value||null,font:$('#br_font').value||null}}).eq('id',WS.id));await loadT('settings');toast('Branding saved')}catch(e){toast(errText(e))}}
  else if(a==='resetBrand'){try{await must(sb.from('report_workspaces').update({brand:{primary:'#5B4BFF',accent:'#FF9F1C'}}).eq('id',WS.id));await loadT('settings');toast('Colours reset')}catch(e){toast(errText(e))}}
  else if(a==='domAdd'){const h=$('#dom_in').value.trim();if(!h){toast('Enter a domain');return}t.disabled=true;try{domainInfo=await callFn('report-domain',{action:'add',workspace_id:WS.id,host:h});await loadT('settings');toast(domainInfo.mode==='pending'?'Domain request saved':'Domain added. Now add the DNS record.')}catch(e){toast(e.message)}t.disabled=false;render()}
  else if(a==='domCheck'){try{domainInfo=await callFn('report-domain',{action:'check',workspace_id:WS.id,host:t.dataset.host});toast(domainInfo.live?'Domain is live':'Not live yet')}catch(e){toast(e.message)}render()}
