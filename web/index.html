@@ -509,9 +509,11 @@ function confetti(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)
 const team=()=>Object.entries(members).filter(([,m])=>m.active!==false).map(([id,m])=>({id,...m}));
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2800)};
 
+const titleOf=id=>(((settings.team||{}).titles)||{})[id]||'';
+const defaultsOf=()=>((settings.team||{}).defaults)||{};
 function paintNames(){document.querySelectorAll('[data-uid]').forEach(e=>{const id=e.dataset.uid,p=members[id],nm=(p&&p.name)||'Former teammate';
   const lb=e.querySelector('.nm'),av=e.querySelector('.av');
-  if(lb){lb.textContent=nm+(id===me?' (you)':'');if(av){av.textContent=initials(nm);av.style.setProperty('--k',avColor(id))}}else e.textContent=nm})}
+  if(lb){lb.textContent=nm+(id===me?' (you)':'');if(av){av.textContent=initials(nm);av.style.setProperty('--k',avColor(id))}}else e.textContent=nm+(e.tagName==='OPTION'&&titleOf(id)?' · '+titleOf(id):'')})}
 
 /* ---------- header ---------- */
 function renderHead(){
@@ -553,12 +555,16 @@ function viewTeam(){
  else h+=`<div class="empty">${blob}<p>No clients yet.</p><button class="btn acc" data-a="go" data-v="clients">Add a client</button></div>`;
  h+=`</div><div class="panel" style="margin-top:18px"><div class="row"><h3 style="margin:0">People</h3></div>
  <p class="muted">Your team comes from GrowFast Teams and signs in with the same name and PIN. To add or remove someone, use <a href="https://teams.growfast.agency/#admin" style="color:var(--work);font-weight:600">GrowFast Teams → Admin → People</a>.</p>`;
- if(T.length)h+=`<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Person</th><th>Access</th><th>Assigned · ${MN[+S.month.slice(5)-1]}</th><th>Done</th><th>Overdue</th><th>Hours</th></tr></thead><tbody>${T.map(p=>{let a=0,d=0,o=0,hr=0;L.forEach(c=>(c.services||[]).forEach(s=>{if(assignee(c,s)===p.id){a++;const st=svcStatus(c,S.month,s);if(st==='done')d++;if(st==='late'||st==='late-p')o++;hr+=num(((sdoc(c.id,S.month,s)||{}).answers||{}).hours)||0}}));
-  return`<tr><td>${who(p.id)}${a&&d===a?'<span class="badge">All done</span>':''}</td><td>${p.role==='admin'?'<span class="chip ready">Admin</span>':'<span class="chip">Team member</span>'}</td><td class="num">${a}</td><td class="num">${d}</td><td class="num" style="color:${o?'var(--bad)':'inherit'}">${o}</td><td class="num">${hr?hr:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+ if(T.length)h+=`<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Person</th><th>Role</th><th>Assigned · ${MN[+S.month.slice(5)-1]}</th><th>Done</th><th>Overdue</th><th>Hours</th></tr></thead><tbody>${T.map(p=>{let a=0,d=0,o=0,hr=0;L.forEach(c=>(c.services||[]).forEach(s=>{if(assignee(c,s)===p.id){a++;const st=svcStatus(c,S.month,s);if(st==='done')d++;if(st==='late'||st==='late-p')o++;hr+=num(((sdoc(c.id,S.month,s)||{}).answers||{}).hours)||0}}));
+  return`<tr><td>${who(p.id)}${a&&d===a?'<span class="badge">All done</span>':''}</td><td><input type="text" class="ptitle" data-id="${esc(p.id)}" value="${esc(titleOf(p.id))}" placeholder="e.g. SEO, Ads, Reporting" aria-label="Role in reports" style="min-height:38px;padding:6px 10px;max-width:220px">${p.role==='admin'?' <span class="chip ready">Admin</span>':''}</td><td class="num">${a}</td><td class="num">${d}</td><td class="num" style="color:${o?'var(--bad)':'inherit'}">${o}</td><td class="num">${hr?hr:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
  h+=`</div><div class="panel" style="margin-top:18px"><h3>Settings</h3><div class="row" style="justify-content:flex-start;align-items:flex-end;gap:16px">
   <div class="f" style="flex:1;max-width:360px"><label for="ag">Agency name on reports</label><input type="text" id="ag" value="${esc(settings.name||'')}" placeholder="Your agency name"></div>
   <div class="f" style="width:200px"><label for="due">Data due on day</label><input inputmode="numeric" id="due" value="${dueDay()}"><span class="hint">of the following month</span></div>
   <button class="btn" data-a="saveSettings">Save settings</button></div>
+  <div class="sub" style="margin-top:20px">Default people for new clients</div>
+  <p class="muted" style="margin:0 0 10px">New clients start with these people filled in. You can still change them per client.</p>
+  <div class="qgrid">${SK.map(s=>`<div class="f"><label for="def_${s}"><span class="sdot ${s}"></span>${SVC[s]}</label>${personSelect('def_'+s,defaultsOf()[s]||'','Nobody by default')}</div>`).join('')}<div class="f"><label for="def_manager">Account manager (writes and finalises reports)</label>${personSelect('def_manager',defaultsOf().manager||'','No default')}</div></div>
+  <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn" data-a="saveDefaults">Save defaults</button></div>
   <div class="sub" style="margin-top:20px">Logo</div>
   <div class="logo-set"><div class="logo"><img alt="" src="${customLogo()?settings.logo:'icon.svg'}"></div>
   <label class="btn filebtn">Upload a different logo<input type="file" id="logoIn" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>${customLogo()?'<button class="btn danger" data-a="rmLogo">Use the Growfast logo</button>':''}
@@ -726,7 +732,7 @@ const lines=t=>String(t||'').split(/\n+/).map(x=>x.replace(/^[-•*]\s*/,'').tri
 
 /* ---------- clients ---------- */
 const personSelect=(id,val,blank)=>`<select id="${id}"><option value="">${blank}</option>${team().map(p=>`<option value="${esc(p.id)}" data-uid="${esc(p.id)}"${p.id===val?' selected':''}>…</option>`).join('')}${val&&!members[val]?`<option value="${esc(val)}" selected data-uid="${esc(val)}">…</option>`:''}</select>`;
-function clientForm(c){c=c||{services:[],model:'ecom',currency:'INR',platform:'Shopify',brief:{}};const b=c.brief||{},tab=S.btab||'basics';
+function clientForm(c){if(!c){const D=defaultsOf(),as={};SK.forEach(k=>{if(D[k]&&members[D[k]])as[k]=D[k]});c={services:[],model:'ecom',currency:'INR',platform:'Shopify',brief:{},assign:as,manager:D.manager&&members[D.manager]?D.manager:''}}const b=c.brief||{},tab=S.btab||'basics';
  const tabs=[['basics','Basics & team',null],...BRIEF.map(x=>[x.id,x.t,x])],svcs=c.services||[];
  const badge=x=>{if(!x)return'';const t=reqCount(x.q,c.model),m=qMissing(x.q,b,c.model).length;return t?`<i class="${m?'':'full'}">${m?m+' left':'✓'}</i>`:''};
  return `<div class="card" id="cform" data-model="${c.model==='lead'?'lead':'ecom'}"><h3><span>${c.id?'Edit client':'Add a client'}</span>${c.id?meter(Math.round(briefPct(c)),100,'% of brief done').replace(' of 100 ','').replace('% of brief','% of brief'):''}</h3>
@@ -943,6 +949,7 @@ document.addEventListener('click',async ev=>{
   data.manager=data.manager||null;
   const old=id&&clients.find(x=>x.id===id),brief=Object.assign({},old&&old.brief||{});BRIEF.forEach(x=>x.q.forEach(q=>delete brief[q.k]));Object.assign(brief,qRead('b_',BRIEF.flatMap(x=>x.q)));const scope={};services.forEach(v=>{const a=[...document.querySelectorAll(`input[name="c_scope_${v}"]:checked`)].map(i=>i.value);if(a.length)scope[v]=a});brief.scope=scope;data.brief=brief;
   t.disabled=true;try{if(id){await must(sb.from('report_clients').update(data).eq('id',id))}else{const r=await must(sb.from('report_clients').insert(data).select('id').single());S.cid=r.id;remember()}await loadT('clients');S.edit=null;const pct=briefPct({...data});toast((id?'Client saved':'Welcome aboard, '+name+'!')+(pct<100?` Brief is ${pct}% done.`:' Brief complete!'));if(pct===100&&!(old&&briefPct(old)===100))confetti(t);render()}catch(e){t.disabled=false;toast(errText(e))}}
+ else if(a==='saveDefaults'){const d={};[...SK,'manager'].forEach(k=>{const v=($('#def_'+k)||{}).value;if(v)d[k]=v});try{await must(sb.from('report_settings').update({team:{...(settings.team||{}),defaults:d}}).eq('id',1));await loadT('settings');toast('Defaults saved. New clients will start with these people.')}catch(e){toast(errText(e))}}
  else if(a==='saveSettings'){const d=Math.round(num($('#due').value)||5);try{await must(sb.from('report_settings').update({agency_name:$('#ag').value.trim()||'Growfast',due_day:Math.min(28,Math.max(1,d))}).eq('id',1));await loadT('settings');toast('Settings saved')}catch(e){toast(errText(e))}}
  else if(a==='saveEntry')saveEntry(t);
  else if(a==='rmLogo'){try{await must(sb.from('report_settings').update({logo:null}).eq('id',1));await loadT('settings');toast('Back to the Growfast logo')}catch(e){toast(errText(e))}}
@@ -958,6 +965,7 @@ document.addEventListener('change',async e=>{const t=e.target;
  else if(t.name==='per'){S.period=t.value;render()}
  else if(t.name==='c_model'){const f=$('#cform');if(f)f.dataset.model=t.value}
  else if(t.name==='c_svc'){const f=$('#cform');if(f){const on=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value));document.querySelectorAll('.btabs [data-svc]').forEach(b=>b.hidden=!b.dataset.svc.split(' ').some(v=>on.has(v)))}}
+ else if(t.classList.contains('ptitle')){const ti={...(((settings.team||{}).titles)||{})},v=t.value.trim().slice(0,40);if(v)ti[t.dataset.id]=v;else delete ti[t.dataset.id];try{await must(sb.from('report_settings').update({team:{...(settings.team||{}),titles:ti}}).eq('id',1));await loadT('settings');toast('Role saved')}catch(x){toast(errText(x))}}
  else if(t.id==='logoIn'&&t.files&&t.files[0]){const f=t.files[0];try{const url=await shrinkLogo(f);await must(sb.from('report_settings').update({logo:url}).eq('id',1));await loadT('settings');toast('Logo saved. It now shows on every report.')}catch(x){toast(x&&x.message||'Could not use that image')}}
  else if(S.view==='entry'&&t.closest('#view')){dirty=true;meters();
   if(t.checked&&t.id.startsWith('d_')){const c=curClient(),sv=t.id.slice(2),L=svcQs(sv),o=qRead('q_'+sv+'_',L),miss=qMissing(L,o,c&&c.model);qMark('q_'+sv+'_',L,o,c&&c.model);if(miss.length){t.checked=false;toast('Answer these first: '+miss.map(q=>qLabel(q,c)).join(', '));const w=document.querySelector(`[data-q="q_${sv}_${miss[0].k}"]`);w&&w.scrollIntoView({behavior:'smooth',block:'center'});return}}
@@ -974,7 +982,7 @@ const LOADERS={
  clients:async()=>{const r=await must(sb.from('report_clients').select('*'));clients=r.map(x=>({id:x.id,name:x.name,website:x.website,platform:x.platform,currency:x.currency,model:x.model,services:x.services||[],assign:x.assign||{},manager:x.manager||'',archived:x.archived,brief:x.brief||{}}))},
  sheets:async()=>{const r=await must(sb.from('report_sheets').select('*'));const o={};r.forEach(x=>o[x.client_id+'_'+x.month+'_'+x.service]={m:x.metrics||{},notes:x.notes||'',done:x.done,answers:x.answers||{},updatedBy:x.updated_by,updatedAt:x.updated_at});svc=o},
  summaries:async()=>{const r=await must(sb.from('report_summaries').select('*'));const o={};r.forEach(x=>o[x.client_id+'_'+x.month]={highlights:x.highlights,next:x.next_plan,status:x.status,answers:x.answers||{},updatedBy:x.updated_by,updatedAt:x.updated_at});entries=o},
- settings:async()=>{const r=await must(sb.from('report_settings').select('*').eq('id',1).maybeSingle());settings=r?{name:r.agency_name,dueDay:r.due_day,logo:r.logo}:{name:'Growfast',dueDay:5}},
+ settings:async()=>{const r=await must(sb.from('report_settings').select('*').eq('id',1).maybeSingle());settings=r?{name:r.agency_name,dueDay:r.due_day,logo:r.logo,team:r.team||{}}:{name:'Growfast',dueDay:5,team:{}}},
  team:async()=>{const r=await must(sb.rpc('report_team'));const o={};(r||[]).forEach(x=>o[x.id]={name:x.name,role:x.role,active:true});members=o}};
 let rq=0;const later=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})};
 async function loadT(k){try{await LOADERS[k]();later()}catch(e){console.warn('load '+k,e)}}
@@ -997,19 +1005,23 @@ const bigav=(p,cls)=>`<div class="bigav ${cls||''}" style="--k:${avColor(p.id)}"
 async function showLogin(msg){
  $('#appHead').classList.add('hidden');$('#appMain').classList.add('hidden');$('#login').classList.remove('hidden');
  $('#pinStep').classList.add('hidden');$('#pickStep').classList.remove('hidden');
- const d=await sb.rpc('login_directory');directory=(d.data||[]).filter(p=>p.claimed);renderPeople();
+ const d=await sb.rpc('login_directory');directory=d.data||[];renderPeople();
  if(msg)$('#noPeople').textContent=msg;
  let last=null;try{last=localStorage.getItem('gfrLastEmp')}catch(e){}const le=directory.find(x=>x.id===last);if(le&&!msg)openPin(le)}
 function renderPeople(){const q=$('#who').value.trim().toLowerCase(),list=directory.filter(p=>!q||p.name.toLowerCase().includes(q));
- $('#people').innerHTML=list.map(p=>`<button class="person" data-pid="${esc(p.id)}">${bigav(p)}<b>${esc(p.name)}</b></button>`).join('');
- $('#noPeople').textContent=directory.length?(list.length?'':'No one by that name.'):'No one has set a PIN yet. Set yours in GrowFast Teams first.'}
-function openPin(p){pickEmp=p;pinBuf='';$('#pickStep').classList.add('hidden');$('#pinStep').classList.remove('hidden');
+ $('#people').innerHTML=list.map(p=>`<button class="person" data-pid="${esc(p.id)}">${bigav(p)}<b>${esc(p.name)}</b>${p.claimed?'':'<span>New: set a PIN</span>'}</button>`).join('');
+ $('#noPeople').textContent=directory.length?(list.length?'':'No one by that name.'):'No one is on the team list yet.'}
+let pinFirst=null;
+function openPin(p){pickEmp=p;pinBuf='';pinFirst=null;$('#pickStep').classList.add('hidden');$('#pinStep').classList.remove('hidden');
  $('#pinAv').outerHTML=bigav(p,'xl').replace('class="bigav xl"','class="bigav xl" id="pinAv"');
- $('#pinTitle').textContent=`Hi ${p.name.split(' ')[0]}, enter your PIN`;$('#pinSub').textContent='Same PIN as GrowFast Teams.';$('#perr').textContent='';dots()}
+ $('#pinTitle').textContent=p.claimed?`Hi ${p.name.split(' ')[0]}, enter your PIN`:`Welcome, ${p.name.split(' ')[0]}!`;$('#pinSub').textContent=p.claimed?'Same PIN as GrowFast Teams.':'Create a 4-digit PIN. It works here and in GrowFast Teams.';$('#perr').textContent='';dots()}
 function dots(){[...$('#pdots').children].forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length))}
 function pinFail(m){$('#perr').textContent=m;const d=$('#pdots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');pinBuf='';dots()}
 function pinKey(k){if($('#pinStep').classList.contains('hidden')||$('#pad').dataset.busy)return;if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(k==='clear')pinBuf='';else if(pinBuf.length<4)pinBuf+=k;dots();if(pinBuf.length===4)setTimeout(submitPin,120)}
-async function submitPin(){$('#pad').dataset.busy=1;$('#perr').textContent='';
+async function submitPin(){
+ if(!pickEmp.claimed&&pinFirst===null){pinFirst=pinBuf;pinBuf='';dots();$('#pinTitle').textContent='Type it once more';$('#pinSub').textContent='Just to be sure.';return}
+ if(!pickEmp.claimed&&pinFirst!==pinBuf){pinFirst=null;$('#pinTitle').textContent=`Welcome, ${pickEmp.name.split(' ')[0]}!`;$('#pinSub').textContent='Create a 4-digit PIN.';pinFail('Those didn\u2019t match. Start again.');return}
+ $('#pad').dataset.busy=1;$('#perr').textContent='';
  try{const{data,error}=await sb.functions.invoke('pin-auth',{body:{action:'login',employee_id:pickEmp.id,pin:pinBuf}});
   if(error){let m='Couldn’t sign in';try{m=(await error.context.json()).error||m}catch(x){}throw new Error(m)}
   if(data.error)throw new Error(data.error);await sb.auth.setSession(data.session);try{localStorage.setItem('gfrLastEmp',pickEmp.id)}catch(e){}await enterApp()}

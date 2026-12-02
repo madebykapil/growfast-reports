@@ -1,9 +1,10 @@
 // Fake in-memory Supabase for testing the reports UI offline.
-// Demo people: Kapil (admin) and Riya (member). Any 4-digit PIN works except 0000.
+// Demo people: Kapil (admin), Riya (member) and Prusty (member, no PIN yet). Any 4-digit PIN works except 0000.
 (function () {
   const ADMIN = "11111111-1111-4111-8111-111111111111", RIYA = "22222222-2222-4222-8222-222222222222";
-  const people = [{ id: ADMIN, name: "Kapil", role: "admin" }, { id: RIYA, name: "Riya Shah", role: "member" }];
-  const T = { report_clients: [], report_sheets: [], report_summaries: [], report_settings: [{ id: 1, agency_name: "Growfast", logo: null, due_day: 5 }] };
+  const PRU = "33333333-3333-4333-8333-333333333333";
+  const people = [{ id: ADMIN, name: "Kapil", role: "admin" }, { id: RIYA, name: "Riya Shah", role: "member" }, { id: PRU, name: "Prusty", role: "member", claimed: false }];
+  const T = { report_clients: [], report_sheets: [], report_summaries: [], report_settings: [{ id: 1, agency_name: "Growfast", logo: null, due_day: 5, team: { titles: { "33333333-3333-4333-8333-333333333333": "Google & Meta Ads" }, defaults: { gads: "33333333-3333-4333-8333-333333333333", meta: "33333333-3333-4333-8333-333333333333", manager: "22222222-2222-4222-8222-222222222222" } } }] };
   const KEYS = { report_clients: ["id"], report_sheets: ["client_id", "month", "service"], report_summaries: ["client_id", "month"], report_settings: ["id"] };
   let session = null, uid = null;
   const ok = d => Promise.resolve({ data: d, error: null });
@@ -43,7 +44,7 @@
           signOut: () => { session = null; uid = null; return ok(null); }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
         },
         rpc(name) {
-          if (name === "login_directory") return ok(people.map(p => ({ id: p.id, name: p.name, claimed: true })));
+          if (name === "login_directory") return ok(people.map(p => ({ id: p.id, name: p.name, claimed: p.claimed !== false })));
           if (name === "my_employee_id") return ok(uid);
           if (name === "is_admin") return ok(uid === ADMIN);
           if (name === "report_team") return ok(people);
