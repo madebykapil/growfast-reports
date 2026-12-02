@@ -1,0 +1,48 @@
+# Growfast Reports
+
+Monthly and quarterly client reporting for the Growfast team: clients, a responsible person per service,
+monthly data sheets, an admin team overview, and client-ready reports (HTML download, CSV, email summary).
+
+Live at **https://reports.growfast.agency**
+
+## How it fits with GrowFast Teams
+
+- Uses the same Supabase project as GrowFast Teams (`growfast-teams`, ap-south-1).
+- Same people, same name + PIN login (the `pin-auth` edge function from GrowFast Teams).
+- Add or remove people in GrowFast Teams → Admin → People. Admins there are admins here.
+
+## What's where
+
+| Path | What it is |
+| --- | --- |
+| `web/index.html` | The whole app (HTML, CSS and JS in one file). |
+| `web/icon*` | Growfast logo and home-screen icons. |
+| `supabase/migrations/` | The reports tables, access rules and helper functions (already applied to the live database). |
+| `tools/mock-supabase.js` | Fake in-memory backend for testing the UI offline. |
+| `vercel.json` | Vercel settings: serve `web/`, no build step. |
+
+## Who can do what (enforced in the database)
+
+| | Admin | Account manager of a client | Responsible person for a service | Other team members |
+| --- | --- | --- | --- | --- |
+| See clients, data and reports | ✓ | ✓ | ✓ | ✓ |
+| Add / edit / archive clients, settings, logo | ✓ | | | |
+| Edit a service's monthly sheet | ✓ | ✓ (all services of that client) | ✓ (their service only) | |
+| Write highlights, plan, mark report ready | ✓ | ✓ | | |
+
+## Database tables
+
+`report_settings`, `report_clients`, `report_sheets` (one row per client, month and service),
+`report_summaries` (one row per client and month). Helper functions: `report_team()`,
+`can_edit_report_sheet()`, `can_edit_report_summary()`, `is_employee()`.
+
+## Testing the UI offline
+
+Copy `web/index.html` to `test.html`, replace the supabase-js `<script src=…>` line with the contents of
+`tools/mock-supabase.js` inside a `<script>` tag, and serve it locally (`python3 -m http.server`).
+Sign in as Kapil (admin) or Riya Shah (member) with any PIN except `0000`.
+
+## Deploys
+
+Vercel project `growfast-reports` deploys `main` automatically. The publishable Supabase key in
+`web/index.html` is meant to be public. Never commit the service-role key.
