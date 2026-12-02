@@ -326,6 +326,7 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 .briefview dl{display:grid;grid-template-columns:minmax(140px,240px) minmax(0,1fr);gap:4px 14px;margin:4px 0 0;font-size:14px}
 .briefview dt{color:var(--mute)}.briefview dd{margin:0;white-space:pre-wrap}
 @media(max-width:600px){.briefview dl{grid-template-columns:minmax(0,1fr)}.briefview dd{margin-bottom:6px}}
+.pdfbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-6px 0 14px}
 .draftnote{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--done);background:color-mix(in srgb,var(--done) 10%,var(--panel));border-radius:14px;padding:6px 8px 6px 14px;margin-bottom:10px}
 .draftnote.stale{color:light-dark(#8a4b00,var(--lunch));background:color-mix(in srgb,var(--lunch) 16%,var(--panel))}
 .sticky .draftnote{margin:0;flex:1 1 100%}
@@ -837,6 +838,62 @@ const briefPct=c=>{const all=briefSecs(c).flatMap(x=>x.q),b=c.brief||{},t=reqCou
 const sheetAnswers=(cid,ym,s)=>{const sd=sdoc(cid,ym,s);return Object.assign({},sd&&sd.answers||{},{_notes:notesOf(cid,ym,s)})};
 const lines=t=>String(t||'').split(/\n+/).map(x=>x.replace(/^[-•*]\s*/,'').trim()).filter(Boolean);
 
+/* ---------- unbranded PDF (brief confirmation) ---------- */
+const PDFW={H:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,556,222,556,333,1000,556,556,333,1000,667,333,1000,556,611,556,556,222,222,333,333,350,556,1000,333,1000,500,333,944,556,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],B:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,556,278,556,500,1000,556,556,333,1000,667,333,1000,556,611,556,556,278,278,500,500,350,556,1000,333,1000,556,333,944,556,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
+const CP={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
+const PREP={'₹':'Rs ','→':'->','←':'<-','✓':'v','≈':'~','≥':'>=','≤':'<=',' ':' ',' ':' ',' ':' '};
+function pdfText(str){let o='';for(const ch of String(str??'')){const r=PREP[ch];if(r!=null){o+=r;continue}const c=ch.codePointAt(0);if(c===10||c===9){o+=' ';continue}if(c>=32&&c<127||c>=160&&c<256||CP[ch])o+=ch;else o+='?'}return o}
+const pdfCode=ch=>{const c=ch.codePointAt(0);return CP[ch]||c};
+function pdfW(str,size,bold){const t=bold?PDFW.B:PDFW.H;let w=0;for(const ch of str){const c=pdfCode(ch);w+=(t[c-32]||556)}return w*size/1000}
+function pdfWrap(str,size,bold,max){const out=[];String(str??'').split(/\n/).forEach(par=>{const words=pdfText(par).split(/ +/);let line='';words.forEach(wd=>{const tryL=line?line+' '+wd:wd;if(pdfW(tryL,size,bold)<=max||!line){if(pdfW(tryL,size,bold)>max&&!line){let cut='';for(const ch of wd){if(pdfW(cut+ch,size,bold)>max){out.push(cut);cut=''}cut+=ch}line=cut}else line=tryL}else{out.push(line);line=wd}});out.push(line)});return out}
+function MiniPDF(){const PW=595.28,PH=841.89,M=48;const pages=[];let ops=null;const P={W:PW,H:PH,M,y:0};
+ const esc=s=>s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+ const col=c=>{const h=(c||'#1B1A3A').replace('#','');return[0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ')};
+ P.page=()=>{ops=[];pages.push(ops);P.y=M};
+ P.text=(x,y,str,size=10,bold=false,c)=>{ops.push(`BT /${bold?'F2':'F1'} ${size} Tf ${col(c)} rg ${x.toFixed(2)} ${(PH-y).toFixed(2)} Td (${esc(pdfText(str))}) Tj ET`)};
+ P.rect=(x,y,w,h,stroke,fill)=>{ops.push(`${fill?col(fill)+' rg ':''}${stroke?col(stroke)+' RG 0.8 w ':''}${x.toFixed(2)} ${(PH-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${fill&&stroke?'B':fill?'f':'S'}`)};
+ P.line=(x1,y1,x2,y2,c='#C9C5E6',w=0.8)=>{ops.push(`${col(c)} RG ${w} w ${x1.toFixed(2)} ${(PH-y1).toFixed(2)} m ${x2.toFixed(2)} ${(PH-y2).toFixed(2)} l S`)};
+ P.check=(x,y,s,on)=>{P.rect(x,y,s,s,'#6E6A92');if(on){ops.push(`${col('#1B1A3A')} RG 1.4 w ${(x+2).toFixed(2)} ${(PH-y-s*0.55).toFixed(2)} m ${(x+s*0.42).toFixed(2)} ${(PH-y-s+2).toFixed(2)} l ${(x+s-1.5).toFixed(2)} ${(PH-y-1.5).toFixed(2)} l S`)}};
+ P.ensure=h=>{if(P.y+h>PH-M-18)P.page()};
+ P.para=(str,size=10,bold=false,c,x=M,max=PW-2*M,lh=1.38)=>{pdfWrap(str,size,bold,max).forEach(l=>{P.ensure(size*lh);P.y+=size*lh;P.text(x,P.y-size*0.3,l,size,bold,c)})};
+ P.build=footer=>{const objs=[];const add=s=>{objs.push(s);return objs.length};
+  add('<< /Type /Catalog /Pages 2 0 R >>');add('PAGES');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids=[];pages.forEach((o,i)=>{if(footer){const f=footer(i+1,pages.length);o.push(`BT /F1 8 Tf ${col('#8A87A8')} rg ${M} 28 Td (${esc(pdfText(f.left))}) Tj ET`);const rw=pdfW(pdfText(f.right),8,false);o.push(`BT /F1 8 Tf ${col('#8A87A8')} rg ${(PW-M-rw).toFixed(2)} 28 Td (${esc(pdfText(f.right))}) Tj ET`)}
+   const body=o.join('\n');const cs=add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cs} 0 R >>`))});
+  objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n%âãÏÓ\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const x=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+  const bytes=new Uint8Array(out.length);for(let i=0;i<out.length;i++){const ch=out[i];const c=ch.charCodeAt(0);bytes[i]=c<256?c:(CP[ch]||63)}return new Blob([bytes],{type:'application/pdf'})};
+ P.page();return P}
+function briefSteps(c){return[{id:'basics',t:'Basics'},...briefSecs(c).map(x=>({id:x.id,t:c.model==='lead'&&x.t2?x.t2:x.t,x}))]}
+function briefPdf(c,only){const P=MiniPDF(),M=P.M,FW=P.W-2*M,b=c.brief||{},ink='#1B1A3A',mute='#6E6A92',today=new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+ const steps=briefSteps(c).filter(s=>!only||only.includes(s.id));
+ P.y=M+6;P.text(M,P.y+18,c.name||'Client',22,true,ink);P.y+=34;
+ P.text(M,P.y+10,(only&&only.length===1?steps[0].t+' · ':'')+'Information for confirmation · '+today,10,false,mute);P.y+=22;
+ P.para('Please check each answer. Correct anything that is wrong, fill in any blanks, then sign at the end.',10,false,mute);P.y+=8;
+ const label=(q,req)=>{P.ensure(30);P.y+=8;P.para(qLabel(q,c)+(req?'  (required)':''),9.5,true,ink)};
+ const blank=(n=2)=>{for(let i=0;i<n;i++){P.ensure(20);P.y+=20;P.line(M,P.y,M+FW,P.y)}P.y+=4};
+ const optList=(opts,sel)=>{let x=M,rowH=16;P.ensure(rowH+4);P.y+=4;opts.forEach(o=>{const t=pdfText(o),w=pdfW(t,9.5,false)+22;if(x+w>M+FW){x=M;P.y+=rowH;P.ensure(rowH)}P.check(x,P.y+2,9,sel.includes(o));P.text(x+14,P.y+10,t,9.5,false,ink);x+=w+10});P.y+=rowH+2};
+ const value=(q)=>{const v=b[q.k];
+  if(q.type==='select'||q.type==='seg')return optList(qOpts(q,c)||[],filled(v)?[v]:[]);
+  if(q.type==='multi')return optList(qOpts(q,c)||[],Array.isArray(v)?v:[]);
+  if(q.type==='rows'){const rows=Array.isArray(v)?v:[];const cw=FW/q.f.length;P.ensure(18);P.y+=14;q.f.forEach((f,i)=>P.text(M+i*cw,P.y,f.l,8.5,true,mute));for(let r=0;r<q.max;r++){const row=rows[r]||{};P.ensure(20);P.y+=18;q.f.forEach((f,i)=>{const t=pdfWrap(row[f.k]||'',9.5,false,cw-8)[0]||'';P.text(M+i*cw,P.y-3,t,9.5,false,ink)});P.line(M,P.y+2,M+FW,P.y+2)}P.y+=6;return}
+  if(!filled(v))return blank(q.type==='long'?3:1);
+  let t=v;if(q.type==='money')t=fmt(num(v),'m',c.currency);else if(q.type==='month')t=mLab(v);
+  P.para(String(t),10.5,false,ink,M+8,FW-8);P.y+=4};
+ steps.forEach((st,si)=>{P.ensure(70);P.y+=si?22:10;P.rect(M,P.y,FW,26,null,'#EEEBFC');P.text(M+10,P.y+17,(si+1)+'. '+st.t,12.5,true,ink);P.y+=32;
+  if(st.id==='basics'){const kv=[['Client / brand name',c.name],['Website',c.website],['Platform',c.platform],['Business model',c.model==='lead'?'Lead generation':'E-commerce'],['Currency',c.currency]];
+   kv.forEach(([k,v])=>{label({l:k});if(filled(v))P.para(String(v),10.5,false,ink,M+8,FW-8);else blank(1)});
+   label({l:'Services we provide'});const sv=c.services||[];if(!sv.length)blank(1);sv.forEach(s=>{const sc=((b.scope||{})[s])||[];P.ensure(18);P.y+=16;P.check(M+8,P.y-9,9,true);P.text(M+22,P.y,SVC[s],10.5,true,ink);if(sc.length){P.para('Includes: '+sc.join(', '),9.5,false,mute,M+22,FW-22)}});P.y+=4;return}
+  st.x.q.filter(q=>qOn(q,c)).forEach(q=>{label(q,q.req);value(q)})});
+ P.ensure(150);P.y+=26;P.rect(M,P.y,FW,118,'#C9C5E6');P.text(M+12,P.y+20,'Confirmation',12,true,ink);P.text(M+12,P.y+38,'I confirm the information above is correct (with any corrections marked).',9.5,false,mute);
+ [['Name',M+12],['Signature',M+12+FW/3],['Date',M+12+FW*2/3]].forEach(([l,x])=>{P.line(x,P.y+88,x+FW/3-30,P.y+88,'#6E6A92');P.text(x,P.y+102,l,8.5,false,mute)});P.y+=124;
+ return P.build((n,t)=>({left:(c.name||'Client')+(only&&only.length===1?' · '+steps[0].t:' · Client brief'),right:`Page ${n} of ${t}`}))}
+function formClient(){const id=S.edit!=='new'?S.edit:null,old=id&&clients.find(x=>x.id===id)||{};const services=[...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value);const scope={};services.forEach(v=>{const a=[...document.querySelectorAll(`input[name="c_scope_${v}"]:checked`)].map(i=>i.value);if(a.length)scope[v]=a});
+ const brief=Object.assign({},old.brief||{},qRead('b_',BRIEF.flatMap(x=>x.q)),{scope});return{...old,name:($('#c_name')||{}).value||old.name||'',website:($('#c_web')||{}).value||'',platform:($('#c_plat')||{}).value||'Other',currency:($('#c_cur')||{}).value||'INR',model:(document.querySelector('input[name=c_model]:checked')||{}).value||'ecom',services,brief}}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+const pdfName=(c,st)=>((c.name||'client')+' '+(st?st:'client brief')).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.pdf';
+
 /* ---------- clients ---------- */
 const personSelect=(id,val,blank)=>`<select id="${id}"><option value="">${blank}</option>${team().map(p=>`<option value="${esc(p.id)}" data-uid="${esc(p.id)}"${p.id===val?' selected':''}>…</option>`).join('')}${val&&!members[val]?`<option value="${esc(val)}" selected data-uid="${esc(val)}">…</option>`:''}</select>`;
 function clientForm(c){if(!c){const D=defaultsOf(),as={};SK.forEach(k=>{if(D[k]&&members[D[k]])as[k]=D[k]});c={services:[],model:'ecom',currency:'INR',platform:'Shopify',brief:{},assign:as,manager:D.manager&&members[D.manager]?D.manager:''}}const b=c.brief||{},tab=S.btab||'basics';
@@ -844,6 +901,7 @@ function clientForm(c){if(!c){const D=defaultsOf(),as={};SK.forEach(k=>{if(D[k]&
  const badge=x=>{if(!x)return'';const t=reqCount(x.q,c),m=qMissing(x.q,b,c).length;return t?`<i class="${m?'':'full'}">${m?m+' left':'✓'}</i>`:''};
  return `<div class="card" id="cform" data-model="${c.model==='lead'?'lead':'ecom'}"><h3><span>${c.id?'Edit client':'Add a client'}</span>${c.id?meter(Math.round(briefPct(c)),100,'% of brief done').replace(' of 100 ','').replace('% of brief','% of brief'):''}</h3>
  <div class="btabs" role="tablist">${tabs.map(([id,t,x])=>`<button type="button" data-a="btab" data-t="${id}" ${x&&x.svc?`data-svc="${x.svc.join(' ')}"${x.svc.some(v=>svcs.includes(v))?'':' hidden'}`:''} class="${id===tab?'on':''}" role="tab" aria-selected="${id===tab}">${t}${badge(x)}</button>`).join('')}</div>
+<div class="pdfbar"><button type="button" class="btn sm" data-a="pdfStep">Download this step (PDF)</button><button type="button" class="btn sm" data-a="pdfAll">Download full brief (PDF)</button><span class="muted">No branding. Send it to the client to check and sign.</span></div>
  <div class="bpane${tab==='basics'?' on':''}" data-pane="basics">
  <div class="grid">
   <div class="f"><label for="c_name">Client / brand name</label><input type="text" id="c_name" value="${esc(c.name||'')}" placeholder="e.g. Kaveri Home Store"></div>
@@ -867,7 +925,7 @@ function viewClients(){const L=live();
  if(L.length)h+=`<div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Client</th><th>Services · responsible</th><th>${mLab(S.month)}</th><th></th></tr></thead><tbody>${L.map(c=>{const sv=c.services||[],dn=sv.filter(s=>svcStatus(c,S.month,s)==='done').length,e=ent(c.id,S.month);
   return `<tr><td><div class="cl-name">${ring(sv.length?dn/sv.length*100:0,e&&e.status==='ready'?'var(--done)':'var(--work)')}<div><b>${esc(c.name)}</b><div class="muted">${esc(c.platform||'')} · ${c.model==='lead'?'Lead gen':'E-commerce'} · ${esc(c.currency||'')}</div>${briefPct(c)<100?`<span class="chip draft" style="margin-top:4px">Brief ${briefPct(c)}% done</span>`:'<span class="chip ready" style="margin-top:4px">Brief complete</span>'}</div></div></td><td><div class="tags" style="flex-direction:column;align-items:flex-start;gap:3px">${sv.map(s=>`<span class="muted" style="font-size:13px;display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span class="sdot ${s}"></span><b style="color:var(--ink);font-weight:500">${esc(SVC[s]||s)}</b> · ${who(assignee(c,s))}</span>`).join('')}</div></td>
   <td>${e&&e.status==='ready'?'<span class="chip ready">Ready for client</span>':`<span class="chip ${dn?'draft':''}">${dn} of ${sv.length} done</span>`}</td>
-  <td><div class="acts"><button class="btn sm" data-a="goEntry" data-id="${esc(c.id)}">Enter data</button><button class="btn sm" data-a="goReport" data-id="${esc(c.id)}">Report</button>${isAdmin?`<button class="btn sm" data-a="editClient" data-id="${esc(c.id)}">Edit</button>${S.confirm==='c'+c.id?`<button class="btn sm danger" data-a="archive" data-id="${esc(c.id)}">Confirm archive</button>`:`<button class="btn sm danger" data-a="askArchive" data-id="${esc(c.id)}">Archive</button>`}`:''}</div></td></tr>`}).join('')}</tbody></table></div>`;
+  <td><div class="acts"><button class="btn sm" data-a="goEntry" data-id="${esc(c.id)}">Enter data</button><button class="btn sm" data-a="goReport" data-id="${esc(c.id)}">Report</button><button class="btn sm" data-a="pdfList" data-id="${esc(c.id)}">Brief PDF</button>${isAdmin?`<button class="btn sm" data-a="editClient" data-id="${esc(c.id)}">Edit</button>${S.confirm==='c'+c.id?`<button class="btn sm danger" data-a="archive" data-id="${esc(c.id)}">Confirm archive</button>`:`<button class="btn sm danger" data-a="askArchive" data-id="${esc(c.id)}">Archive</button>`}`:''}</div></td></tr>`}).join('')}</tbody></table></div>`;
  return h+'</div>'}
 
 /* ---------- entry ---------- */
@@ -1061,6 +1119,8 @@ document.addEventListener('click',async ev=>{
  else if(a==='saveDefaults'){const d={};[...SK,'manager'].forEach(k=>{const v=($('#def_'+k)||{}).value;if(v)d[k]=v});try{await must(sb.from('report_settings').update({team:{...(settings.team||{}),defaults:d}}).eq('id',1));await loadT('settings');toast('Defaults saved. New clients will start with these people.')}catch(e){toast(errText(e))}}
  else if(a==='saveSettings'){const d=Math.round(num($('#due').value)||5);try{await must(sb.from('report_settings').update({agency_name:$('#ag').value.trim()||'Growfast',due_day:Math.min(28,Math.max(1,d))}).eq('id',1));await loadT('settings');toast('Settings saved')}catch(e){toast(errText(e))}}
  else if(a==='saveEntry')saveEntry(t);
+ else if(a==='pdfStep'||a==='pdfAll'){const c=formClient();if(!c.name.trim()){toast('Add the client name first');return}const st=S.btab||'basics',info=briefSteps(c).find(x=>x.id===st);try{downloadBlob(briefPdf(c,a==='pdfStep'?[st]:null),pdfName(c,a==='pdfStep'&&info?info.t:''));toast('PDF downloaded'+(a==='pdfStep'&&info?': '+info.t:''))}catch(e){console.error(e);toast('Could not make the PDF')}}
+ else if(a==='pdfList'){const c=clients.find(x=>x.id===id);if(c){try{downloadBlob(briefPdf(c),pdfName(c));toast('Brief PDF downloaded')}catch(e){console.error(e);toast('Could not make the PDF')}}}
  else if(a==='discardDraft'){const kind=t.dataset.kind;clearDraft(kind);if(kind==='e'){dirty=false;fillForm();toast('Draft discarded. Showing the last saved version.')}else{touched.clear();const sid=S.edit;S.edit=null;render();S.edit=sid;render();toast('Draft discarded')}}
  else if(a==='rmLogo'){try{await must(sb.from('report_settings').update({logo:null}).eq('id',1));await loadT('settings');toast('Back to the Growfast logo')}catch(e){toast(errText(e))}}
  else if(a==='dlHtml'){const R=buildReport();if(R)save(fileBase(R)+'.html',exportHtml(R))}
