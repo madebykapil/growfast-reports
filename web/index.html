@@ -161,6 +161,8 @@ nav a:hover:not(.on){transform:translateY(-2px);color:var(--ink)}
 nav a.on{box-shadow:0 8px 18px -8px var(--work)}
 .tick{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .2s}
 .tick:hover:not(:disabled){transform:translateY(-3px)}
+.tick.on:hover:not(:disabled){background:var(--work);color:var(--onwork,#fff);transform:rotate(-3deg) translateY(-4px)}
+nav a.on:hover{color:var(--onwork,#fff)}
 .tick.on{transform:rotate(-3deg) translateY(-2px);box-shadow:0 10px 20px -8px var(--work)}
 .btn{border:0;box-shadow:inset 0 0 0 2px var(--line);transition:transform .15s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
 .btn:hover:not(:disabled){transform:translateY(-2px)}
@@ -557,7 +559,7 @@ const initialsLogo=(n,col)=>'data:image/svg+xml;base64,'+btoa(`<svg xmlns="http:
 const isGrowfastWs=()=>!!(WS&&WS.slug==='growfast');
 const logoSrc=()=>customLogo()?settings.logo:(isGrowfastWs()?GF_LOGO:initialsLogo(settings.name||WS&&WS.name,brandP()));
 function hexLum(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return .5;const n=parseInt(m[1],16),c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
-const onColor=h=>hexLum(h)>.42?'#1B1A3A':'#FFFFFF';
+const onColor=h=>{const L=hexLum(h);return (L+.05)/(.0118+.05)>=1.05/(L+.05)?'#111111':'#FFFFFF'};
 const validHex=h=>/^#[0-9a-f]{6}$/i.test(h||'');
 function applyBrand(){const X=brandX(),de=document.documentElement;try{localStorage.setItem('gfr:brand:'+location.host+'/'+WSQ,JSON.stringify(X))}catch(e){}
  if(X.look==='dark'||X.look==='light')de.dataset.theme=X.look;else delete de.dataset.theme;
