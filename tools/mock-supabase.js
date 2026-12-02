@@ -7,6 +7,9 @@
   const T = { report_clients: [], report_sheets: [], report_summaries: [], report_settings: [{ id: 1, agency_name: "Growfast", logo: null, due_day: 5, team: { titles: { "33333333-3333-4333-8333-333333333333": "Google & Meta Ads" }, defaults: { gads: "33333333-3333-4333-8333-333333333333", meta: "33333333-3333-4333-8333-333333333333", manager: "22222222-2222-4222-8222-222222222222" } } }] };
   const KEYS = { report_clients: ["id"], report_sheets: ["client_id", "month", "service"], report_summaries: ["client_id", "month"], report_settings: ["id"] };
   let session = null, uid = null;
+  // keep fake data across reloads in this tab, so reload behaviour can be tested
+  try { const v = JSON.parse(sessionStorage.getItem("mockdb") || "null"); if (v) { Object.assign(T, v.T); session = v.session; uid = v.uid; } } catch (e) {}
+  const persist = () => { try { sessionStorage.setItem("mockdb", JSON.stringify({ T, session, uid })); } catch (e) {} };
   const ok = d => Promise.resolve({ data: d, error: null });
   const uuid = () => "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
   function q(table) {
@@ -31,6 +34,7 @@
         const k = KEYS[table], ex = rows.find(r => k.every(x => r[x] === payload[x]));
         const r = Object.assign(ex || {}, payload, { updated_at: now, updated_by: uid }); if (!ex) rows.push(r); out = [r];
       }
+      if (op !== "select") persist();
       const data = JSON.parse(JSON.stringify(out));
       return ok(single ? (data[0] || null) : data);
     }
@@ -40,8 +44,8 @@
     createClient() {
       return {
         auth: {
-          getSession: () => ok({ session }), setSession: s => { session = s; return ok({ session }); },
-          signOut: () => { session = null; uid = null; return ok(null); }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+          getSession: () => ok({ session }), setSession: s => { session = s; persist(); return ok({ session }); },
+          signOut: () => { session = null; uid = null; persist(); return ok(null); }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
         },
         rpc(name) {
           if (name === "login_directory") return ok(people.map(p => ({ id: p.id, name: p.name, claimed: p.claimed !== false })));
@@ -54,7 +58,7 @@
         functions: {
           invoke(fn, { body }) {
             if (body.pin === "0000") return Promise.resolve({ data: null, error: { context: { json: async () => ({ error: "Wrong PIN. 4 tries left." }) } } });
-            uid = body.employee_id; session = { access_token: "t", refresh_token: "r" }; return ok({ session });
+            uid = body.employee_id; session = { access_token: "t", refresh_token: "r" }; persist(); return ok({ session });
           }
         },
         channel() { const c = { on() { return c; }, subscribe() { return c; } }; return c; }, removeChannel() {}

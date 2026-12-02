@@ -326,6 +326,9 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 .briefview dl{display:grid;grid-template-columns:minmax(140px,240px) minmax(0,1fr);gap:4px 14px;margin:4px 0 0;font-size:14px}
 .briefview dt{color:var(--mute)}.briefview dd{margin:0;white-space:pre-wrap}
 @media(max-width:600px){.briefview dl{grid-template-columns:minmax(0,1fr)}.briefview dd{margin-bottom:6px}}
+.draftnote{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--done);background:color-mix(in srgb,var(--done) 10%,var(--panel));border-radius:14px;padding:6px 8px 6px 14px;margin-bottom:10px}
+.draftnote.stale{color:light-dark(#8a4b00,var(--lunch));background:color-mix(in srgb,var(--lunch) 16%,var(--panel))}
+.sticky .draftnote{margin:0;flex:1 1 100%}
 .hdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 .hdot.ok{background:var(--tea)}.hdot.risk{background:var(--lunch)}.hdot.off{background:var(--warn)}
 </style>
@@ -458,8 +461,29 @@ const GF_LOGO="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmc
 let db=sb,user=null,dl=true,me=null,canWrite=true,isAdmin=false;
 let clients=[],entries={},svc={},members={},settings={},loaded=0;
 const S={view:'',cid:'',month:addM(NOW,-1),period:'month',edit:null,confirm:null,focus:null};
-try{const v=JSON.parse(localStorage.getItem('crh')||'{}');if(v.cid)S.cid=v.cid}catch(e){}
-const remember=()=>{try{localStorage.setItem('crh',JSON.stringify({cid:S.cid}))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem('crh')||'{}');if(v.cid)S.cid=v.cid;if(/^\d{4}-\d{2}$/.test(v.month||'')&&v.month<=NOW)S.month=v.month;if(v.period==='quarter')S.period='quarter';if(v.edit)S.edit=v.edit;if(v.btab)S.btab=v.btab}catch(e){}
+const remember=()=>{try{localStorage.setItem('crh',JSON.stringify({cid:S.cid,month:S.month,period:S.period,edit:S.edit,btab:S.btab}))}catch(e){}};
+/* ---------- drafts: unsaved typing survives reloads ---------- */
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+function snapForm(root){const o={};if(!root)return o;root.querySelectorAll('input,select,textarea').forEach(e=>{if(e.type==='file'||e.disabled||e.id==='cl')return;if(e.type==='checkbox'||e.type==='radio'){if(e.name)o['c:'+e.name+'='+e.value]=e.checked;else if(e.id)o['c:#'+e.id]=e.checked}else if(e.id)o['v:'+e.id]=e.value});return o}
+function applyForm(root,o,only){if(!root||!o)return;root.querySelectorAll('input,select,textarea').forEach(e=>{if(e.type==='file'||e.disabled)return;let k;if(e.type==='checkbox'||e.type==='radio')k=e.name?'c:'+e.name+'='+e.value:'c:#'+e.id;else if(e.id)k='v:'+e.id;else return;if(!(k in o)||(only&&!only.has(k)))return;if(k[0]==='c')e.checked=!!o[k];else e.value=o[k]})}
+const keyOfEl=e=>e.type==='checkbox'||e.type==='radio'?(e.name?'c:'+e.name+'='+e.value:'c:#'+e.id):'v:'+e.id;
+const draftKey=kind=>me?`gfr:${kind}:${me}:`+(kind==='e'?S.cid+':'+S.month:S.edit):null;
+let draftT=0;function queueDraft(kind){clearTimeout(draftT);draftT=setTimeout(()=>saveDraft(kind),500)}
+function saveDraft(kind){const k=draftKey(kind),root=kind==='e'?$('#view'):$('#cform');if(!k||!root)return;LS.set(k,{t:Date.now(),base:kind==='e'?entryStamp():'',btab:S.btab,f:snapForm(root)});showDraftNote(kind,Date.now(),true)}
+function clearDraft(kind){const k=draftKey(kind);if(k)LS.del(k);const n=$('#draftNote');if(n)n.remove()}
+const entryStamp=()=>{const c=curClient();if(!c)return'';return[ent(c.id,S.month),...SK.map(s=>sdoc(c.id,S.month,s))].map(d=>d&&d.updatedAt||'').sort().pop()||''};
+const tShort=t=>new Date(t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+function showDraftNote(kind,t,live,stale){const host=kind==='e'?$('#saved'):$('#cform .btabs');if(!host)return;let n=$('#draftNote');
+ const txt=live?`Draft kept on this device · ${tShort(t)}`:`Restored your unsaved changes from ${tShort(t)}.`+(stale?' Someone saved this month after your draft, so check before saving.':'');
+ if(!n){n=document.createElement('div');n.id='draftNote';n.className='draftnote';kind==='e'?host.parentElement.insertBefore(n,host.parentElement.firstChild):host.parentElement.insertBefore(n,host)}
+ n.innerHTML='';const sp=document.createElement('span');sp.textContent=txt;n.appendChild(sp);const b=document.createElement('button');b.className='btn sm';b.dataset.a='discardDraft';b.dataset.kind=kind;b.textContent='Discard draft';n.appendChild(b);n.classList.toggle('stale',!!stale)}
+function restoreDraft(kind){const k=draftKey(kind),d=k&&LS.get(k),root=kind==='e'?$('#view'):$('#cform');if(!d||!root)return false;
+ if(kind==='c'&&d.btab&&d.btab!==S.btab){const b=document.querySelector(`[data-a=btab][data-t="${d.btab}"]`);if(b&&!b.hidden)b.click()}
+ applyForm(root,d.f);if(kind==='e'){dirty=true;liveCalc();meters();document.querySelectorAll('[id^=d_]').forEach(x=>{const cd=x.closest('.card');cd&&cd.classList.toggle('done',x.checked)})}
+ else{Object.keys(d.f||{}).forEach(x=>touched.add(x));const m=document.querySelector('input[name=c_model]:checked');if(m)$('#cform').dataset.model=m.value;const on=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value));document.querySelectorAll('.btabs [data-svc]').forEach(b=>b.hidden=!b.dataset.svc.split(' ').some(v=>on.has(v)))}
+ showDraftNote(kind,d.t,false,kind==='e'&&d.base&&entryStamp()&&entryStamp()>d.base&&entryStamp()!==d.base);return true}
+const touched=new Set();
 
 const nf=o=>{try{return new Intl.NumberFormat(undefined,o)}catch(e){return new Intl.NumberFormat(undefined)}};
 const money=(v,c)=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c||'INR',maximumFractionDigits:Math.abs(v)>=1000?0:2}).format(v)}catch(e){return nf({maximumFractionDigits:2}).format(v)}};
@@ -897,15 +921,17 @@ function save(name,data){const type=name.endsWith('.csv')?'text/csv':'text/html'
 /* ---------- render & routing ---------- */
 function render(){renderHead();const v=$('#view');
  if(S.view==='entry'){const c=curClient(),k=c?[c.id,S.month,(c.services||[]).join(),c.model,JSON.stringify(c.assign||{}),c.manager||'',canWrite,isAdmin].join('|'):'none';
-  if(k!==formKey||!$('#saved')){v.innerHTML=viewEntry();formKey=k;fillForm();if(S.focus){const el=$('#card_'+S.focus);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});S.focus=null}}
+  if(k!==formKey||!$('#saved')){v.innerHTML=viewEntry();formKey=k;fillForm();restoreDraft('e');if(S.focus){const el=$('#card_'+S.focus);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});S.focus=null}}
   else if(!dirty)fillForm();else savedLine();paintNames();return}
- formKey='';const ae=document.activeElement,aid=ae&&ae.id,pos=ae&&ae.selectionStart;
+ formKey='';const ae=document.activeElement,aid=ae&&ae.id,pos=ae&&ae.selectionStart,keep=touched.size?snapForm(v):null,hadForm=!!$('#cform'),dn=$('#draftNote'),dnHTML=dn&&dn.outerHTML;
  v.innerHTML=S.view==='report'?viewReport():S.view==='team'?viewTeam():S.view==='mine'?viewMine():viewClients();
+ if(keep)applyForm(v,keep,touched);
+ if(S.view==='clients'&&S.edit!==null&&$('#cform')){if(!hadForm)restoreDraft('c');else if(dnHTML&&!$('#draftNote')){const h=$('#cform .btabs');h&&h.insertAdjacentHTML('beforebegin',dnHTML)}}
  if(aid&&aid!=='cl'){const n=document.getElementById(aid);if(n&&n!==ae&&n.tagName==='INPUT'){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
  paintNames()}
-function route(){const h=location.hash.slice(1),ok=['mine','team','clients','entry','report'];S.view=ok.includes(h)?h:(isAdmin?'team':'mine');if(S.view==='team'&&!isAdmin)S.view='mine';render()}
+function route(){if(S.view&&location.hash.slice(1)!==S.view)touched.clear();const h=location.hash.slice(1),ok=['mine','team','clients','entry','report'];S.view=ok.includes(h)?h:(isAdmin?'team':'mine');if(S.view==='team'&&!isAdmin)S.view='mine';render()}
 function go(v){if(location.hash==='#'+v)route();else location.hash=v;window.scrollTo({top:0})}
-let warned=false;const leave=()=>{if(S.view!=='entry'||!dirty||warned){warned=false;dirty=false;return true}warned=true;toast('You have unsaved changes. Save first, or click again to discard.');return false};
+const leave=()=>{if(S.view==='entry'&&dirty){saveDraft('e');toast('Your unsaved changes are kept as a draft. Come back any time to finish.')}dirty=false;return true};
 
 async function saveEntry(btn){const c=curClient();if(!c||!db)return;btn.disabled=true;let n=0,party=0;const at=new Date().toISOString();
  try{for(const s of c.services||[]){if(!SVC[s]||!canSvc(c,s))continue;const old=sdoc(c.id,S.month,s);
@@ -918,7 +944,7 @@ async function saveEntry(btn){const c=curClient();if(!c||!db)return;btn.disabled
   if(canSum(c)){const e=ent(c.id,S.month)||{},sa=qRead('q_sum_',SUM_Q),hl=sa._hl||'',nx=sa._next||'';delete sa._hl;delete sa._next;let st=(document.querySelector('input[name=f_st]:checked')||{}).value||'draft';
    if(st==='ready'&&qMissing(SUM_Q,{...sa,_hl:hl,_next:nx}).length)st='draft';
    if((e.highlights||'')!==hl||(e.next||'')!==nx||(e.status||'draft')!==st||JSON.stringify(e.answers||{})!==JSON.stringify(sa)){if(st==='ready'&&e.status!=='ready')party=2;await must(sb.from('report_summaries').upsert({client_id:c.id,month:S.month,highlights:hl,next_plan:nx,status:st,answers:sa}));n++}}
-  dirty=false;if(n)await Promise.all([loadT('sheets'),loadT('summaries')]);if(party)confetti(btn);toast(!n?'No changes to save':party===2?'Report is ready for '+c.name+'!':party?yay()+' Your part for '+c.name+' is done.':'Saved '+c.name+' · '+mLab(S.month))}
+  clearDraft('e');dirty=false;if(n)await Promise.all([loadT('sheets'),loadT('summaries')]);if(party)confetti(btn);toast(!n?'No changes to save':party===2?'Report is ready for '+c.name+'!':party?yay()+' Your part for '+c.name+' is done.':'Saved '+c.name+' · '+mLab(S.month))}
  catch(e){toast(errText(e))}
  btn.disabled=false}
 
@@ -930,16 +956,16 @@ async function shrinkLogo(f){if(f.size>5e6)throw new Error('That image is over 5
  let out=cv.toDataURL('image/png');if(out.length>150000)out=cv.toDataURL('image/webp',.85);if(out.length>150000)throw new Error('That logo is too detailed. Try a simpler PNG or SVG.');return out}
 document.addEventListener('click',async ev=>{
  const t=ev.target.closest('[data-ym],[data-a],#yp,#yn');if(!t)return;
- if(t.dataset.ym){if(!leave())return;S.month=t.dataset.ym;render();return}
- if(t.id==='yp'||t.id==='yn'){if(!leave())return;let m=addM(S.month,t.id==='yp'?-12:12);if(m>NOW)m=NOW;S.month=m;render();return}
+ if(t.dataset.ym){if(!leave())return;S.month=t.dataset.ym;remember();render();return}
+ if(t.id==='yp'||t.id==='yn'){if(!leave())return;let m=addM(S.month,t.id==='yp'?-12:12);if(m>NOW)m=NOW;S.month=m;remember();render();return}
  const a=t.dataset.a,id=t.dataset.id;
  if(a==='go'){if(!leave())return;go(t.dataset.v)}
  else if(a==='goEntry'||a==='goReport'){if(!leave())return;S.cid=id;remember();go(a==='goEntry'?'entry':'report')}
  else if(a==='openTask'){S.cid=id;S.focus=t.dataset.s;remember();formKey='';go('entry')}
- else if(a==='newClient'){S.edit='new';S.btab='basics';render();$('#c_name')&&$('#c_name').focus()}
- else if(a==='editClient'){S.edit=id;S.btab='basics';render();const f=$('#cform');f&&f.scrollIntoView({behavior:'smooth',block:'start'})}
- else if(a==='cancelClient'){S.edit=null;S.btab='basics';render()}
- else if(a==='btab'||a==='btabNext'){const svcOn=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value)),order=['basics',...BRIEF.filter(x=>!x.svc||x.svc.some(v=>svcOn.has(v))).map(x=>x.id)];const nt=a==='btab'?t.dataset.t:order[Math.min(order.length-1,order.indexOf(S.btab||'basics')+1)];S.btab=nt;document.querySelectorAll('.bpane').forEach(p=>p.classList.toggle('on',p.dataset.pane===nt));document.querySelectorAll('.btabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===nt);b.setAttribute('aria-selected',b.dataset.t===nt)});const nb=$('[data-a=btabNext]');if(nb){const i=order.indexOf(nt);if(i>=order.length-1)nb.remove();else nb.textContent='Next: '+BRIEF.find(x=>x.id===order[i+1]).t+' ›'}$('#cform').scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(a==='newClient'){touched.clear();S.edit='new';S.btab='basics';remember();render();$('#c_name')&&$('#c_name').focus()}
+ else if(a==='editClient'){touched.clear();S.edit=id;S.btab='basics';remember();render();const f=$('#cform');f&&f.scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(a==='cancelClient'){clearDraft('c');touched.clear();S.edit=null;S.btab='basics';remember();render()}
+ else if(a==='btab'||a==='btabNext'){const svcOn=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value)),order=['basics',...BRIEF.filter(x=>!x.svc||x.svc.some(v=>svcOn.has(v))).map(x=>x.id)];const nt=a==='btab'?t.dataset.t:order[Math.min(order.length-1,order.indexOf(S.btab||'basics')+1)];S.btab=nt;remember();document.querySelectorAll('.bpane').forEach(p=>p.classList.toggle('on',p.dataset.pane===nt));document.querySelectorAll('.btabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===nt);b.setAttribute('aria-selected',b.dataset.t===nt)});const nb=$('[data-a=btabNext]');if(nb){const i=order.indexOf(nt);if(i>=order.length-1)nb.remove();else nb.textContent='Next: '+BRIEF.find(x=>x.id===order[i+1]).t+' ›'}$('#cform').scrollIntoView({behavior:'smooth',block:'start'})}
  else if(a==='askArchive'){S.confirm='c'+id;render()}
  else if(a==='archive'){S.confirm=null;try{await must(sb.from('report_clients').update({archived:true}).eq('id',id));await loadT('clients');toast('Client archived')}catch(e){toast(errText(e))}}
  else if(a==='saveClient'){const name=$('#c_name').value.trim();if(!name){toast('Add a client name');$('#c_name').focus();return}
@@ -948,21 +974,24 @@ document.addEventListener('click',async ev=>{
   const data={name,website:$('#c_web').value.trim(),platform:$('#c_plat').value,currency:$('#c_cur').value,model:(document.querySelector('input[name=c_model]:checked')||{}).value||'ecom',services,assign,manager:$('#c_mgr').value||'',archived:false};
   data.manager=data.manager||null;
   const old=id&&clients.find(x=>x.id===id),brief=Object.assign({},old&&old.brief||{});BRIEF.forEach(x=>x.q.forEach(q=>delete brief[q.k]));Object.assign(brief,qRead('b_',BRIEF.flatMap(x=>x.q)));const scope={};services.forEach(v=>{const a=[...document.querySelectorAll(`input[name="c_scope_${v}"]:checked`)].map(i=>i.value);if(a.length)scope[v]=a});brief.scope=scope;data.brief=brief;
-  t.disabled=true;try{if(id){await must(sb.from('report_clients').update(data).eq('id',id))}else{const r=await must(sb.from('report_clients').insert(data).select('id').single());S.cid=r.id;remember()}await loadT('clients');S.edit=null;const pct=briefPct({...data});toast((id?'Client saved':'Welcome aboard, '+name+'!')+(pct<100?` Brief is ${pct}% done.`:' Brief complete!'));if(pct===100&&!(old&&briefPct(old)===100))confetti(t);render()}catch(e){t.disabled=false;toast(errText(e))}}
+  t.disabled=true;try{if(id){await must(sb.from('report_clients').update(data).eq('id',id))}else{const r=await must(sb.from('report_clients').insert(data).select('id').single());S.cid=r.id;remember()}await loadT('clients');clearDraft('c');touched.clear();S.edit=null;remember();const pct=briefPct({...data});toast((id?'Client saved':'Welcome aboard, '+name+'!')+(pct<100?` Brief is ${pct}% done.`:' Brief complete!'));if(pct===100&&!(old&&briefPct(old)===100))confetti(t);render()}catch(e){t.disabled=false;toast(errText(e))}}
  else if(a==='saveDefaults'){const d={};[...SK,'manager'].forEach(k=>{const v=($('#def_'+k)||{}).value;if(v)d[k]=v});try{await must(sb.from('report_settings').update({team:{...(settings.team||{}),defaults:d}}).eq('id',1));await loadT('settings');toast('Defaults saved. New clients will start with these people.')}catch(e){toast(errText(e))}}
  else if(a==='saveSettings'){const d=Math.round(num($('#due').value)||5);try{await must(sb.from('report_settings').update({agency_name:$('#ag').value.trim()||'Growfast',due_day:Math.min(28,Math.max(1,d))}).eq('id',1));await loadT('settings');toast('Settings saved')}catch(e){toast(errText(e))}}
  else if(a==='saveEntry')saveEntry(t);
+ else if(a==='discardDraft'){const kind=t.dataset.kind;clearDraft(kind);if(kind==='e'){dirty=false;fillForm();toast('Draft discarded. Showing the last saved version.')}else{touched.clear();const sid=S.edit;S.edit=null;render();S.edit=sid;render();toast('Draft discarded')}}
  else if(a==='rmLogo'){try{await must(sb.from('report_settings').update({logo:null}).eq('id',1));await loadT('settings');toast('Back to the Growfast logo')}catch(e){toast(errText(e))}}
  else if(a==='dlHtml'){const R=buildReport();if(R)save(fileBase(R)+'.html',exportHtml(R))}
  else if(a==='dlCsv'){const R=buildReport();if(R)save(fileBase(R)+'.csv',exportCsv(R))}
  else if(a==='copySum'){const R=buildReport();if(!R||!R.has){toast('No data for this period yet');return}const txt=summaryText(R);
   try{await navigator.clipboard.writeText(txt);toast('Summary copied. Paste it into your email.')}catch(e){const p=$('#rep');if(p&&!$('#sumtxt')){p.insertAdjacentHTML('beforebegin','<div class="panel" style="margin-bottom:16px"><label class="muted" for="sumtxt">Copy this summary</label><textarea id="sumtxt" style="min-height:200px"></textarea></div>')}const ta=$('#sumtxt');if(ta){ta.value=txt;ta.select()}}}
 });
-document.addEventListener('input',e=>{const t=e.target;
- if(S.view==='entry'&&t.closest('#view')){dirty=true;if(t.id&&t.id.startsWith('f_'))liveCalc();meters()}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#view'))return;
+ if(S.view==='entry'){dirty=true;if(t.id&&t.id.startsWith('f_'))liveCalc();meters();queueDraft('e')}
+ else{if(t.id||t.name)touched.add(keyOfEl(t));if(t.closest('#cform'))queueDraft('c')}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#view'))return;if(S.view==='entry')queueDraft('e');else{if(t.id||t.name)touched.add(keyOfEl(t));if(t.closest('#cform'))queueDraft('c')}},true);
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='cl'){if(!leave()){t.value=S.cid;return}S.cid=t.value;remember();render()}
- else if(t.name==='per'){S.period=t.value;render()}
+ else if(t.name==='per'){S.period=t.value;remember();render()}
  else if(t.name==='c_model'){const f=$('#cform');if(f)f.dataset.model=t.value}
  else if(t.name==='c_svc'){const f=$('#cform');if(f){const on=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value));document.querySelectorAll('.btabs [data-svc]').forEach(b=>b.hidden=!b.dataset.svc.split(' ').some(v=>on.has(v)))}}
  else if(t.classList.contains('ptitle')){const ti={...(((settings.team||{}).titles)||{})},v=t.value.trim().slice(0,40);if(v)ti[t.dataset.id]=v;else delete ti[t.dataset.id];try{await must(sb.from('report_settings').update({team:{...(settings.team||{}),titles:ti}}).eq('id',1));await loadT('settings');toast('Role saved')}catch(x){toast(errText(x))}}
@@ -973,7 +1002,8 @@ document.addEventListener('change',async e=>{const t=e.target;
    if(miss.length||open.length){document.querySelector('input[name=f_st][value=draft]').checked=true;toast(open.length?'Waiting for: '+open.map(s=>SVC[s]).join(', ')+'. Each part must be marked done first.':'Answer these first: '+miss.map(q=>q.l).join(', '));return}}
   if(t.checked&&(t.id.startsWith('d_')||t.value==='ready')){const card=t.closest('.card');card&&card.classList.add('done');t.closest('label').animate([{transform:'scale(1)'},{transform:'scale(1.08) rotate(-2deg)'},{transform:'scale(1)'}],{duration:350});toast('Hit Save to lock it in.')}else if(t.id&&t.id.startsWith('d_')){const card=t.closest('.card');card&&card.classList.remove('done')}}});
 window.addEventListener('hashchange',route);
-window.addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+window.addEventListener('pagehide',()=>{clearTimeout(draftT);if(S.view==='entry'&&dirty)saveDraft('e');if(S.view==='clients'&&$('#cform')&&touched.size)saveDraft('c');remember()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(draftT);if(S.view==='entry'&&dirty)saveDraft('e');if($('#cform')&&touched.size)saveDraft('c')}});
 
 /* ---------- data (Supabase) ---------- */
 async function must(q){const{data,error}=await q;if(error)throw error;return data}
