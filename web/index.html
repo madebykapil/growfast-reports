@@ -4,6 +4,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="robots" content="noindex"><meta name="theme-color" content="#5B4BFF">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<script>try{const X=JSON.parse(localStorage.getItem('gfr:brand:'+location.host+'/'+(new URLSearchParams(location.search).get('ws')||''))||'null');if(X){const d=document.documentElement;if(X.look==='dark'||X.look==='light')d.dataset.theme=X.look;if(X.surface==='neutral')d.dataset.surface='neutral';if(X.font==='cabinet'||X.font==='inter')d.dataset.font=X.font;if(/^#[0-9a-f]{6}$/i.test(X.primary||''))d.style.setProperty('--work',X.primary)}}catch(e){}</script>
 <style>
 /* VOICE: friendly, calm studio tool, matching the Office Hours Log app.
    IDEA: the same family as Office Hours: soft lavender paper, white cards, a coloured glow for the current mode.
@@ -133,7 +134,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .ring.lg b small{display:block;font:600 12px var(--text);color:var(--mute);margin-top:2px}
 .cl-name{display:flex;align-items:center;gap:12px}
 .who{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font:700 10px var(--display);color:#fff;background:var(--k,var(--work));flex:none}
+.av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font:700 10px var(--display);color:var(--kc,#fff);background:var(--k,var(--work));flex:none}
 .sdot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0}
 .sdot.cro{background:var(--work)}.sdot.dev{background:var(--wfh)}.sdot.seo{background:var(--tea)}.sdot.social{background:var(--warn)}.sdot.gads{background:#FF9F1C}.sdot.meta{background:#8A62C9}
 .cf{position:fixed;top:0;left:0;width:9px;height:13px;pointer-events:none;z-index:40;border-radius:2px}
@@ -169,7 +170,7 @@ nav a.on{box-shadow:0 8px 18px -8px var(--work)}
 .btn.danger{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--warn) 40%,transparent)}
 .chip{border:0}
 .chip.ready{background:var(--tea);color:#fff}
-.chip.draft{background:var(--lunch);color:var(--onacc,#3a2200)}
+.chip.draft{background:var(--amber);color:#3a2200}
 .chip.late{background:var(--warn);color:#fff}
 td{border-bottom:1px dashed var(--line)}
 tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,var(--work) 5%,transparent)}
@@ -276,7 +277,7 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 .person:hover{transform:translateY(-3px)}.person:active{transform:scale(.96)}
 .person b{font-size:14px;font-weight:650;text-align:center;line-height:1.2;word-break:break-word}
 .person span{font-size:11px;color:var(--mute)}
-.bigav{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font:780 19px var(--display);color:#fff;background:var(--k,var(--work))}
+.bigav{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font:780 19px var(--display);color:var(--kc,#fff);background:var(--k,var(--work))}
 .bigav.xl{width:76px;height:76px;border-radius:26px;font-size:28px}
 .pinwrap{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1}
 .pinwrap h2{font-size:26px;margin-top:14px}
@@ -558,7 +559,7 @@ const logoSrc=()=>customLogo()?settings.logo:(isGrowfastWs()?GF_LOGO:initialsLog
 function hexLum(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return .5;const n=parseInt(m[1],16),c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 const onColor=h=>hexLum(h)>.42?'#1B1A3A':'#FFFFFF';
 const validHex=h=>/^#[0-9a-f]{6}$/i.test(h||'');
-function applyBrand(){const X=brandX(),de=document.documentElement;
+function applyBrand(){const X=brandX(),de=document.documentElement;try{localStorage.setItem('gfr:brand:'+location.host+'/'+WSQ,JSON.stringify(X))}catch(e){}
  if(X.look==='dark'||X.look==='light')de.dataset.theme=X.look;else delete de.dataset.theme;
  if(X.surface==='neutral')de.dataset.surface='neutral';else delete de.dataset.surface;
  if(FONTCSS[X.font]){loadFont(X.font);de.dataset.font=X.font}else delete de.dataset.font;
@@ -568,10 +569,12 @@ function applyBrand(){const X=brandX(),de=document.documentElement;
  const ll=$('#loginLogo');if(ll&&ll.getAttribute('src')!==src)ll.src=src;const ln=$('#loginName');if(ln)ln.textContent=nm+' Reports';
  const tc=document.querySelector('meta[name=theme-color]');if(tc&&validHex(p))tc.content=p}
 const AVC=['#5B4BFF','#14B8A6','#FF9F1C','#0EA5E9','#F43F6E','#19B26B','#8A62C9'];
-const avColor=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return AVC[Math.abs(h)%AVC.length]};
+const avPal=()=>brandX().surface==='neutral'?[brandP(),brandA(),'#727251','#F1F1EF']:[brandP(),brandA(),...AVC.slice(2)];
+const avColor=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;const P=avPal();return P[Math.abs(h)%P.length]};
+const avStyle=id=>{const k=avColor(id);return `--k:${k};--kc:${onColor(k)}`};
 const YAY=['Nice one!','Boom, saved.','Look at you go.','Another one done.','High five!','Smooth.'];
 const yay=()=>YAY[Math.floor(Math.random()*YAY.length)];
-function confetti(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};const x=r.left+r.width/2,y=r.top+r.height/2,cols=['#5B4BFF','#FF9F1C','#14B8A6','#19B26B','#F43F6E','#0EA5E9'];
+function confetti(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};const x=r.left+r.width/2,y=r.top+r.height/2,cols=[brandP(),brandA(),'#19B26B','#FFFFFF',brandP(),brandA()];
  for(let i=0;i<46;i++){const p=document.createElement('span');p.className='cf';p.style.background=cols[i%cols.length];if(i%3===0)p.style.borderRadius='50%';document.body.appendChild(p);
   const a=Math.random()*Math.PI*2,v=120+Math.random()*220,dx=Math.cos(a)*v,dy=Math.sin(a)*v-160,rot=Math.random()*720-360;
   const an=p.animate([{transform:`translate(${x}px,${y}px) rotate(0)`,opacity:1},{transform:`translate(${x+dx}px,${y+dy}px) rotate(${rot/2}deg)`,opacity:1,offset:.45},{transform:`translate(${x+dx*1.2}px,${y+dy+320}px) rotate(${rot}deg)`,opacity:0}],{duration:1300+Math.random()*700,easing:'cubic-bezier(.2,.7,.4,1)'});an.onfinish=()=>p.remove()}}
@@ -583,7 +586,7 @@ const defaultsOf=()=>((settings.team||{}).defaults)||{};
 function previewBrand(){const p=$('#br_p'),c=$('#br_a'),pv=$('#brandPrev');if(!p||!pv)return;pv.style.setProperty('--work',p.value);pv.style.setProperty('--onwork',onColor(p.value));pv.style.setProperty('--lunch',c.value);pv.style.setProperty('--onacc',onColor(c.value))}
 function paintNames(){document.querySelectorAll('[data-uid]').forEach(e=>{const id=e.dataset.uid,p=members[id],nm=(p&&p.name)||'Former teammate';
   const lb=e.querySelector('.nm'),av=e.querySelector('.av');
-  if(lb){lb.textContent=nm+(id===me?' (you)':'');if(av){av.textContent=initials(nm);av.style.setProperty('--k',avColor(id))}}else e.textContent=nm+(e.tagName==='OPTION'&&titleOf(id)?' · '+titleOf(id):'')})}
+  if(lb){lb.textContent=nm+(id===me?' (you)':'');if(av){av.textContent=initials(nm);av.style.setProperty('--k',avColor(id));av.style.setProperty('--kc',onColor(avColor(id)))}}else e.textContent=nm+(e.tagName==='OPTION'&&titleOf(id)?' · '+titleOf(id):'')})}
 
 /* ---------- header ---------- */
 function renderHead(){
@@ -1258,7 +1261,7 @@ async function enterApp(){
 }
 /* ---------- login (same name + PIN as GrowFast Teams) ---------- */
 let directory=[],pickEmp=null,pinBuf='';
-const bigav=(p,cls)=>`<div class="bigav ${cls||''}" style="--k:${avColor(p.id)}">${esc(initials(p.name))}</div>`;
+const bigav=(p,cls)=>`<div class="bigav ${cls||''}" style="${avStyle(p.id)}">${esc(initials(p.name))}</div>`;
 async function showLogin(msg){
  $('#appHead').classList.add('hidden');$('#appMain').classList.add('hidden');$('#login').classList.remove('hidden');
  $('#pinStep').classList.add('hidden');$('#pickStep').classList.remove('hidden');
