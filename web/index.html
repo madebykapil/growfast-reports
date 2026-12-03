@@ -13,7 +13,22 @@
    LAYOUT: header + month band, one working panel up to 1240px; stacks under 600px. */
 :root{color-scheme:light dark;--bg:light-dark(#F4F2FF,#121128);--panel:light-dark(#FFFFFF,#1C1A3A);--ink:light-dark(#1B1A3A,#F1EFFF);--mute:light-dark(#6E6A92,#A29FC6);--line:light-dark(#E4E0F7,#2E2B57);--hair:var(--line);--soft:light-dark(#ECE9FB,#24224A);--work:light-dark(#5B4BFF,#8A7DFF);--acc:var(--work);--accink:var(--work);--tea:#14B8A6;--lunch:#FF9F1C;--wfh:#0EA5E9;--done:#19B26B;--warn:#F43F6E;--amber:#F59E0B;--good:var(--done);--bad:var(--warn);--display:"Bricolage Grotesque",system-ui,sans-serif;--text:"Instrument Sans",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root[data-surface=neutral]{--bg:light-dark(#F5F5F4,#0D0D0E);--panel:light-dark(#FFFFFF,#161617);--ink:light-dark(#111111,#FFFFFF);--mute:light-dark(#5F5F5E,#B7B7B6);--line:light-dark(#E5E5E3,#2A2A2B);--soft:light-dark(#EFEFED,#1F1F20)}
+:root[data-surface=neutral]{--bg:light-dark(#F5F5F2,#131416);--panel:light-dark(#FFFFFF,#1B1C1F);--ink:light-dark(#151515,#ECECE6);--mute:light-dark(#5F605B,#A4A69F);--line:light-dark(#E4E4DF,#2B2D31);--soft:light-dark(#EEEEEA,#232428);--warn:light-dark(#F43F6E,#EC5F7A);--amber:light-dark(#F59E0B,#EFA733);--done:light-dark(#19B26B,#3DBE84)}
+:root[data-surface=neutral][data-theme=dark] body{background:radial-gradient(110% 40% at 50% -12%,color-mix(in srgb,var(--work) 7%,transparent),transparent 70%),var(--bg)}
+:root[data-surface=neutral][data-theme=dark] .hero{background:linear-gradient(135deg,color-mix(in srgb,var(--work) 11%,var(--panel)) 0%,var(--panel) 65%);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--work) 16%,transparent),0 20px 40px -28px rgba(0,0,0,.7)}
+:root[data-surface=neutral][data-theme=dark] .hero::before{background:radial-gradient(55% 110% at 100% 0%,color-mix(in srgb,var(--work) 10%,transparent),transparent 70%)}
+:root[data-surface=neutral][data-theme=dark] .hero::after{border-color:color-mix(in srgb,var(--work) 18%,transparent)}
+:root[data-surface=neutral][data-theme=dark] .hero p{color:var(--mute);opacity:1}
+:root[data-surface=neutral][data-theme=dark] .hero .stk span{background:var(--soft)!important;color:var(--ink)!important;box-shadow:none}
+:root[data-surface=neutral][data-theme=dark] .hero .ring.lg{background:conic-gradient(var(--work) calc(var(--p)*1%),var(--soft) 0);box-shadow:none}
+:root[data-surface=neutral][data-theme=dark] .hero .ring.lg b{background:var(--panel);color:var(--ink)}:root[data-surface=neutral][data-theme=dark] .hero .ring.lg b small{color:var(--mute)}
+:root[data-surface=neutral][data-theme=dark] .hero.mint{background:linear-gradient(135deg,color-mix(in srgb,var(--tea) 14%,var(--panel)) 0%,var(--panel) 65%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tea) 20%,transparent)}
+:root[data-surface=neutral][data-theme=dark] .btn.pri,:root[data-surface=neutral][data-theme=dark] .btn.acc,:root[data-surface=neutral][data-theme=dark] .tick.on,:root[data-surface=neutral][data-theme=dark] nav a.on{box-shadow:0 6px 16px -10px rgba(0,0,0,.8)}
+:root[data-surface=neutral][data-theme=dark] .login .brand img{box-shadow:none}
+:root[data-surface=neutral][data-theme=dark] .logo{box-shadow:0 8px 20px -12px rgba(0,0,0,.8)}
+:root[data-surface=neutral][data-theme=dark] #toast{background:#2A2C30;color:var(--ink);box-shadow:inset 3px 0 0 var(--work),0 14px 30px -12px rgba(0,0,0,.7)}
+:root[data-surface=neutral][data-theme=dark] tbody tr:hover{background:rgba(255,255,255,.025)}
+:root[data-surface=neutral][data-theme=dark] ::selection{background:color-mix(in srgb,var(--work) 35%,transparent)}
 :root[data-font=cabinet]{--display:"Cabinet Grotesk","Bricolage Grotesque",system-ui,sans-serif;--text:"Inter",system-ui,sans-serif}:root[data-font=inter]{--display:"Inter",system-ui,sans-serif;--text:"Inter",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;color:var(--ink);font:400 15px/1.5 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip;background:radial-gradient(120% 50% at 50% -10%,color-mix(in srgb,var(--work) 20%,transparent),transparent 70%),var(--bg)}
