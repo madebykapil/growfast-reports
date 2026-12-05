@@ -104,3 +104,9 @@ Vercel project `growfast-reports` deploys `main` automatically. The publishable 
 
 ## Shared clients
 In the Growfast (platform) workspace, each client can be linked to its client in Growfast Sales (`report_clients.sales_client_id`), the one client list shared with Projects and Finances. Agency workspaces are not affected.
+
+## Clients come from Growfast Projects
+New clients are picked from Growfast Projects (`proj_projects`, projects.growfast.agency) through `report_projects(p_ws)`.
+The platform workspace sees every project; an agency workspace sees only the projects whose Sales client matches
+`report_workspaces.sales_client_id` (WMI → "We Make It"). The database refuses a new client without an allowed project,
+and copies the project's Sales client onto `report_clients.sales_client_id`.

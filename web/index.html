@@ -188,6 +188,8 @@ nav a.on:hover{color:var(--onwork,#fff)}
 .chip{border:0}
 .chip.ready{background:var(--tea);color:#fff}
 .chip.draft{background:var(--amber);color:#3a2200}
+.projcard{padding:12px 14px;border-radius:14px;background:var(--soft);font-size:14px}.projcard p{margin:6px 0 0;white-space:pre-line}
+.chip.pstat{font-size:11px;padding:2px 8px;background:var(--soft);color:var(--mute)}.chip.pstat[data-st=in-progress]{background:color-mix(in srgb,var(--work) 18%,transparent);color:var(--ink)}.chip.pstat[data-st=completed]{background:color-mix(in srgb,var(--done) 22%,transparent);color:var(--ink)}
 .chip.late{background:var(--warn);color:#fff}
 td{border-bottom:1px dashed var(--line)}
 tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,var(--work) 5%,transparent)}
@@ -323,7 +325,7 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 #cform [data-q][hidden]{display:none}
 .bhint{font-size:14px;color:var(--mute);margin:-4px 0 14px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--work) 6%,var(--panel))}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.qgrid .wide{grid-column:1/-1}
+.qgrid .wide,.grid .f.wide{grid-column:1/-1}
 .req{color:var(--warn);font-weight:700;margin-left:2px}
 .f.miss input,.f.miss textarea,.f.miss select,.f.miss .seg label,.f.miss .qrows{border-color:var(--warn)!important}
 .qrows{display:flex;flex-direction:column;gap:8px;border:2px dashed var(--line);border-radius:16px;padding:10px}
@@ -502,7 +504,7 @@ let sb=null,WS=null,isPlat=false,workspaces=[],people=[],domainInfo=null;
 const WSQ=(()=>{try{return new URLSearchParams(location.search).get('ws')||''}catch(e){return''}})();
 const GF_LOGO="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iIzVCNEJGRiIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMjUiIHN0cm9rZS13aWR0aD0iNDQiLz48cGF0aCBkPSJNMjU2IDEwNmExNTAgMTUwIDAgMSAxLTEzMCA3NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQ0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjI2IiBmaWxsPSIjRkY5RjFDIi8+PC9zdmc+Cg==";
 let db=null,user=null,dl=true,me=null,canWrite=true,isAdmin=false;
-let CLD=[],clients=[],entries={},svc={},members={},settings={},loaded=0;
+let CLD=[],PROJ=[],clients=[],entries={},svc={},members={},settings={},loaded=0;
 const S={view:'',cid:'',month:addM(NOW,-1),period:'month',edit:null,confirm:null,focus:null};
 try{const v=JSON.parse(localStorage.getItem('crh')||'{}');if(v.cid)S.cid=v.cid;if(/^\d{4}-\d{2}$/.test(v.month||'')&&v.month<=NOW)S.month=v.month;if(v.period==='quarter')S.period='quarter';if(v.edit)S.edit=v.edit;if(v.btab)S.btab=v.btab}catch(e){}
 const remember=()=>{try{localStorage.setItem('crh',JSON.stringify({cid:S.cid,month:S.month,period:S.period,edit:S.edit,btab:S.btab}))}catch(e){}};
@@ -983,7 +985,15 @@ const pdfName=(c,st)=>((c.name||'client')+' '+(st?st:'client brief')).replace(/[
 
 /* ---------- clients ---------- */
 const personSelect=(id,val,blank)=>`<select id="${id}"><option value="">${blank}</option>${team().map(p=>`<option value="${esc(p.id)}" data-uid="${esc(p.id)}"${p.id===val?' selected':''}>…</option>`).join('')}${val&&!members[val]?`<option value="${esc(val)}" selected data-uid="${esc(val)}">…</option>`:''}</select>`;
-function clientForm(c){if(WS.isPlatform&&!CLD.length&&!clientForm.f){clientForm.f=1;sb.rpc('client_directory').then(d=>{if(!d.error&&(d.data||[]).length){CLD=d.data;render()}})}if(!c){const D=defaultsOf(),as={};SK.forEach(k=>{if(D[k]&&members[D[k]])as[k]=D[k]});c={services:[],model:'ecom',currency:'INR',platform:'Shopify',brief:{},assign:as,manager:D.manager&&members[D.manager]?D.manager:''}}const b=c.brief||{},tab=S.btab||'basics';
+const PROJ_URL='https://projects.growfast.agency';
+const projOf=c=>c&&c.project_id?PROJ.find(p=>p.id===c.project_id):null;
+const projStatus=p=>p?`<span class="chip pstat" data-st="${esc((p.status||'').toLowerCase().replace(/\s+/g,'-'))}">${esc(p.status||'—')}</span>`:'';
+function projField(c){const cur=projOf(c);
+ if(c.id&&c.project_id)return `<div class="f wide"><label>Project in Growfast Projects</label><div class="projcard"><b>${esc(cur?cur.name:'Linked project')}</b>${cur?` <span class="muted">· ${esc(cur.client||'')}</span> ${projStatus(cur)}`:''}${cur&&cur.scope?`<p class="muted">${esc(cur.scope)}</p>`:''}</div><input type="hidden" id="c_proj" value="${esc(c.project_id)}"></div>`;
+ const free=PROJ.filter(p=>!p.report_client_id||p.report_client_id===c.id);
+ if(!free.length)return `<div class="f wide"><label>Project in Growfast Projects</label><div class="projcard">${PROJ.length?'Every project already has a client here.':'No projects found for this workspace yet.'} Add the project in Growfast Projects first, then come back.</div><input type="hidden" id="c_proj" value=""></div>`;
+ return `<div class="f wide"><label for="c_proj">Project in Growfast Projects <span class="req">*</span></label><select id="c_proj"><option value="">${c.id?'Link this client to a project…':'Pick a project…'}</option>${free.map(p=>`<option value="${esc(p.id)}"${p.id===c.project_id?' selected':''}>${esc(p.name)}${WS.isPlatform&&p.client?' · '+esc(p.client):''}${p.status?' · '+esc(p.status):''}</option>`).join('')}</select><p class="muted" style="margin:4px 0 0;font-size:12px">Clients come from Growfast Projects, so both tools stay in step.</p><div id="c_proj_info"></div></div>`}
+function clientForm(c){if(!c){const D=defaultsOf(),as={};SK.forEach(k=>{if(D[k]&&members[D[k]])as[k]=D[k]});c={services:[],model:'ecom',currency:'INR',platform:'Shopify',brief:{},assign:as,manager:D.manager&&members[D.manager]?D.manager:''}}const b=c.brief||{},tab=S.btab||'basics';
  const tabs=[['basics','Basics & team',null],...BRIEF.map(x=>[x.id,c.model==='lead'&&x.t2?x.t2:x.t,x])],svcs=c.services||[];
  const badge=x=>{if(!x)return'';const t=reqCount(x.q,c),m=qMissing(x.q,b,c).length;return t?`<i class="${m?'':'full'}">${m?m+' left':'✓'}</i>`:''};
  return `<div class="card" id="cform" data-model="${c.model==='lead'?'lead':'ecom'}"><h3><span>${c.id?'Edit client':'Add a client'}</span>${c.id?meter(Math.round(briefPct(c)),100,'% of brief done').replace(' of 100 ','').replace('% of brief','% of brief'):''}</h3>
@@ -991,7 +1001,7 @@ function clientForm(c){if(WS.isPlatform&&!CLD.length&&!clientForm.f){clientForm.
 <div class="pdfbar"><button type="button" class="btn sm" data-a="pdfAll">⤓ Download full brief (PDF)</button><span class="muted">No branding. Each step also has its own PDF button.</span></div>
  <div class="bpane${tab==='basics'?' on':''}" data-pane="basics"><div class="stephead"><b>Basics & team</b><button type="button" class="btn sm pdfbtn" data-a="pdfStep" data-step="basics"><span aria-hidden="true">⤓</span> Download this step (PDF)</button></div>
  <div class="grid">
-  ${WS.isPlatform?`<div class="f"><label for="c_sales">Client in Growfast Sales</label><select id="c_sales"><option value="__new"${!c.id?" selected":""}>＋ Add to Sales as a new client</option><option value="__none"${c.id&&!c.sales_client_id?" selected":""}>Don't link</option>${CLD.map(x=>`<option value="${esc(x.id)}"${x.id===c.sales_client_id?" selected":""}>${esc(x.label)}${x.contact_name&&x.contact_name!==x.label?" · "+esc(x.contact_name):""}</option>`).join("")}</select><p class="muted" style="margin:4px 0 0;font-size:12px">One client list across Sales, Projects, Finances and Reports.</p></div>`:""}
+  ${projField(c)}
   <div class="f"><label for="c_name">Client / brand name</label><input type="text" id="c_name" value="${esc(c.name||'')}" placeholder="e.g. Kaveri Home Store"></div>
   <div class="f"><label for="c_web">Website</label><input type="url" id="c_web" value="${esc(c.website||'')}" placeholder="https://"></div>
   <div class="f"><label for="c_plat">Platform</label><select id="c_plat">${PLAT.map(p=>`<option${p===c.platform?' selected':''}>${p}</option>`).join('')}</select></div>
@@ -1007,11 +1017,11 @@ function clientForm(c){if(WS.isPlatform&&!CLD.length&&!clientForm.f){clientForm.
  ${BRIEF.map(x=>`<div class="bpane${tab===x.id?' on':''}" data-pane="${x.id}"><div class="stephead"><b data-steptitle="${x.id}">${esc(c.model==='lead'&&x.t2?x.t2:x.t)}</b><button type="button" class="btn sm pdfbtn" data-a="pdfStep" data-step="${x.id}"><span aria-hidden="true">⤓</span> Download this step (PDF)</button></div><div class="bhint">${esc(x.hint)}</div><div class="qgrid">${x.q.map(q=>qField('b_',q,b[q.k],false,c)).join('')}</div></div>`).join('')}
  <div class="row" style="margin-top:18px;justify-content:flex-start"><button class="btn pri" data-a="saveClient" data-id="${esc(c.id||'')}">${c.id?'Save changes':'Add client'}</button><button class="btn" data-a="cancelClient">Cancel</button>${(()=>{const vis=tabs.filter(t=>!t[2]||!t[2].svc||t[2].svc.some(v=>svcs.includes(v))),i=vis.findIndex(t=>t[0]===tab);return i>=0&&i<vis.length-1?`<button class="btn" data-a="btabNext">Next: ${vis[i+1][1]} ›</button>`:''})()}<span class="muted">Save any time. Questions marked <span class="req">*</span> fill the report.</span></div></div>`}
 function viewClients(){const L=live();
- let h=`<div class="panel"><div class="row"><div><h2>Clients · ${mLab(S.month)}</h2><p class="muted" style="margin:4px 0 0">${L.length} active clients</p></div>${isAdmin?`<button class="btn acc" data-a="newClient">+ Add client</button>`:''}</div>${isAdmin?'':'<p class="muted" style="margin:10px 0 0">Only admins can add clients. Ask an admin in your workspace to add the client or give you admin access.</p>'}`;
+ let h=`<div class="panel"><div class="row"><div><h2>Clients · ${mLab(S.month)}</h2><p class="muted" style="margin:4px 0 0">${L.length} active clients · from Growfast Projects${WS.isPlatform?` · <a href="${PROJ_URL}" target="_blank" rel="noopener">Open Projects ↗</a>`:''}</p></div>${isAdmin?`<button class="btn acc" data-a="newClient">+ Add client</button>`:''}</div>${isAdmin?'':'<p class="muted" style="margin:10px 0 0">Only admins can add clients. Ask an admin in your workspace to add the client or give you admin access.</p>'}`;
  if(S.edit!==null&&isAdmin)h+=clientForm(S.edit==='new'?null:clients.find(c=>c.id===S.edit));
  if(!L.length&&S.edit===null)h+=`<div class="empty">${blob}<h2>${isAdmin?'Add your first client':'No clients yet'}</h2><p>Each client gets a monthly sheet for each service you deliver, a responsible person for each, and a report you can send every month and quarter.</p>${isAdmin?'<button class="btn acc" data-a="newClient">+ Add client</button>':''}</div>`;
  if(L.length)h+=`<div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Client</th><th>Services · responsible</th><th>${mLab(S.month)}</th><th></th></tr></thead><tbody>${L.map(c=>{const sv=c.services||[],dn=sv.filter(s=>svcStatus(c,S.month,s)==='done').length,e=ent(c.id,S.month);
-  return `<tr><td><div class="cl-name">${ring(sv.length?dn/sv.length*100:0,e&&e.status==='ready'?'var(--done)':'var(--work)')}<div><b>${esc(c.name)}</b><div class="muted">${esc(c.platform||'')} · ${c.model==='lead'?'Lead gen':'E-commerce'} · ${esc(c.currency||'')}</div>${briefPct(c)<100?`<span class="chip draft" style="margin-top:4px">Brief ${briefPct(c)}% done</span>`:'<span class="chip ready" style="margin-top:4px">Brief complete</span>'}</div></div></td><td><div class="tags" style="flex-direction:column;align-items:flex-start;gap:3px">${sv.map(s=>`<span class="muted" style="font-size:13px;display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span class="sdot ${s}"></span><b style="color:var(--ink);font-weight:500">${esc(SVC[s]||s)}</b> · ${who(assignee(c,s))}</span>`).join('')}</div></td>
+  return `<tr><td><div class="cl-name">${ring(sv.length?dn/sv.length*100:0,e&&e.status==='ready'?'var(--done)':'var(--work)')}<div><b>${esc(c.name)}</b>${(()=>{const p=projOf(c);return p?`<div class="muted" style="font-size:12px">Project: ${esc(p.name)} ${projStatus(p)}</div>`:(c.project_id?'':`<div style="font-size:12px;color:var(--amber)">Not linked to a project yet</div>`)})()}<div class="muted">${esc(c.platform||'')} · ${c.model==='lead'?'Lead gen':'E-commerce'} · ${esc(c.currency||'')}</div>${briefPct(c)<100?`<span class="chip draft" style="margin-top:4px">Brief ${briefPct(c)}% done</span>`:'<span class="chip ready" style="margin-top:4px">Brief complete</span>'}</div></div></td><td><div class="tags" style="flex-direction:column;align-items:flex-start;gap:3px">${sv.map(s=>`<span class="muted" style="font-size:13px;display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span class="sdot ${s}"></span><b style="color:var(--ink);font-weight:500">${esc(SVC[s]||s)}</b> · ${who(assignee(c,s))}</span>`).join('')}</div></td>
   <td>${e&&e.status==='ready'?'<span class="chip ready">Ready for client</span>':`<span class="chip ${dn?'draft':''}">${dn} of ${sv.length} done</span>`}</td>
   <td><div class="acts"><button class="btn sm" data-a="goEntry" data-id="${esc(c.id)}">Enter data</button><button class="btn sm" data-a="goReport" data-id="${esc(c.id)}">Report</button><button class="btn sm" data-a="pdfList" data-id="${esc(c.id)}">Brief PDF</button>${isAdmin?`<button class="btn sm" data-a="editClient" data-id="${esc(c.id)}">Edit</button>${S.confirm==='c'+c.id?`<button class="btn sm danger" data-a="archive" data-id="${esc(c.id)}">Confirm archive</button>`:`<button class="btn sm danger" data-a="askArchive" data-id="${esc(c.id)}">Archive</button>`}`:''}</div></td></tr>`}).join('')}</tbody></table></div>`;
  return h+'</div>'}
@@ -1191,18 +1201,18 @@ document.addEventListener('click',async ev=>{
  if(a==='go'){if(!leave())return;go(t.dataset.v)}
  else if(a==='goEntry'||a==='goReport'){if(!leave())return;S.cid=id;remember();go(a==='goEntry'?'entry':'report')}
  else if(a==='openTask'){S.cid=id;S.focus=t.dataset.s;remember();formKey='';go('entry')}
- else if(a==='newClient'){touched.clear();S.edit='new';S.btab='basics';remember();render();$('#c_name')&&$('#c_name').focus()}
+ else if(a==='newClient'){{const d=await sb.rpc('report_projects',{p_ws:WS.id});if(!d.error)PROJ=d.data||[]}touched.clear();S.edit='new';S.btab='basics';remember();render();($('#c_proj')||$('#c_name'))&&($('select#c_proj')||$('#c_name')).focus()}
  else if(a==='editClient'){touched.clear();S.edit=id;S.btab='basics';remember();render();const f=$('#cform');f&&f.scrollIntoView({behavior:'smooth',block:'start'})}
  else if(a==='cancelClient'){clearDraft('c');touched.clear();S.edit=null;S.btab='basics';remember();render()}
  else if(a==='btab'||a==='btabNext'){const svcOn=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value)),order=['basics',...BRIEF.filter(x=>!x.svc||x.svc.some(v=>svcOn.has(v))).map(x=>x.id)];const nt=a==='btab'?t.dataset.t:order[Math.min(order.length-1,order.indexOf(S.btab||'basics')+1)];S.btab=nt;remember();document.querySelectorAll('.bpane').forEach(p=>p.classList.toggle('on',p.dataset.pane===nt));document.querySelectorAll('.btabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===nt);b.setAttribute('aria-selected',b.dataset.t===nt)});const nb=$('[data-a=btabNext]');if(nb){const i=order.indexOf(nt);if(i>=order.length-1)nb.remove();else nb.textContent='Next: '+BRIEF.find(x=>x.id===order[i+1]).t+' ›'}$('#cform').scrollIntoView({behavior:'smooth',block:'start'})}
  else if(a==='askArchive'){S.confirm='c'+id;render()}
  else if(a==='archive'){S.confirm=null;try{await must(sb.from('report_clients').update({archived:true}).eq('id',id));await loadT('clients');toast('Client archived')}catch(e){toast(errText(e))}}
- else if(a==='saveClient'){const name=$('#c_name').value.trim();if(!name){toast('Add a client name');$('#c_name').focus();return}
+ else if(a==='saveClient'){if(!id&&!(($('#c_proj')||{}).value)){toast('Pick the client’s project first');$('#c_proj')&&$('#c_proj').focus();return}const name=$('#c_name').value.trim();if(!name){toast('Add a client name');$('#c_name').focus();return}
   if(!document.querySelector('input[name=c_svc]:checked')){toast('Pick at least one service for this client');S.btab='basics';document.querySelector('[data-a=btab][data-t=basics]').click();return}
   const services=[...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value),assign={};SK.forEach(s=>{const v=$('#c_as_'+s).value;if(v)assign[s]=v});
   const data={name,website:$('#c_web').value.trim(),platform:$('#c_plat').value,currency:$('#c_cur').value,model:(document.querySelector('input[name=c_model]:checked')||{}).value||'ecom',services,assign,manager:$('#c_mgr').value||'',archived:false};
   data.manager=data.manager||null;if(!id)data.workspace_id=WS.id;
-  if(WS.isPlatform&&$('#c_sales')){let v=$('#c_sales').value;if(v==='__new'){const r=await sb.rpc('client_add',{p_name:name});v=r.error?'':r.data||''}data.sales_client_id=v&&!v.startsWith('__')?v:null}
+  const pj=($('#c_proj')||{}).value||'';if(!id&&!pj){toast('Pick the client’s project first');$('#c_proj')&&$('#c_proj').focus();return}if(pj)data.project_id=pj;
   const old=id&&clients.find(x=>x.id===id),brief=Object.assign({},old&&old.brief||{});BRIEF.forEach(x=>x.q.forEach(q=>delete brief[q.k]));Object.assign(brief,qRead('b_',BRIEF.flatMap(x=>x.q)));const scope={};services.forEach(v=>{const a=[...document.querySelectorAll(`input[name="c_scope_${v}"]:checked`)].map(i=>i.value);if(a.length)scope[v]=a});brief.scope=scope;data.brief=brief;
   t.disabled=true;try{if(id){await must(sb.from('report_clients').update(data).eq('id',id))}else{const r=await must(sb.from('report_clients').insert(data).select('id').single());S.cid=r.id;remember()}await loadT('clients');clearDraft('c');touched.clear();S.edit=null;remember();const pct=briefPct({...data});toast((id?'Client saved':'Welcome aboard, '+name+'!')+(pct<100?` Brief is ${pct}% done.`:' Brief complete!'));if(pct===100&&!(old&&briefPct(old)===100))confetti(t);render()}catch(e){t.disabled=false;toast(errText(e))}}
  else if(a==='saveDefaults'){const d={};[...SK,'manager'].forEach(k=>{const v=($('#def_'+k)||{}).value;if(v)d[k]=v});try{await must(sb.from('report_workspaces').update({team:{...(settings.team||{}),defaults:d}}).eq('id',WS.id));await loadT('settings');toast('Defaults saved. New clients will start with these people.')}catch(e){toast(errText(e))}}
@@ -1257,7 +1267,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 async function must(q){const{data,error}=await q;if(error)throw error;return data}
 function errText(e){const m=(e&&(e.message||e.error_description))||'';if(/row-level security|permission denied|violates/i.test(m))return'You don’t have permission to change this part.';if(/JWT|session|not signed/i.test(m))return'Your session ended. Sign in again.';if(/Failed to fetch|NetworkError/i.test(m))return'No connection. Check your internet and try again.';return'Could not save: '+(m||'unknown error')}
 const LOADERS={
- clients:async()=>{const r=await must(sb.from('report_clients').select('*').eq('workspace_id',WS.id));if(WS.isPlatform){const d=await sb.rpc('client_directory');if(!d.error)CLD=d.data||[]}clients=r.map(x=>({id:x.id,sales_client_id:x.sales_client_id||'',name:x.name,website:x.website,platform:x.platform,currency:x.currency,model:x.model,services:x.services||[],assign:x.assign||{},manager:x.manager||'',archived:x.archived,brief:x.brief||{}}))},
+ clients:async()=>{const r=await must(sb.from('report_clients').select('*').eq('workspace_id',WS.id));{const d=await sb.rpc('report_projects',{p_ws:WS.id});if(!d.error)PROJ=d.data||[]}clients=r.map(x=>({id:x.id,sales_client_id:x.sales_client_id||'',project_id:x.project_id||'',name:x.name,website:x.website,platform:x.platform,currency:x.currency,model:x.model,services:x.services||[],assign:x.assign||{},manager:x.manager||'',archived:x.archived,brief:x.brief||{}}))},
  sheets:async()=>{const r=await must(sb.from('report_sheets').select('*'));const o={};r.forEach(x=>o[x.client_id+'_'+x.month+'_'+x.service]={m:x.metrics||{},notes:x.notes||'',done:x.done,answers:x.answers||{},updatedBy:x.updated_by,updatedAt:x.updated_at});svc=o},
  summaries:async()=>{const r=await must(sb.from('report_summaries').select('*'));const o={};r.forEach(x=>o[x.client_id+'_'+x.month]={highlights:x.highlights,next:x.next_plan,status:x.status,answers:x.answers||{},updatedBy:x.updated_by,updatedAt:x.updated_at});entries=o},
  settings:async()=>{const r=await must(sb.from('report_workspaces').select('*').eq('id',WS.id).single());settings={name:r.name,dueDay:r.due_day,logo:r.logo,team:r.team||{},brand:r.brand||{},domains:r.domains||[],domainPending:r.domain_pending||'',teamsLinked:r.teams_linked,isPlatform:r.is_platform};WS.name=r.name;WS.brand=r.brand;applyBrand()},
@@ -1266,6 +1276,7 @@ const LOADERS={
  workspaces:async()=>{if(!isPlat||!isGrowfastWs()){workspaces=[];return}workspaces=await must(sb.from('report_workspaces').select('id,slug,name,domains,domain_pending,teams_linked,is_platform,created_at').order('created_at'))}};
 let rq=0;const later=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})};
 async function loadT(k){try{await LOADERS[k]();if(k==='settings'&&isPlat)await LOADERS.workspaces();if(k==='team')await LOADERS.people();later()}catch(e){console.warn('load '+k,e)}}
+document.addEventListener('change',e=>{if(e.target.id!=='c_proj')return;const x=PROJ.find(p=>p.id===e.target.value),nm=document.getElementById('c_name'),inf=document.getElementById('c_proj_info');if(inf)inf.innerHTML=x&&x.scope?`<p class="muted" style="margin:6px 0 0">Scope: ${esc(x.scope)}</p>`:'';if(!x||!nm)return;if(!nm.value.trim()||nm.dataset.auto){nm.value=x.name;nm.dataset.auto='1'}});
 const TBL={report_clients:'clients',report_sheets:'sheets',report_summaries:'summaries',report_workspaces:'settings',report_members:'team'};
 let channel=null;
 async function enterApp(){
@@ -1327,6 +1338,5 @@ let confirmOut=0;
 })();
 }
 
-document.addEventListener('change',e=>{if(e.target.id!=='c_sales')return;const x=(CLD||[]).find(c=>c.id===e.target.value);if(!x)return;const nm=document.getElementById('c_name'),w=document.getElementById('c_web');if(nm&&!nm.value.trim())nm.value=x.label;if(w&&!w.value.trim()&&x.website)w.value=x.website});
 </script>
 </body></html>
