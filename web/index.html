@@ -52,7 +52,7 @@ nav a{padding:9px 15px;border-radius:20px;text-decoration:none;color:var(--mute)
 nav a:hover{color:var(--ink)}
 nav a.on{background:var(--work);color:var(--onwork,#fff)}
 .dial{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 22px;align-items:end;margin-top:24px}
-.pick{display:flex;flex-direction:column;gap:6px}
+.pick{display:flex;flex-direction:column;gap:6px}.picks{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.pick[hidden]{display:none}#clf{min-width:170px}
 .pick label,.f label{font-size:13px;color:var(--mute);font-weight:600}
 select,input[type=text],input[type=url],input[inputmode]{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:44px;font-size:16px;width:100%;transition:border-color .2s}
 select:focus,input:focus,textarea:focus{border-color:var(--work);outline:none}
@@ -394,7 +394,7 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><nav aria-label="Sections" id="nav"></nav><div class="me"><span id="meName"></span><button class="out" id="signOut">Sign out</button></div></div>
   </div>
   <div class="dial">
-    <div class="pick" style="min-width:220px"><label for="cl">Project</label><select id="cl"><option value="">No projects yet</option></select></div>
+    <div class="picks"><div class="pick" id="clfWrap" hidden><label for="clf">Client</label><select id="clf"><option value="">All clients</option></select></div><div class="pick" style="min-width:200px"><label for="cl">Project</label><select id="cl"><option value="">No projects yet</option></select></div></div>
     <div class="scale">
       <div class="yr"><button id="yp" aria-label="Previous year">‹</button><b id="yr">2026</b><button id="yn" aria-label="Next year">›</button>
         <span class="legend" style="margin-left:auto"><span><i style="background:var(--amber)"></i>In progress</span><span><i style="background:var(--done)"></i>Ready for client</span></span></div>
@@ -505,12 +505,12 @@ const WSQ=(()=>{try{return new URLSearchParams(location.search).get('ws')||''}ca
 const GF_LOGO="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iIzVCNEJGRiIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMjUiIHN0cm9rZS13aWR0aD0iNDQiLz48cGF0aCBkPSJNMjU2IDEwNmExNTAgMTUwIDAgMSAxLTEzMCA3NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQ0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjI2IiBmaWxsPSIjRkY5RjFDIi8+PC9zdmc+Cg==";
 let db=null,user=null,dl=true,me=null,canWrite=true,isAdmin=false;
 let CLD=[],PROJ=[],clients=[],entries={},svc={},members={},settings={},loaded=0;
-const S={view:'',cid:'',month:addM(NOW,-1),period:'month',edit:null,confirm:null,focus:null};
-try{const v=JSON.parse(localStorage.getItem('crh')||'{}');if(v.cid)S.cid=v.cid;if(/^\d{4}-\d{2}$/.test(v.month||'')&&v.month<=NOW)S.month=v.month;if(v.period==='quarter')S.period='quarter';if(v.edit)S.edit=v.edit;if(v.btab)S.btab=v.btab}catch(e){}
-const remember=()=>{try{localStorage.setItem('crh',JSON.stringify({cid:S.cid,month:S.month,period:S.period,edit:S.edit,btab:S.btab}))}catch(e){}};
+const S={view:'',client:'',cid:'',month:addM(NOW,-1),period:'month',edit:null,confirm:null,focus:null};
+try{const v=JSON.parse(localStorage.getItem('crh')||'{}');if(v.cid)S.cid=v.cid;if(typeof v.client==='string')S.client=v.client;if(/^\d{4}-\d{2}$/.test(v.month||'')&&v.month<=NOW)S.month=v.month;if(v.period==='quarter')S.period='quarter';if(v.edit)S.edit=v.edit;if(v.btab)S.btab=v.btab}catch(e){}
+const remember=()=>{try{localStorage.setItem('crh',JSON.stringify({client:S.client,cid:S.cid,month:S.month,period:S.period,edit:S.edit,btab:S.btab}))}catch(e){}};
 /* ---------- drafts: unsaved typing survives reloads ---------- */
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-function snapForm(root){const o={};if(!root)return o;root.querySelectorAll('input,select,textarea').forEach(e=>{if(e.type==='file'||e.disabled||e.id==='cl')return;if(e.type==='checkbox'||e.type==='radio'){if(e.name)o['c:'+e.name+'='+e.value]=e.checked;else if(e.id)o['c:#'+e.id]=e.checked}else if(e.id)o['v:'+e.id]=e.value});return o}
+function snapForm(root){const o={};if(!root)return o;root.querySelectorAll('input,select,textarea').forEach(e=>{if(e.type==='file'||e.disabled||e.id==='cl'||e.id==='clf')return;if(e.type==='checkbox'||e.type==='radio'){if(e.name)o['c:'+e.name+'='+e.value]=e.checked;else if(e.id)o['c:#'+e.id]=e.checked}else if(e.id)o['v:'+e.id]=e.value});return o}
 function applyForm(root,o,only){if(!root||!o)return;root.querySelectorAll('input,select,textarea').forEach(e=>{if(e.type==='file'||e.disabled)return;let k;if(e.type==='checkbox'||e.type==='radio')k=e.name?'c:'+e.name+'='+e.value:'c:#'+e.id;else if(e.id)k='v:'+e.id;else return;if(!(k in o)||(only&&!only.has(k)))return;if(k[0]==='c')e.checked=!!o[k];else e.value=o[k]})}
 const keyOfEl=e=>e.type==='checkbox'||e.type==='radio'?(e.name?'c:'+e.name+'='+e.value:'c:#'+e.id):'v:'+e.id;
 const draftKey=kind=>me?`gfr:${kind}:${me}:`+(kind==='e'?S.cid+':'+S.month:S.edit):null;
@@ -541,7 +541,9 @@ const applies=(d,c)=>{if(!c)return false;const sv=c.services||[];const on=d.s===
 const num=v=>{if(v==null||v==='')return null;const n=typeof v==='number'?v:parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:null};
 const aggregate=list=>{const o={};for(const d of BASE){const v=list.map(e=>num(e&&e.m&&e.m[d.k])).filter(x=>x!=null);o[d.k]=!v.length?null:d.a==='sum'?v.reduce((a,b)=>a+b,0):d.a==='avg'?v.reduce((a,b)=>a+b,0)/v.length:v[v.length-1]}for(const d of CALC)o[d.k]=d.c(o);return o};
 const curClient=()=>clients.find(c=>c.id===S.cid)||null;
-const live=()=>clients.filter(c=>!c.archived).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+const clientOf=c=>{const p=c&&c.project_id&&typeof PROJ!=='undefined'?PROJ.find(x=>x.id===c.project_id):null;return p&&p.client?p.client:'No client'};
+const allLive=()=>clients.filter(c=>!c.archived);
+const live=()=>allLive().filter(c=>!S.client||clientOf(c)===S.client).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
 const ent=(cid,ym)=>entries[cid+'_'+ym]||null;
 const sdoc=(cid,ym,s)=>svc[cid+'_'+ym+'_'+s]||null;
 /* metrics for one month: each service's own sheet wins; older single-sheet data fills in */
@@ -614,8 +616,12 @@ function renderHead(){
  $('#meName').textContent=myName?myName+(isAdmin?' · Admin':''):'';
  const tabs=[['mine','My work'],...(isAdmin?[['team','Team overview']]:[]),['clients','Projects'],['entry','Enter data'],['report','Report']];
  $('#nav').innerHTML=tabs.map(([v,l])=>`<a href="#${v}" class="${S.view===v?'on':''}">${l}</a>`).join('');
+ {const names=[...new Set([...allLive().map(clientOf),...PROJ.map(p=>p.client||'No client')])].sort((a,b)=>a.localeCompare(b));
+  if(S.client&&!names.includes(S.client))S.client='';
+  $('#clfWrap').hidden=names.length<2;
+  $('#clf').innerHTML=`<option value="">All clients</option>`+names.map(n=>{const k=allLive().filter(c=>clientOf(c)===n).length;return `<option value="${esc(n)}"${n===S.client?' selected':''}>${esc(n)} (${k})</option>`}).join('')}
  const L=live();if(!L.find(c=>c.id===S.cid))S.cid=L[0]?L[0].id:'';
- $('#cl').innerHTML=L.length?L.map(c=>`<option value="${esc(c.id)}"${c.id===S.cid?' selected':''}>${esc(c.name)}</option>`).join(''):'<option value="">No projects yet</option>';
+ $('#cl').innerHTML=L.length?L.map(c=>`<option value="${esc(c.id)}"${c.id===S.cid?' selected':''}>${esc(c.name)}</option>`).join(''):(S.client?`<option value="">No projects for ${esc(S.client)} yet</option>`:'<option value="">No projects yet</option>');
  const y=S.month.slice(0,4);$('#yr').textContent=y;$('#yn').disabled=+y>=+NOW.slice(0,4);
  const c=curClient(),q=S.view==='report'&&S.period==='quarter'?qOf(S.month):[];
  $('#ruler').innerHTML=MN.map((n,i)=>{const ym=y+'-'+pad(i+1),e=c&&ent(c.id,ym),st=e&&e.status==='ready'?'ready':c&&monthData(c.id,ym)?'draft':'';
@@ -990,7 +996,7 @@ const projOf=c=>c&&c.project_id?PROJ.find(p=>p.id===c.project_id):null;
 const projStatus=p=>p?`<span class="chip pstat" data-st="${esc((p.status||'').toLowerCase().replace(/\s+/g,'-'))}">${esc(p.status||'—')}</span>`:'';
 function projField(c){const cur=projOf(c);
  if(c.id&&c.project_id)return `<div class="f wide"><label>Project in Growfast Projects</label><div class="projcard"><b>${esc(cur?cur.name:'Linked project')}</b>${cur?` <span class="muted">· ${esc(cur.client||'')}</span> ${projStatus(cur)}`:''}${cur&&cur.scope?`<p class="muted">${esc(cur.scope)}</p>`:''}</div><input type="hidden" id="c_proj" value="${esc(c.project_id)}"></div>`;
- const free=PROJ.filter(p=>!p.report_client_id||p.report_client_id===c.id);
+ const free=PROJ.filter(p=>(!p.report_client_id||p.report_client_id===c.id)&&(!S.client||c.id||(p.client||'No client')===S.client));
  if(!free.length)return `<div class="f wide"><label>Project in Growfast Projects</label><div class="projcard">${PROJ.length?'Every project is already added here.':'No projects found for this workspace yet.'} Add the project in Growfast Projects first, then come back.</div><input type="hidden" id="c_proj" value=""></div>`;
  return `<div class="f wide"><label for="c_proj">Pick the project <span class="req">*</span></label><select id="c_proj"><option value="">${c.id?'Link this to a project in Growfast Projects…':'Pick a project…'}</option>${free.map(p=>`<option value="${esc(p.id)}"${p.id===c.project_id?' selected':''}>${esc(p.name)}${p.client?' · '+esc(p.client):''}${p.status?' · '+esc(p.status):''}</option>`).join('')}</select><p class="muted" style="margin:4px 0 0;font-size:12px">Projects come straight from Growfast Projects, so both tools stay in step.</p><div id="c_proj_info"></div></div>`}
 function clientForm(c){if(!c){const D=defaultsOf(),as={};SK.forEach(k=>{if(D[k]&&members[D[k]])as[k]=D[k]});c={services:[],model:'ecom',currency:'INR',platform:'Shopify',brief:{},assign:as,manager:D.manager&&members[D.manager]?D.manager:''}}const b=c.brief||{},tab=S.btab||'basics';
@@ -1017,7 +1023,7 @@ function clientForm(c){if(!c){const D=defaultsOf(),as={};SK.forEach(k=>{if(D[k]&
  ${BRIEF.map(x=>`<div class="bpane${tab===x.id?' on':''}" data-pane="${x.id}"><div class="stephead"><b data-steptitle="${x.id}">${esc(c.model==='lead'&&x.t2?x.t2:x.t)}</b><button type="button" class="btn sm pdfbtn" data-a="pdfStep" data-step="${x.id}"><span aria-hidden="true">⤓</span> Download this step (PDF)</button></div><div class="bhint">${esc(x.hint)}</div><div class="qgrid">${x.q.map(q=>qField('b_',q,b[q.k],false,c)).join('')}</div></div>`).join('')}
  <div class="row" style="margin-top:18px;justify-content:flex-start"><button class="btn pri" data-a="saveClient" data-id="${esc(c.id||'')}">${c.id?'Save changes':'Add project'}</button><button class="btn" data-a="cancelClient">Cancel</button>${(()=>{const vis=tabs.filter(t=>!t[2]||!t[2].svc||t[2].svc.some(v=>svcs.includes(v))),i=vis.findIndex(t=>t[0]===tab);return i>=0&&i<vis.length-1?`<button class="btn" data-a="btabNext">Next: ${vis[i+1][1]} ›</button>`:''})()}<span class="muted">Save any time. Questions marked <span class="req">*</span> fill the report.</span></div></div>`}
 function viewClients(){const L=live();
- let h=`<div class="panel"><div class="row"><div><h2>Projects · ${mLab(S.month)}</h2><p class="muted" style="margin:4px 0 0">${L.length} active project${L.length===1?'':'s'} · from Growfast Projects${WS.isPlatform?` · <a href="${PROJ_URL}" target="_blank" rel="noopener">Open Projects ↗</a>`:''}</p></div>${isAdmin?`<button class="btn acc" data-a="newClient">+ Add project</button>`:''}</div>${isAdmin?'':'<p class="muted" style="margin:10px 0 0">Only admins can add clients. Ask an admin in your workspace to add the client or give you admin access.</p>'}`;
+ let h=`<div class="panel"><div class="row"><div><h2>Projects · ${mLab(S.month)}</h2><p class="muted" style="margin:4px 0 0">${L.length} active project${L.length===1?'':'s'}${S.client?' for '+esc(S.client):''} · from Growfast Projects${WS.isPlatform?` · <a href="${PROJ_URL}" target="_blank" rel="noopener">Open Projects ↗</a>`:''}</p></div>${isAdmin?`<button class="btn acc" data-a="newClient">+ Add project</button>`:''}</div>${isAdmin?'':'<p class="muted" style="margin:10px 0 0">Only admins can add clients. Ask an admin in your workspace to add the client or give you admin access.</p>'}`;
  if(S.edit!==null&&isAdmin)h+=clientForm(S.edit==='new'?null:clients.find(c=>c.id===S.edit));
  if(!L.length&&S.edit===null)h+=`<div class="empty">${blob}<h2>${isAdmin?'Add your first project':'No projects yet'}</h2><p>Each project gets a monthly sheet for each service you deliver, a responsible person for each, and a report you can send every month and quarter.</p>${isAdmin?'<button class="btn acc" data-a="newClient">+ Add project</button>':''}</div>`;
  if(L.length)h+=`<div class="scroll" style="margin-top:18px"><table class="stack"><thead><tr><th>Project</th><th>Services · responsible</th><th>${mLab(S.month)}</th><th></th></tr></thead><tbody>${L.map(c=>{const sv=c.services||[],dn=sv.filter(s=>svcStatus(c,S.month,s)==='done').length,e=ent(c.id,S.month);
@@ -1248,6 +1254,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='br_p'||t.id===
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#view'))return;if(S.view==='entry')queueDraft('e');else{if(t.id||t.name)touched.add(keyOfEl(t));if(t.closest('#cform'))queueDraft('c')}},true);
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='cl'){if(!leave()){t.value=S.cid;return}S.cid=t.value;remember();render()}
+ if(t.id==='clf'){if(!leave()){t.value=S.client;return}S.client=t.value;S.cid='';S.edit=null;remember();render()}
  else if(t.name==='per'){S.period=t.value;remember();render()}
  else if(t.name==='c_model'||t.id==='c_plat')syncBrief();
  else if(t.name==='c_svc'){const f=$('#cform');if(f){const on=new Set([...document.querySelectorAll('input[name=c_svc]:checked')].map(i=>i.value));document.querySelectorAll('.btabs [data-svc]').forEach(b=>b.hidden=!b.dataset.svc.split(' ').some(v=>on.has(v)))}}
