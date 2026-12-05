@@ -101,3 +101,6 @@ Sign in as Kapil (admin) or Riya Shah (member) with any PIN except `0000`.
 
 Vercel project `growfast-reports` deploys `main` automatically. The publishable Supabase key in
 `web/index.html` is meant to be public. Never commit the service-role key.
+
+## Shared clients
+In the Growfast (platform) workspace, each client can be linked to its client in Growfast Sales (`report_clients.sales_client_id`), the one client list shared with Projects and Finances. Agency workspaces are not affected.
