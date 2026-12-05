@@ -1,0 +1,48 @@
+p='web/index.html';s=open(p).read()
+R=[
+('<label for="cl">Client</label><select id="cl"><option value="">No clients yet</option>','<label for="cl">Project</label><select id="cl"><option value="">No projects yet</option>'),
+("['clients','Clients']","['clients','Projects']"),
+('<th>Client</th>','<th>Project</th>'),
+('>No clients yet<','>No projects yet<'),
+("'No clients yet'","'No projects yet'"),
+('>No clients yet.<','>No projects yet.<'),
+('>No client selected<','>No project selected<'),
+('>Go to clients<','>Go to projects<'),
+('>+ Add client<','>+ Add project<'),
+('+ Add client</button>','+ Add project</button>'),
+('Pick the client’s project first','Pick a project from Growfast Projects first'),
+('>View client brief (','>View project brief ('),
+('>This client has no services selected yet.<','>This project has no services selected yet.<'),
+('Each agency gets its own clients, team','Each agency gets its own projects, team'),
+('An admin can fill it in from Clients → Edit.','An admin can fill it in from Projects → Edit.'),
+('New clients start with these people filled in. You can still change them per client.','New projects start with these people filled in. You can still change them per project.'),
+('Each client gets a monthly sheet','Each project gets a monthly sheet'),
+('>Default people for new clients<','>Default people for new projects<'),
+('>Clients · ${mLab(S.month)}<','>Projects · ${mLab(S.month)}<'),
+('Clients come from Growfast Projects, so both tools stay in step.','Projects come straight from Growfast Projects, so both tools stay in step.'),
+('>Add a client<','>Add a project<'),
+('Add a client first, then come back here','Add a project first, then come back here'),
+('Add a client and enter a month of data','Add a project and enter a month of data'),
+('${L.length} active clients · from Growfast Projects','${L.length} active project${L.length===1?\'\':\'s\'} · from Growfast Projects'),
+('Assign people to client services from the Clients page','Assign people to project services from the Projects page'),
+('responsible for a client service, it shows up','responsible for a project service, it shows up'),
+("'Pick at least one service for this client'","'Pick at least one service for this project'"),
+("'Link this client to a project…'","'Link this to a project in Growfast Projects…'"),
+("'Every project already has a client here.'","'Every project is already added here.'"),
+("'Edit client'","'Edit project'"),
+("'Defaults saved. New clients will start with these people.'","'Defaults saved. New projects will start with these people.'"),
+("'Client saved'","'Project saved'"),
+("'Client archived'","'Project archived'"),
+("'Add your first client'","'Add your first project'"),
+("'Add a client'","'Add a project'"),
+("'Add a client name'","'Add a project name'"),
+("'Add a client and assign your team","'Add a project and assign your team"),
+("'Client / brand name'","'Project / brand name'"),
+('>Client / brand name<','>Project / brand name<'),
+("'Add client'","'Add project'"),
+]
+for a,b in R:
+    n=s.count(a)
+    if n==0: print('MISS',a[:60]); continue
+    s=s.replace(a,b)
+open(p,'w').write(s)
