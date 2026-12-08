@@ -52,9 +52,25 @@ nav a{padding:9px 15px;border-radius:20px;text-decoration:none;color:var(--mute)
 nav a:hover{color:var(--ink)}
 nav a.on{background:var(--work);color:var(--onwork,#fff)}
 .dial{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 22px;align-items:end;margin-top:24px}
+.chstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.chstats>div{background:var(--soft);border-radius:16px;padding:12px 14px}.chstats b{display:block;font-family:var(--display);font-size:22px}.chstats span{font-size:12.5px;color:var(--mute)}
+.chtabs{margin:6px 0 12px}.chtabs label{min-height:38px;padding:6px 12px;font-size:14px}.chtabs input{display:none}.chtabs label:has(input:checked){border-color:var(--work);background:color-mix(in srgb,var(--work) 12%,var(--panel))}
+.chlist{display:flex;flex-direction:column;gap:10px}.chrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.chrow.st-dropped{opacity:.6}.chm b{font-size:15.5px}.chmeta{font-size:12.5px;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.chexp{font-size:13.5px;margin-top:6px;color:var(--ink);opacity:.85;white-space:pre-line}
+.chr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}.chnum{display:flex;align-items:center;gap:6px;font-size:13.5px;font-variant-numeric:tabular-nums}.chnum .arr{color:var(--mute)}
+.upc{padding:2px 8px;border-radius:999px;background:var(--soft);font-size:12.5px}.upc.good{background:color-mix(in srgb,var(--done) 20%,transparent);color:var(--done)}.upc.bad{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.prio{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:7px 8px;border-radius:14px;font-weight:800;font-size:12.5px;line-height:1.1}.prio small{font-size:11px;font-weight:700;opacity:.75}
+#ch_prio .prio{flex-direction:row;gap:6px;min-width:0;padding:3px 10px;margin-right:6px}
+.prio.hi{background:var(--work);color:var(--onwork,#fff)}.prio.md{background:color-mix(in srgb,var(--work) 22%,var(--panel));color:var(--ink)}.prio.lo{background:var(--soft);color:var(--mute)}
+.chip.cst{font-size:11.5px;padding:3px 9px;background:var(--soft);color:var(--ink)}.chip.cst.doing,.chip.cst.planned{background:color-mix(in srgb,var(--amber) 22%,transparent)}.chip.cst.live{background:color-mix(in srgb,var(--work) 20%,transparent)}.chip.cst.measured{background:color-mix(in srgb,var(--done) 22%,transparent)}
+.chform textarea{min-height:64px}.chform{margin:6px 0 16px;background:var(--soft);box-shadow:none}.chform .grid{margin:0}
+.icewrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.icel{display:block;font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.seg.ice{gap:4px;flex-wrap:nowrap}.seg.ice label{flex:1;flex-direction:column;gap:0;padding:6px 2px;min-height:48px;border-radius:12px;justify-content:center;text-align:center}.seg.ice input{display:none}.seg.ice b{font-size:15px}.seg.ice small{font-size:10px;font-weight:600;color:var(--mute);line-height:1.1}
+.seg.ice label:has(input:checked){border-color:var(--work);background:var(--work);color:var(--onwork,#fff)}.seg.ice label:has(input:checked) small{color:inherit;opacity:.85}
+.r-sub{font-size:12px;color:#6b6b80;font-weight:400}
+@media(max-width:720px){.chstats{grid-template-columns:repeat(2,minmax(0,1fr))}.chrow{grid-template-columns:auto minmax(0,1fr)}.chr{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;text-align:left}.icewrap{grid-template-columns:1fr}}
 .pick{display:flex;flex-direction:column;gap:6px}.picks{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.pick[hidden]{display:none}#clf{min-width:170px}
 .pick label,.f label{font-size:13px;color:var(--mute);font-weight:600}
-select,input[type=text],input[type=url],input[inputmode]{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:44px;font-size:16px;width:100%;transition:border-color .2s}
+select,input[type=text],input[type=url],input[type=date],input[inputmode]{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:44px;font-size:16px;width:100%;transition:border-color .2s}
 select:focus,input:focus,textarea:focus{border-color:var(--work);outline:none}
 #cl{font-weight:650}
 textarea{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-size:16px;width:100%;min-height:96px;resize:vertical;line-height:1.5}
@@ -404,6 +420,7 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 </div></header>
 <main class="band hidden" id="appMain"><div class="wrap" id="view"><div class="panel empty"><h2>Loading your workspace…</h2></div></div></main>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="/gf-select.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -504,8 +521,8 @@ let sb=null,WS=null,isPlat=false,workspaces=[],people=[],domainInfo=null;
 const WSQ=(()=>{try{return new URLSearchParams(location.search).get('ws')||''}catch(e){return''}})();
 const GF_LOGO="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEyMCIgZmlsbD0iIzVCNEJGRiIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMjUiIHN0cm9rZS13aWR0aD0iNDQiLz48cGF0aCBkPSJNMjU2IDEwNmExNTAgMTUwIDAgMSAxLTEzMCA3NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQ0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjI2IiBmaWxsPSIjRkY5RjFDIi8+PC9zdmc+Cg==";
 let db=null,user=null,dl=true,me=null,canWrite=true,isAdmin=false;
-let CLD=[],PROJ=[],clients=[],entries={},svc={},members={},settings={},loaded=0;
-const S={view:'',client:'',cid:'',month:addM(NOW,-1),period:'month',edit:null,confirm:null,focus:null};
+let CLD=[],PROJ=[],changes=[],clients=[],entries={},svc={},members={},settings={},loaded=0;
+const S={view:'',client:'',cid:'',chEdit:null,chTab:'todo',month:addM(NOW,-1),period:'month',edit:null,confirm:null,focus:null};
 try{const v=JSON.parse(localStorage.getItem('crh')||'{}');if(v.cid)S.cid=v.cid;if(typeof v.client==='string')S.client=v.client;if(/^\d{4}-\d{2}$/.test(v.month||'')&&v.month<=NOW)S.month=v.month;if(v.period==='quarter')S.period='quarter';if(v.edit)S.edit=v.edit;if(v.btab)S.btab=v.btab}catch(e){}
 const remember=()=>{try{localStorage.setItem('crh',JSON.stringify({client:S.client,cid:S.cid,month:S.month,period:S.period,edit:S.edit,btab:S.btab}))}catch(e){}};
 /* ---------- drafts: unsaved typing survives reloads ---------- */
@@ -614,7 +631,7 @@ function renderHead(){
  $('#agency').textContent=settings.name||'Your agency';
  const lg=$('#logo'),src=logoSrc(),im=lg.querySelector('img');if(im&&im.getAttribute('src')!==src)im.src=src;
  $('#meName').textContent=myName?myName+(isAdmin?' · Admin':''):'';
- const tabs=[['mine','My work'],...(isAdmin?[['team','Team overview']]:[]),['clients','Projects'],['entry','Enter data'],['report','Report']];
+ const tabs=[['mine','My work'],...(isAdmin?[['team','Team overview']]:[]),['clients','Projects'],['entry','Enter data'],['impact','Impact'],['report','Report']];
  $('#nav').innerHTML=tabs.map(([v,l])=>`<a href="#${v}" class="${S.view===v?'on':''}">${l}</a>`).join('');
  {const names=[...new Set([...allLive().map(clientOf),...PROJ.map(p=>p.client||'No client')])].sort((a,b)=>a.localeCompare(b));
   if(S.client&&!names.includes(S.client))S.client='';
@@ -1111,6 +1128,7 @@ function reportHTML(R){const c=R.c,cc=c.currency;
  if(mx>0){const d=BY[R.pk];h+=`<div class="r-trend"><div class="r-cap">${esc(lab(d,c))}, last 6 months</div><div class="r-cols">${R.trend.map(t=>`<div class="r-col ${t.cur?'cur':''}"><span class="r-v">${t.v!=null?fmt(t.v,d.u,cc):''}</span><span class="r-bar" style="height:${((t.v||0)/mx*78).toFixed(1)}%"></span></div>`).join('')}</div><div class="r-ml">${R.trend.map(t=>`<span>${MN[+t.m.slice(5)-1]}</span>`).join('')}</div></div>`}
  if(R.hl||R.next)h+=`<div class="r-two">${R.hl?`<div class="r-box"><h4>Highlights</h4><p>${esc(R.hl)}</p></div>`:''}${R.next?`<div class="r-box"><h4>Plan for ${R.Q?'next quarter':'next month'}</h4><p>${esc(R.next)}</p></div>`:''}</div>`;
  if((c.services||[]).includes('gads')&&(c.services||[]).includes('meta')){const ov=['adSpend','adConv','roas','cpa'].map(k=>BY[k]).filter(d=>applies(d,c)&&R.cur[d.k]!=null);if(ov.length)h+=`<div class="r-sec"><h3>Paid ads overview</h3><div class="r-scope">Google Ads and Meta Ads combined</div><div class="scroll"><table class="r-t"><thead><tr><th>Metric</th><th class="n">${esc(R.label)}</th><th class="n">${esc(R.prevLabel)}</th><th class="n">Change</th></tr></thead><tbody>${ov.map(d=>{const x=delta(R.cur[d.k],R.prev[d.k],d);return`<tr><td>${esc(lab(d,c))}</td><td class="n"><b>${fmt(R.cur[d.k],d.u,cc)}</b></td><td class="n">${fmt(R.prev[d.k],d.u,cc)}</td><td class="n"><span class="r-d ${x.c}">${esc(x.t||'—')}</span></td></tr>`}).join('')}</tbody></table></div></div>`}
+ h+=reportChanges(R);
  if(R.needs.length)h+=`<div class="r-need"><h4>What we need from you</h4><ul>${R.needs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
  {const lq=R.latest(R.sumA,'leadQuality'),st=R.latest(R.sumA,'stockIssues');if(R.risks||R.meeting||lq||st)h+=`<div class="r-grid2">${blk('Risks we are watching',R.risks)}${blk('Stock, pricing and delivery',st)}${blk('Lead quality this month',lq)}${blk('Next review meeting',R.meeting)}</div>`}
  for(const s of c.services||[]){if(!SVC[s])continue;const rows=ALL.filter(d=>d.s===s&&applies(d,c)&&(R.cur[d.k]!=null||R.prev[d.k]!=null)),A=R.ans[s],hasA=A.some(x=>Object.keys(x.a).length);if(!rows.length&&!R.notes[s]&&!hasA)continue;
@@ -1146,6 +1164,74 @@ function viewReport(){const R=buildReport();
  if(!R.has)return h+`<div class="panel empty">${blob}<h2>No data for ${esc(R.label)} yet</h2><p>Once the team enters ${esc(R.c.name)}'s numbers for this ${R.Q?'quarter':'month'}, the report builds itself.</p><button class="btn acc" data-a="go" data-v="entry">Enter data</button></div>`;
  return h+`<div class="panel r" id="rep">${reportHTML(R)}</div>`}
 
+/* ---------- changes & impact: every task scored benefit-first, measured before vs after ---------- */
+const CST=[['idea','Idea'],['planned','Planned'],['doing','In progress'],['live','Live'],['measured','Measured'],['dropped','Dropped']],CSTL=Object.fromEntries(CST);
+const ICEL={i:['Tiny','Small','Medium','Big','Huge'],c:['Guess','Hunch','Some data','Good data','Proven'],e:['Hours','A day','A few days','A week','Weeks']};
+const ice=x=>(+x.impact||3)*(+x.confidence||3)*(6-(+x.effort||3));
+const prio=x=>{const s=ice(x);return s>=60?['High','hi',s]:s>=27?['Medium','md',s]:['Low','lo',s]};
+const kv=(c,k,m)=>{if(!c||!m)return null;const v=aggregate([monthData(c.id,m)])[k];return v==null||!isFinite(v)?null:v};
+function impactOf(x,c){const d=BY[x.kpi];const lm=x.live_date?String(x.live_date).slice(0,7):null,bm=lm?addM(lm,-1):null,am=lm?addM(lm,1):null;
+ const aB=d?kv(c,x.kpi,bm):null,aR=d&&am&&am<=NOW?kv(c,x.kpi,am):null;
+ const base=x.baseline!=null&&x.baseline!==''?+x.baseline:aB,res=x.result!=null&&x.result!==''?+x.result:aR;
+ let up=null;if(base!=null&&res!=null&&base!==0)up=(res-base)/Math.abs(base)*100;
+ const good=up==null||!d||!d.b?null:(d.b<0?up<0:up>0);
+ return{d,lm,bm,am,aB,aR,base,res,up,good}}
+const upTxt=(I)=>I.up==null?'':(I.up>0?'+':'')+(Math.abs(I.up)>=100?Math.round(I.up):I.up.toFixed(1))+'%';
+const canCh=(c,s)=>!!c&&(isAdmin||(!c.archived&&(c.manager===me||(c.assign||{})[s]===me)));
+const chSvcs=c=>(c&&c.services||[]).filter(s=>SVC[s]&&canCh(c,s));
+const kpiList=(c,s)=>ALL.filter(d=>applies(d,c)&&(d.s===s||(d.s==='ads'&&(s==='gads'||s==='meta'))||(d.s==='cro'&&['dev','seo','social'].includes(s)&&['sessions','conversions','revenue','cr','aov','engage'].includes(d.k))));
+const DEFK={cro:'cr',dev:'psMobile',seo:'orgSessions',social:'socReach',gads:'gConv',meta:'mConv'};
+function kpiOptions(c,s,cur){const L=kpiList(c,s);const groups={};L.forEach(d=>{const g=d.s===s?SVC[s]:d.s==='ads'?'All paid ads':'Whole website';(groups[g]=groups[g]||[]).push(d)});
+ if(!cur||!L.some(d=>d.k===cur))cur=(L.find(d=>d.k===DEFK[s])||L[0]||{}).k;
+ return Object.entries(groups).map(([g,ds])=>`<optgroup label="${esc(g)}">${ds.map(d=>`<option value="${d.k}"${d.k===cur?' selected':''}>${esc(lab(d,c))}</option>`).join('')}</optgroup>`).join('')}
+const seg5=(n,k,v)=>`<div class="seg ice" role="radiogroup" aria-label="${esc(n)}">${[1,2,3,4,5].map(i=>`<label title="${esc(ICEL[k][i-1])}"><input type="radio" name="ch_${k}" value="${i}"${+v===i?' checked':''}><b>${i}</b><small>${esc(ICEL[k][i-1])}</small></label>`).join('')}</div>`;
+function chForm(c,x){const sv=chSvcs(c);if(!sv.length)return'';const s=x.service&&sv.includes(x.service)?x.service:sv[0],ppl=Object.entries(members).filter(([,p])=>p.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+ const I=x.id?impactOf(x,c):impactOf({...x,service:s},c),d=BY[x.kpi]||BY[DEFK[s]],u=d?d.u:'n';
+ return `<div class="panel chform" id="chform"><h3 style="margin:0 0 4px">${x.id?'Edit change':'Add a change'}</h3><p class="muted" style="margin:0 0 14px">One task or change, the number it should move, and how sure we are. The list ranks everything by benefit, so the team always works on what helps ${esc(c.name)} most.</p>
+ <div class="grid"><div class="f wide"><label for="ch_title">What are we changing? <span class="req">*</span></label><input type="text" id="ch_title" maxlength="160" value="${esc(x.title||'')}" placeholder="e.g. Sticky add-to-cart button on mobile product pages"></div>
+ <div class="f"><label for="ch_svc">Area</label><select id="ch_svc">${sv.map(k=>`<option value="${k}"${k===s?' selected':''}>${esc(SVC[k])}</option>`).join('')}</select></div>
+ <div class="f"><label for="ch_kpi">Number it should move <span class="req">*</span></label><select id="ch_kpi">${kpiOptions(c,s,x.kpi)}</select></div>
+ <div class="f"><label for="ch_status">Status</label><select id="ch_status">${CST.map(([k,l])=>`<option value="${k}"${(x.status||'idea')===k?' selected':''}>${l}</option>`).join('')}</select></div>
+ <div class="f"><label for="ch_owner">Who does it</label><select id="ch_owner"><option value="">Not assigned</option>${ppl.map(([id,p])=>`<option value="${esc(id)}"${x.owner===id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+ <div class="f wide"><label for="ch_exp">Expected benefit</label><textarea id="ch_exp" rows="2" maxlength="600" placeholder="What should improve, by roughly how much, and why? e.g. Mobile visitors can add to cart without scrolling: +10% add-to-cart rate">${esc(x.expected||'')}</textarea></div>
+ <div class="f wide"><label>Benefit score</label><div class="icewrap"><div><span class="icel">Impact if it works</span>${seg5('Impact','i',x.impact||3)}</div><div><span class="icel">How sure are we</span>${seg5('Confidence','c',x.confidence||3)}</div><div><span class="icel">Effort</span>${seg5('Effort','e',x.effort||3)}</div></div><div id="ch_prio" class="muted" style="margin-top:6px"></div></div>
+ <div class="f"><label for="ch_live">Went live on</label><input type="date" id="ch_live" value="${esc(x.live_date||'')}" max="${TODAY}"></div>
+ <div class="f"><label for="ch_base">Before</label><input id="ch_base" inputmode="decimal" value="${x.baseline??''}" placeholder="${I.aB!=null?'Auto: '+esc(fmt(I.aB,u,c.currency))+' ('+esc(mLab(I.bm))+')':'Month before it went live'}"></div>
+ <div class="f"><label for="ch_res">After</label><input id="ch_res" inputmode="decimal" value="${x.result??''}" placeholder="${I.aR!=null?'Auto: '+esc(fmt(I.aR,u,c.currency))+' ('+esc(mLab(I.am))+')':'First full month after'}"></div>
+ <div class="f wide"><label for="ch_notes">Notes</label><textarea id="ch_notes" rows="2" maxlength="1000" placeholder="Links, test setup, anything worth remembering">${esc(x.notes||'')}</textarea></div></div>
+ <p class="muted" style="font-size:12px;margin:6px 0 0">Before and After fill in by themselves from the monthly numbers: the month before it went live, and the first full month after. Type a number only to override.</p>
+ <div class="row" style="margin-top:14px;gap:8px"><button class="btn pri" data-a="chSave" data-id="${esc(x.id||'')}">${x.id?'Save change':'Add change'}</button><button class="btn" data-a="chCancel">Cancel</button>${x.id&&(isAdmin||x.created_by===me)?(S.confirm==='chdel'+x.id?`<button class="btn danger" data-a="chDel" data-id="${esc(x.id)}">Click again to delete</button>`:`<button class="btn danger" data-a="chDelAsk" data-id="${esc(x.id)}">Delete</button>`):''}</div></div>`}
+function chPrioLine(){const g=n=>+((document.querySelector(`input[name=ch_${n}]:checked`)||{}).value||3);const el=$('#ch_prio');if(!el)return;const x={impact:g('i'),confidence:g('c'),effort:g('e')},[l,cl,s]=prio(x);el.innerHTML=`<span class="prio ${cl}">${l} benefit · ${s}</span> Impact × confidence × ease (6 − effort), out of 125.`}
+function chRow(x,c){const[pl,pc,ps]=prio(x),I=impactOf(x,c),d=I.d,u=d?d.u:'n',own=x.owner&&members[x.owner]?members[x.owner].name:'';
+ const res=I.base!=null||I.res!=null?`<div class="chnum"><span>${I.base!=null?esc(fmt(I.base,u,c.currency)):'—'}</span><span class="arr">→</span><span>${I.res!=null?esc(fmt(I.res,u,c.currency)):'…'}</span>${I.up!=null?`<b class="upc ${I.good===true?'good':I.good===false?'bad':''}">${esc(upTxt(I))}</b>`:''}</div>`:(['live','measured'].includes(x.status)?'<div class="chnum muted">Waiting for the month after to finish</div>':'');
+ return `<div class="chrow st-${x.status}"><div class="chp"><span class="prio ${pc}" title="Benefit score ${ps} of 125">${pl}<small>${ps}</small></span></div>
+ <div class="chm"><b>${esc(x.title)}</b><div class="muted chmeta"><span class="sdot ${esc(x.service)}"></span>${esc(SVC[x.service]||'')} · ${d?esc(lab(d,c)):esc(x.kpi)}${own?' · '+esc(own):''}${x.live_date?' · live '+esc(new Date(x.live_date+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})):''}</div>${x.expected?`<div class="chexp">${esc(x.expected)}</div>`:''}</div>
+ <div class="chr"><span class="chip cst ${esc(x.status)}">${esc(CSTL[x.status]||x.status)}</span>${res}${canCh(c,x.service)?`<button class="btn sm" data-a="chEdit" data-id="${esc(x.id)}">Edit</button>`:''}</div></div>`}
+function viewImpact(){const c=curClient();
+ if(!c)return `<div class="panel empty">${typeof blob!=='undefined'?blob:''}<h2>No project selected</h2><p>Pick a project to see its changes and what they did.</p><button class="btn acc" data-a="go" data-v="clients">Go to projects</button></div>`;
+ const L=changes.filter(x=>x.client_id===c.id),tab=S.chTab||'todo',can=chSvcs(c).length>0;
+ const todo=L.filter(x=>['idea','planned','doing'].includes(x.status)).sort((a,b)=>ice(b)-ice(a)||String(a.created_at).localeCompare(String(b.created_at)));
+ const done=L.filter(x=>['live','measured'].includes(x.status)).sort((a,b)=>String(b.live_date||'').localeCompare(String(a.live_date||'')));
+ const drop=L.filter(x=>x.status==='dropped');
+ const meas=done.map(x=>impactOf(x,c)).filter(I=>I.up!=null),wins=meas.filter(I=>I.good===true).length,best=meas.filter(I=>I.good===true).sort((a,b)=>Math.abs(b.up)-Math.abs(a.up))[0];
+ let h=`<div class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0">Changes & impact · ${esc(c.name)}</h2><p class="muted" style="margin:4px 0 0">Every task ranked by benefit. Once it goes live, we see how much it moved the number.</p></div>${can&&S.chEdit==null?'<button class="btn acc" data-a="chNew">+ Add change</button>':''}</div>`;
+ h+=`<div class="chstats"><div><b>${todo.length}</b><span>to do, best first</span></div><div><b>${done.length}</b><span>shipped</span></div><div><b>${meas.length?wins+' of '+meas.length:'—'}</b><span>measured wins</span></div><div><b>${best?esc(upTxt(best)):'—'}</b><span>${best?'best: '+esc(lab(best.d,c)):'best result'}</span></div></div>`;
+ if(S.chEdit!=null){const x=S.chEdit==='new'?{}:L.find(y=>y.id===S.chEdit)||{};h+=chForm(c,x)}
+ h+=`<div class="seg chtabs" role="tablist"><label><input type="radio" name="chtab" value="todo"${tab==='todo'?' checked':''}>To do (${todo.length})</label><label><input type="radio" name="chtab" value="done"${tab==='done'?' checked':''}>Shipped & results (${done.length})</label>${drop.length?`<label><input type="radio" name="chtab" value="drop"${tab==='drop'?' checked':''}>Dropped (${drop.length})</label>`:''}</div>`;
+ const list=tab==='done'?done:tab==='drop'?drop:todo;
+ h+=list.length?`<div class="chlist">${list.map(x=>chRow(x,c)).join('')}</div>`:`<div class="empty" style="padding:28px 10px"><p>${tab==='done'?'Nothing shipped yet. Set a change to Live with the date it went live, and its result shows here.':can?'No ideas yet. Add the first change, and give it a benefit score so the best ideas rise to the top.':'No changes yet.'}</p>${can&&tab==='todo'&&S.chEdit==null?'<button class="btn acc" data-a="chNew">+ Add change</button>':''}</div>`;
+ return h+'</div>'}
+function chRead(c){const v=id=>($('#'+id)||{}).value||'',g=n=>+((document.querySelector(`input[name=ch_${n}]:checked`)||{}).value||3),numv=id=>{const t=v(id).trim().replace(/[^\d.,-]/g,'').replace(',','.');return t===''?null:(isFinite(+t)?+t:NaN)};
+ return{client_id:c.id,title:v('ch_title').trim(),service:v('ch_svc'),kpi:v('ch_kpi'),status:v('ch_status')||'idea',owner:v('ch_owner')||null,expected:v('ch_exp').trim(),impact:g('i'),confidence:g('c'),effort:g('e'),live_date:v('ch_live')||null,baseline:numv('ch_base'),result:numv('ch_res'),notes:v('ch_notes').trim()}}
+function reportChanges(R){const c=R.c,L=changes.filter(x=>x.client_id===c.id);if(!L.length)return'';
+ const inP=m=>m&&R.months.includes(m);
+ const shipped=L.filter(x=>['live','measured'].includes(x.status)).map(x=>({x,I:impactOf(x,c)})).filter(o=>inP(o.I.lm)||inP(o.I.am)).sort((a,b)=>String(a.x.live_date).localeCompare(String(b.x.live_date)));
+ const next=L.filter(x=>['planned','doing'].includes(x.status)).sort((a,b)=>ice(b)-ice(a)).slice(0,5);
+ if(!shipped.length&&!next.length)return'';let h=`<div class="r-sec"><h3>What we changed and what it did</h3>`;
+ if(shipped.length)h+=`<div class="scroll"><table class="r-t"><thead><tr><th>Change</th><th>Measured on</th><th class="n">Before</th><th class="n">After</th><th class="n">Impact</th></tr></thead><tbody>${shipped.map(({x,I})=>{const u=I.d?I.d.u:'n';return`<tr><td><b>${esc(x.title)}</b><div class="r-sub">${esc(SVC[x.service]||'')}${x.live_date?' · live '+esc(mLab(I.lm)):''}</div></td><td>${I.d?esc(lab(I.d,c)):''}</td><td class="n">${I.base!=null?esc(fmt(I.base,u,c.currency)):'—'}</td><td class="n">${I.res!=null?esc(fmt(I.res,u,c.currency)):'measuring'}</td><td class="n"><span class="r-d ${I.good===true?'good':I.good===false?'bad':'flat'}">${I.up!=null?esc(upTxt(I)):'—'}</span></td></tr>`}).join('')}</tbody></table></div>`;
+ if(next.length)h+=`<div class="r-blk" style="margin-top:12px"><b class="t">Coming next, highest benefit first</b><ul class="r-list">${next.map(x=>`<li>${esc(x.title)}${BY[x.kpi]?` <span class="r-sub">(to improve ${esc(lab(BY[x.kpi],c).toLowerCase())})</span>`:''}</li>`).join('')}</ul></div>`;
+ return h+`<div class="r-scope" style="margin-top:8px">Before is the month before a change went live; after is the first full month after. Other things change too, so read these as a strong signal, not a lab result.</div></div>`}
+
 /* ---------- exports ---------- */
 const fileBase=R=>(R.c.name+' '+R.label).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-');
 function exportHtml(R){const css=[...document.styleSheets].flatMap(s=>{try{return[...s.cssRules].map(r=>r.cssText)}catch(e){return[]}}).filter(t=>/\.r[-\s{,.]/.test(t)).join('\n');
@@ -1169,12 +1255,13 @@ function render(){renderHead();const v=$('#view');
   if(k!==formKey||!$('#saved')){v.innerHTML=viewEntry();formKey=k;fillForm();restoreDraft('e');if(S.focus){const el=$('#card_'+S.focus);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});S.focus=null}}
   else if(!dirty)fillForm();else savedLine();paintNames();return}
  formKey='';const ae=document.activeElement,aid=ae&&ae.id,pos=ae&&ae.selectionStart,keep=touched.size?snapForm(v):null,hadForm=!!$('#cform'),dn=$('#draftNote'),dnHTML=dn&&dn.outerHTML;
- v.innerHTML=S.view==='report'?viewReport():S.view==='team'?viewTeam():S.view==='mine'?viewMine():viewClients();
+ v.innerHTML=S.view==='impact'?viewImpact():S.view==='report'?viewReport():S.view==='team'?viewTeam():S.view==='mine'?viewMine():viewClients();
  if(keep)applyForm(v,keep,touched);
+ if($('#ch_prio'))chPrioLine();
  if(S.view==='clients'&&S.edit!==null&&$('#cform')){if(!hadForm)restoreDraft('c');else if(dnHTML&&!$('#draftNote')){const h=$('#cform .btabs');h&&h.insertAdjacentHTML('beforebegin',dnHTML)}syncBrief()}
  if(aid&&aid!=='cl'){const n=document.getElementById(aid);if(n&&n!==ae&&n.tagName==='INPUT'){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
  paintNames()}
-function route(){if(S.view&&location.hash.slice(1)!==S.view)touched.clear();const h=location.hash.slice(1),ok=['mine','team','clients','entry','report'];S.view=ok.includes(h)?h:(isAdmin?'team':'mine');if(S.view==='team'&&!isAdmin)S.view='mine';render()}
+function route(){if(S.view&&location.hash.slice(1)!==S.view)touched.clear();const h=location.hash.slice(1),ok=['mine','team','clients','entry','impact','report'];S.view=ok.includes(h)?h:(isAdmin?'team':'mine');if(S.view==='team'&&!isAdmin)S.view='mine';render()}
 function go(v){if(location.hash==='#'+v)route();else location.hash=v;window.scrollTo({top:0})}
 const leave=()=>{if(S.view==='entry'&&dirty){saveDraft('e');toast('Your unsaved changes are kept as a draft. Come back any time to finish.')}dirty=false;return true};
 
@@ -1205,6 +1292,19 @@ document.addEventListener('click',async ev=>{
  if(t.id==='yp'||t.id==='yn'){if(!leave())return;let m=addM(S.month,t.id==='yp'?-12:12);if(m>NOW)m=NOW;S.month=m;remember();render();return}
  const a=t.dataset.a,id=t.dataset.id;
  if(a==='go'){if(!leave())return;go(t.dataset.v)}
+ else if(a==='chNew'){S.chEdit='new';S.confirm=null;touched.clear();render();chPrioLine();$('#ch_title')&&$('#ch_title').focus()}
+ else if(a==='chEdit'){S.chEdit=id;S.confirm=null;touched.clear();render();chPrioLine();$('#chform')&&$('#chform').scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(a==='chCancel'){S.chEdit=null;S.confirm=null;touched.clear();render()}
+ else if(a==='chDelAsk'){S.confirm='chdel'+id;render();chPrioLine()}
+ else if(a==='chDel'){try{await must(sb.from('report_changes').delete().eq('id',id));changes=changes.filter(x=>x.id!==id);S.chEdit=null;S.confirm=null;touched.clear();toast('Change deleted');render()}catch(e){toast(errText(e))}}
+ else if(a==='chSave'){const c=curClient();if(!c)return;const d=chRead(c);
+  if(!d.title){toast('Say what you are changing');$('#ch_title').focus();return}
+  if(!d.kpi){toast('Pick the number it should move');return}
+  if(Number.isNaN(d.baseline)||Number.isNaN(d.result)){toast('Before and After must be numbers');return}
+  if(['live','measured'].includes(d.status)&&!d.live_date){toast('Add the date it went live, so we can measure it');$('#ch_live').focus();return}
+  t.disabled=true;try{if(id){await must(sb.from('report_changes').update(d).eq('id',id))}else{await must(sb.from('report_changes').insert(d))}
+   await LOADERS.changes();S.chEdit=null;S.confirm=null;touched.clear();S.chTab=['live','measured'].includes(d.status)?'done':d.status==='dropped'?'drop':'todo';toast(id?'Change saved':'Change added. '+prio(d)[0]+' benefit.');render()}
+  catch(e){toast(errText(e))}finally{t.disabled=false}}
  else if(a==='goEntry'||a==='goReport'){if(!leave())return;S.cid=id;remember();go(a==='goEntry'?'entry':'report')}
  else if(a==='openTask'){S.cid=id;S.focus=t.dataset.s;remember();formKey='';go('entry')}
  else if(a==='newClient'){{const d=await sb.rpc('report_projects',{p_ws:WS.id});if(!d.error)PROJ=d.data||[]}touched.clear();S.edit='new';S.btab='basics';remember();render();($('#c_proj')||$('#c_name'))&&($('select#c_proj')||$('#c_name')).focus()}
@@ -1276,6 +1376,7 @@ function errText(e){const m=(e&&(e.message||e.error_description))||'';if(/row-le
 const LOADERS={
  clients:async()=>{const r=await must(sb.from('report_clients').select('*').eq('workspace_id',WS.id));{const d=await sb.rpc('report_projects',{p_ws:WS.id});if(!d.error)PROJ=d.data||[]}clients=r.map(x=>({id:x.id,sales_client_id:x.sales_client_id||'',project_id:x.project_id||'',name:x.name,website:x.website,platform:x.platform,currency:x.currency,model:x.model,services:x.services||[],assign:x.assign||{},manager:x.manager||'',archived:x.archived,brief:x.brief||{}}))},
  sheets:async()=>{const r=await must(sb.from('report_sheets').select('*'));const o={};r.forEach(x=>o[x.client_id+'_'+x.month+'_'+x.service]={m:x.metrics||{},notes:x.notes||'',done:x.done,answers:x.answers||{},updatedBy:x.updated_by,updatedAt:x.updated_at});svc=o},
+ changes:async()=>{changes=await must(sb.from('report_changes').select('*').order('created_at'))},
  summaries:async()=>{const r=await must(sb.from('report_summaries').select('*'));const o={};r.forEach(x=>o[x.client_id+'_'+x.month]={highlights:x.highlights,next:x.next_plan,status:x.status,answers:x.answers||{},updatedBy:x.updated_by,updatedAt:x.updated_at});entries=o},
  settings:async()=>{const r=await must(sb.from('report_workspaces').select('*').eq('id',WS.id).single());settings={name:r.name,dueDay:r.due_day,logo:r.logo,team:r.team||{},brand:r.brand||{},domains:r.domains||[],domainPending:r.domain_pending||'',teamsLinked:r.teams_linked,isPlatform:r.is_platform};WS.name=r.name;WS.brand=r.brand;applyBrand()},
  team:async()=>{const r=await must(sb.rpc('report_team',{p_ws:WS.id}));const o={};(r||[]).forEach(x=>o[x.id]={name:x.name,role:x.role,active:true,claimed:x.claimed});members=o},
@@ -1284,7 +1385,11 @@ const LOADERS={
 let rq=0;const later=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})};
 async function loadT(k){try{await LOADERS[k]();if(k==='settings'&&isPlat)await LOADERS.workspaces();if(k==='team')await LOADERS.people();later()}catch(e){console.warn('load '+k,e)}}
 document.addEventListener('change',e=>{if(e.target.id!=='c_proj')return;const x=PROJ.find(p=>p.id===e.target.value),nm=document.getElementById('c_name'),inf=document.getElementById('c_proj_info');if(inf)inf.innerHTML=x&&x.scope?`<p class="muted" style="margin:6px 0 0">Scope: ${esc(x.scope)}</p>`:'';if(!x||!nm)return;if(!nm.value.trim()||nm.dataset.auto){nm.value=x.name;nm.dataset.auto='1'}});
-const TBL={report_clients:'clients',report_sheets:'sheets',report_summaries:'summaries',report_workspaces:'settings',report_members:'team'};
+document.addEventListener('change',e=>{const t=e.target;if(!t||S.view!=='impact')return;
+ if(t.name==='chtab'){S.chTab=t.value;render();return}
+ if(/^ch_[ice]$/.test(t.name))chPrioLine();
+ if(t.id==='ch_svc'){const c=curClient(),k=$('#ch_kpi');if(c&&k){k.innerHTML=kpiOptions(c,t.value,k.value);touched.add(keyOfEl(k))}}});
+const TBL={report_clients:'clients',report_sheets:'sheets',report_summaries:'summaries',report_workspaces:'settings',report_members:'team',report_changes:'changes'};
 let channel=null;
 async function enterApp(){
  $('#login').classList.add('hidden');$('#appHead').classList.remove('hidden');$('#appMain').classList.remove('hidden');
@@ -1295,7 +1400,7 @@ async function enterApp(){
  myName=(members[me]&&members[me].name)||'';loaded=1;route();
  if(channel)sb.removeChannel(channel);
  channel=sb.channel('reports-live');Object.keys(TBL).forEach(t=>channel.on('postgres_changes',{event:'*',schema:'public',table:t},()=>loadT(TBL[t])));channel.subscribe();
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)['clients','sheets','summaries','settings','team'].forEach(loadT)});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)['clients','sheets','summaries','settings','team','changes'].forEach(loadT)});
 }
 /* ---------- login (same name + PIN as GrowFast Teams) ---------- */
 let directory=[],pickEmp=null,pinBuf='';

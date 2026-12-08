@@ -13,11 +13,11 @@
         team: { titles: { [PRU]: "Google & Meta Ads" }, defaults: { gads: PRU, meta: PRU, manager: RIYA } } },
       { id: WMI, slug: "wmi", name: "We make it", logo: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjMwIiBmaWxsPSIjMEQwRDBFIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTkuNSAyOC40KSBzY2FsZSgxLjUpIiBmaWxsPSIjRERGRjAwIj48cGF0aCBkPSJNMzMuODMzNCAzNy4wOTg2TDI3Ljc4MjMgMjYuNDY2N0MyNy4zNzkgMjUuNzU3IDI3LjM3OTYgMjQuODg3OSAyNy43ODU2IDI0LjE4MDFMMzguNzkwMiA1LjA2NDg3QzM5LjIwMTQgNC4zNDY3MSAzOS45NjUxIDMuOTA0MzYgNDAuNzkxOSAzLjkwNDM2SDUyLjUxOEM1My43MTM2IDMuOTA0MzYgNTQuNDYyMyA1LjE5NjkyIDUzLjg2ODQgNi4yMzQ0OUwzNi4xMzI5IDM3LjEwMTJDMzUuNjIyOSAzNy45OTA1IDM0LjM0MDEgMzcuOTg4NSAzMy44MzM0IDM3LjA5ODZaIi8+PHBhdGggZD0iTTAuMjAxNDIyIDYuNDg2MzJMMTcuOTQyMSAzNy4zNTNDMTguMzU5MSAzOC4wNzc3IDE5LjI4NDEgMzguMzI3NSAyMC4wMDg4IDM3LjkxMThDMjAuNzMzNSAzNy40OTQ4IDIwLjk4MzMgMzYuNTY5OCAyMC41NjcgMzUuODQ1MkwyLjgyNTU4IDQuOTc4NDNDMi40MDkyNSA0LjI1MzExIDEuNDg0MjMgNC4wMDM5NyAwLjc1OTU2IDQuNDE5NjVDMC4wMzQ4OTExIDQuODM2NjIgLTAuMjE0OTA1IDUuNzYxNjUgMC4yMDE0MjIgNi40ODYzMloiLz48cGF0aCBkPSJNOC4xMzUzMyA2LjQ4NjMyTDI1Ljg3NiAzNy4zNTNDMjYuMjkzIDM4LjA3NzcgMjcuMjE3NCAzOC4zMjc1IDI3Ljk0MjcgMzcuOTExOEMyOC42NjY3IDM3LjQ5NDggMjguOTE2NSAzNi41Njk4IDI4LjUwMDIgMzUuODQ1MkwxMC43NTk1IDQuOTc4NDNDMTAuMzQzMiA0LjI1MzExIDkuNDE4MTMgNC4wMDM5NyA4LjY5MjgyIDQuNDE5NjVDNy45Njg4IDQuODM2NjIgNy43MTgzNSA1Ljc2MTY1IDguMTM1MzMgNi40ODYzMloiLz48cGF0aCBkPSJNMzAuNDkzNSA0Ljk3ODIyTDE5LjM2NCAyNC4zNDI2QzE4Ljk0NyAyNS4wNjY2IDE5LjE5NjggMjUuOTkyMyAxOS45MjIxIDI2LjQwOEMyMC42NDYxIDI2LjgyNSAyMS41NzE4IDI2LjU3NTIgMjEuOTg4MSAyNS44NTA1TDMzLjExNzcgNi40ODYxMUMzMy41MzQgNS43NjE0NCAzMy4yODQyIDQuODM2NDEgMzIuNTU5NiA0LjQyMDA5QzMxLjgzNDkgNC4wMDM3NiAzMC45MDk5IDQuMjUzNTUgMzAuNDkzNSA0Ljk3ODIyWiIvPjxwYXRoIGQ9Ik0xNi4yODc0IDYuNDg2NDlMMjMuMTU1NSAxOC40MzUxQzIzLjU3MTggMTkuMTU5NyAyNC40OTY4IDE5LjQwOTUgMjUuMjIxNSAxOC45OTM5QzI1Ljk0NjIgMTguNTc2OSAyNi4xOTUzIDE3LjY1MTkgMjUuNzc5IDE2LjkyNzJMMTguOTExNSA0Ljk3ODYxQzE4LjQ5NTIgNC4yNTMyOSAxNy41NzAyIDQuMDA0MTQgMTYuODQ0OSA0LjQxOTgyQzE2LjEyMDkgNC44MzY4IDE1Ljg3MTEgNS43NjE4MiAxNi4yODc0IDYuNDg2NDlaIi8+PC9nPjwvc3ZnPgo=", brand: { primary: "#DDFF00", accent: "#37B79F", look: "dark", surface: "neutral", font: "cabinet" }, domains: [], domain_pending: null, due_day: 5, teams_linked: false, is_platform: false, team: {} }],
     report_members: [{ id: JORDY, workspace_id: WMI, name: "Jordy", role: "admin", active: true, claimed: true }, { id: SANNE, workspace_id: WMI, name: "Sanne", role: "member", active: true, claimed: false }],
-    report_clients: [], report_sheets: [], report_summaries: []
+    report_clients: [], report_sheets: [], report_summaries: [], report_changes: []
   };
   const KEYS = { report_clients: ["id"], report_sheets: ["client_id", "month", "service"], report_summaries: ["client_id", "month"], report_workspaces: ["id"], report_members: ["id"] };
   let session = null, uid = null;
-  try { const v = JSON.parse(sessionStorage.getItem("mockdb") || "null"); if (v) { Object.assign(T, v.T); session = v.session; uid = v.uid; if (v.emp) v.emp.forEach((e, i) => employees[i] && (employees[i].claimed = e)); } } catch (e) {}
+  try { const v = JSON.parse(sessionStorage.getItem("mockdb") || "null"); if (v) { Object.assign(T, v.T); T.report_changes = T.report_changes || []; session = v.session; uid = v.uid; if (v.emp) v.emp.forEach((e, i) => employees[i] && (employees[i].claimed = e)); } } catch (e) {}
   const persist = () => { try { sessionStorage.setItem("mockdb", JSON.stringify({ T, session, uid, emp: employees.map(e => e.claimed) })); } catch (e) {} };
   const ok = d => Promise.resolve({ data: d, error: null });
   const uuid = () => "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
@@ -28,7 +28,7 @@
     let op = "select", payload = null, filters = [], single = 0;
     const api = {
       select() { return api; }, order() { return api; },
-      insert(p) { op = "insert"; payload = p; return api; }, update(p) { op = "update"; payload = p; return api; }, upsert(p) { op = "upsert"; payload = p; return api; },
+      insert(p) { op = "insert"; payload = p; return api; }, delete() { op = "delete"; return api; }, update(p) { op = "update"; payload = p; return api; }, upsert(p) { op = "upsert"; payload = p; return api; },
       eq(k, v) { filters.push([k, v]); return api; }, maybeSingle() { single = 1; return api; }, single() { single = 2; return api; },
       then(res, rej) { return run().then(res, rej); }
     };
@@ -39,6 +39,8 @@
       if (op === "insert") { const r = { id: uuid(), archived: false, active: true, ...payload, created_at: now, updated_at: now }; rows.push(r); out = [r]; }
       if (op === "update") rows.filter(match).forEach(r => { Object.assign(r, payload, { updated_at: now }); out.push(r); });
       if (op === "upsert") { const k = KEYS[table], ex = rows.find(r => k.every(x => r[x] === payload[x])); const r = Object.assign(ex || {}, payload, { updated_at: now, updated_by: uid }); if (!ex) rows.push(r); out = [r]; }
+      if (op === "delete") { for (let i = rows.length - 1; i >= 0; i--) if (match(rows[i])) { out.push(rows[i]); rows.splice(i, 1); } }
+      if (op === "insert" && table === "report_changes") out[0].created_by = uid;
       if (op !== "select") persist();
       const data = JSON.parse(JSON.stringify(out));
       return ok(single ? (data[0] || null) : data);

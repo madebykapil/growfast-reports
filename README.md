@@ -110,3 +110,13 @@ New clients are picked from Growfast Projects (`proj_projects`, projects.growfas
 The platform workspace sees every project; an agency workspace sees only the projects whose Sales client matches
 `report_workspaces.sales_client_id` (WMI → "We Make It"). The database refuses a new client without an allowed project,
 and copies the project's Sales client onto `report_clients.sales_client_id`.
+
+## Dropdowns
+`web/gf-select.js` is the shared GrowFast dropdown (same file as in the Teams apps). Every single-choice `<select>`
+opens a custom list; with more than 10 options it turns into a search box. Keep the copies identical.
+
+## Changes & impact
+`report_changes` holds every task for a project: area, the KPI it should move, expected benefit, and a benefit score
+(impact × confidence × ease, out of 125, ease = 6 − effort). The Impact tab ranks open tasks by that score. Once a change
+is Live with a date, Before (month before) and After (first full month after) fill in from the monthly numbers, so the
+uplift shows on the card and in the report ("What we changed and what it did"). Edit rights follow the monthly sheets.
