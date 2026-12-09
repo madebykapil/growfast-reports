@@ -1,5 +1,11 @@
-// report-pin-auth: name + PIN login for agency workspaces that are NOT linked to GrowFast Teams.
-// Actions: login (first login sets the PIN), change_pin, reset_pin (workspace admin or platform admin).
+// report-pin-auth: name + PIN sign-in for agency workspaces that are NOT linked to Growfast Teams.
+// Actions:
+//   login_name  {workspace_id, name, pin, code?}  sign in by typed name (no public name list)
+//   login       {member_id, pin, code?}           older screens that pick a name from a list
+//   change_pin  (signed in)
+//   make_code   {member_id}   workspace admin or platform admin: setup code for a first sign-in
+//   reset_pin   {member_id}   workspace admin or platform admin: clears the PIN, returns a new code
+// First sign-in needs a setup code, so nobody can claim a colleague's login by typing their name.
 // Deployed with verify_jwt = false; admin actions check the caller's JWT themselves.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -24,8 +30,31 @@ async function pepper() {
 const emailFor = (id: string) => `m-${id}@pin.growfast.agency`;
 const pwFor = async (pin: string) => `${pin}:${await pepper()}`;
 const validPin = (p: unknown) => typeof p === "string" && /^\d{4,6}$/.test(p);
-const MAX_TRIES = 5, LOCK_MIN = 15;
+const MAX_TRIES = 5, LOCK_MIN = 15, CODE_DAYS = 7;
 const sessionOut = (s: any) => ({ access_token: s.access_token, refresh_token: s.refresh_token });
+const norm = (s: unknown) => String(s ?? "").normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+
+async function sha(s: string) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+const codeHash = async (code: string) => sha(`code:${code}:${await pepper()}`);
+function newCode() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, "0"); }
+async function makeCode(subject: string, by: string) {
+  const code = newCode();
+  const expires_at = new Date(Date.now() + CODE_DAYS * 864e5).toISOString();
+  const { error } = await admin.from("login_codes").upsert({ kind: "member", subject, code_hash: await codeHash(code), expires_at, created_by: by, created_at: new Date().toISOString() });
+  if (error) throw new Error("Couldn't make a setup code. Try again.");
+  return { code, expires_at };
+}
+async function useCode(subject: string, code: unknown) {
+  if (typeof code !== "string" || !/^\d{6}$/.test(code.replace(/\s/g, ""))) return false;
+  const { data } = await admin.from("login_codes").select("*").eq("kind", "member").eq("subject", subject).maybeSingle();
+  if (!data || new Date(data.expires_at) < new Date()) return false;
+  if (data.code_hash !== await codeHash(code.replace(/\s/g, ""))) return false;
+  await admin.from("login_codes").delete().eq("kind", "member").eq("subject", subject);
+  return true;
+}
 
 async function signIn(id: string, pin: string) {
   const c = createClient(URL, ANON, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -45,6 +74,47 @@ function asCaller(req: Request) {
   const auth = req.headers.get("Authorization") || "";
   return createClient(URL, ANON, { global: { headers: { Authorization: auth } }, auth: { persistSession: false, autoRefreshToken: false } });
 }
+async function callerName(req: Request) {
+  const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const { data } = await admin.auth.getUser(jwt);
+  const uid = data?.user?.id; if (!uid) return "";
+  const { data: e } = await admin.from("employees").select("name").eq("auth_user_id", uid).maybeSingle();
+  if (e) return e.name;
+  const { data: m } = await admin.from("report_members").select("name").eq("auth_user_id", uid).maybeSingle();
+  return m?.name || "";
+}
+async function failed(m: any, what: string) {
+  const tries = (m.failed_attempts || 0) + 1;
+  if (tries >= MAX_TRIES) {
+    await admin.from("report_members").update({ failed_attempts: 0, locked_until: new Date(Date.now() + LOCK_MIN * 60000).toISOString() }).eq("id", m.id);
+    return json({ error: `${what} Locked for ${LOCK_MIN} minutes.` }, 423);
+  }
+  await admin.from("report_members").update({ failed_attempts: tries }).eq("id", m.id);
+  return json({ error: `${what} ${MAX_TRIES - tries} ${MAX_TRIES - tries === 1 ? "try" : "tries"} left.` }, 401);
+}
+async function login(m: any, pin: string, code: unknown) {
+  if (m.locked_until && new Date(m.locked_until) > new Date()) {
+    const mins = Math.ceil((new Date(m.locked_until).getTime() - Date.now()) / 60000);
+    return json({ error: `Too many wrong tries. Try again in ${mins} min, or ask your admin to reset your PIN.` }, 423);
+  }
+  let first = false;
+  if (!m.auth_user_id) {
+    if (code === undefined || code === null || code === "") {
+      return json({ need_code: true, error: "First time signing in? Enter the 6-digit setup code from your admin, then choose your PIN." }, 409);
+    }
+    if (!await useCode(m.id, code)) return await failed(m, "That setup code is wrong or has expired.");
+    await claim(m, pin); first = true;
+  }
+  const { data, error } = await signIn(m.id, pin);
+  if (error || !data.session) return await failed(m, "Wrong PIN.");
+  if (m.failed_attempts || m.locked_until) await admin.from("report_members").update({ failed_attempts: 0, locked_until: null }).eq("id", m.id);
+  return json({ session: sessionOut(data.session), first });
+}
+async function isAdminOf(req: Request, ws: string) {
+  const me = asCaller(req);
+  const [{ data: isWsAdmin }, { data: isPlat }] = await Promise.all([me.rpc("ws_is_admin", { p_ws: ws }), me.rpc("is_platform_admin")]);
+  return !!(isWsAdmin || isPlat);
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -53,28 +123,24 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const action = body.action;
 
+    if (action === "login_name") {
+      if (!validPin(body.pin)) return json({ error: "PIN must be 4 to 6 digits" }, 400);
+      const n = norm(body.name);
+      if (!n || n.length > 60) return json({ error: "Type your name" }, 400);
+      const { data } = await admin.from("report_members").select("*").eq("workspace_id", String(body.workspace_id || "")).eq("active", true);
+      const all = data || [];
+      let hit = all.filter((m: any) => norm(m.name) === n);
+      if (!hit.length) hit = all.filter((m: any) => norm(m.name).split(" ")[0] === n);
+      if (hit.length > 1) return json({ error: "More than one person has that name. Type your full name." }, 409);
+      if (!hit.length) return json({ error: "We couldn't find that name. Type it the way your admin added it." }, 404);
+      return await login(hit[0], body.pin, body.code);
+    }
+
     if (action === "login") {
       if (!validPin(body.pin)) return json({ error: "PIN must be 4 to 6 digits" }, 400);
       const { data: m } = await admin.from("report_members").select("*").eq("id", String(body.member_id || "")).eq("active", true).maybeSingle();
       if (!m) return json({ error: "That name isn't on the team list" }, 404);
-      if (m.locked_until && new Date(m.locked_until) > new Date()) {
-        const mins = Math.ceil((new Date(m.locked_until).getTime() - Date.now()) / 60000);
-        return json({ error: `Too many wrong tries. Try again in ${mins} min, or ask your admin to reset your PIN.` }, 423);
-      }
-      let first = false;
-      if (!m.auth_user_id) { await claim(m, body.pin); first = true; }
-      const { data, error } = await signIn(m.id, body.pin);
-      if (error || !data.session) {
-        const tries = (m.failed_attempts || 0) + 1;
-        if (tries >= MAX_TRIES) {
-          await admin.from("report_members").update({ failed_attempts: 0, locked_until: new Date(Date.now() + LOCK_MIN * 60000).toISOString() }).eq("id", m.id);
-          return json({ error: `Wrong PIN. Locked for ${LOCK_MIN} minutes.` }, 423);
-        }
-        await admin.from("report_members").update({ failed_attempts: tries }).eq("id", m.id);
-        return json({ error: `Wrong PIN. ${MAX_TRIES - tries} ${MAX_TRIES - tries === 1 ? "try" : "tries"} left.` }, 401);
-      }
-      if (m.failed_attempts || m.locked_until) await admin.from("report_members").update({ failed_attempts: 0, locked_until: null }).eq("id", m.id);
-      return json({ session: sessionOut(data.session), first });
+      return await login(m, body.pin, body.code);
     }
 
     if (action === "change_pin") {
@@ -90,17 +156,18 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
-    if (action === "reset_pin") {
+    if (action === "make_code" || action === "reset_pin") {
       const { data: target } = await admin.from("report_members").select("*").eq("id", String(body.member_id || "")).maybeSingle();
       if (!target) return json({ error: "Person not found" }, 404);
-      const me = asCaller(req);
-      const [{ data: isWsAdmin }, { data: isPlat }] = await Promise.all([
-        me.rpc("ws_is_admin", { p_ws: target.workspace_id }), me.rpc("is_platform_admin"),
-      ]);
-      if (!isWsAdmin && !isPlat) return json({ error: "Only an admin can do that" }, 403);
+      if (!await isAdminOf(req, target.workspace_id)) return json({ error: "Only an admin can do that" }, 403);
+      const by = await callerName(req);
+      if (action === "make_code") {
+        if (target.auth_user_id) return json({ error: `${target.name} already has a PIN. Use Reset PIN instead.` }, 409);
+        return json({ ok: true, ...(await makeCode(target.id, by)) });
+      }
       if (target.auth_user_id) await admin.auth.admin.deleteUser(target.auth_user_id);
       await admin.from("report_members").update({ auth_user_id: null, failed_attempts: 0, locked_until: null }).eq("id", target.id);
-      return json({ ok: true });
+      return json({ ok: true, ...(await makeCode(target.id, by)) });
     }
 
     return json({ error: "Unknown action" }, 400);

@@ -389,10 +389,11 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
   <div class="brand" id="loginBrand"><img src="icon.svg" alt="" id="loginLogo"><span id="loginName">Reports</span></div>
   <div id="pickStep">
     <h2>Who's reporting?</h2>
-    <div class="lead" id="loginLead">Tap your name.</div>
-    <input type="text" class="search" id="who" placeholder="Search your name" autocomplete="off">
-    <div class="people" id="people"></div>
-    <p class="muted" id="noPeople"></p>
+    <div class="lead" id="loginLead">Type your name, then your PIN.</div>
+    <div id="people" style="margin-top:14px"></div>
+    <button class="btn pri" id="whoGo" style="width:100%;margin-top:6px">Continue</button>
+    <p class="perr" id="whoErr" style="margin-top:10px"></p>
+    <p class="muted" id="noPeople">New here? Ask your admin for a setup code.</p>
   </div>
   <div id="pinStep" class="pinwrap hidden">
     <button class="back" id="pinBack">‹ Not you?</button>
@@ -421,6 +422,7 @@ tbody tr{transition:background .15s}tbody tr:hover{background:color-mix(in srgb,
 <main class="band hidden" id="appMain"><div class="wrap" id="view"><div class="panel empty"><h2>Loading your workspace…</h2></div></div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/gf-select.js?v=1"></script>
+<script src="/gf-login.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -687,7 +689,7 @@ function viewTeam(){
 const PRESETS=[['#5B4BFF','#FF9F1C'],['#0F766E','#F59E0B'],['#1D4ED8','#22C55E'],['#111827','#F43F5E'],['#7C3AED','#06B6D4'],['#B91C1C','#FBBF24'],['#065F46','#A3E635'],['#0EA5E9','#F97316']];
 function peopleAdmin(){
  const lastAdmin=p=>p.role==='admin'&&people.filter(x=>x.active&&x.role==='admin').length<2;
- const rows=people.filter(p=>p.active).map(p=>{const m=members[p.id]||{};return`<tr><td>${who(p.id)}</td><td><select class="prole" data-id="${esc(p.id)}" aria-label="Access"${p.id===me||lastAdmin(p)?' disabled title="Every workspace needs at least one admin"':''}><option value="member"${p.role==='member'?' selected':''}>Team member</option><option value="admin"${p.role==='admin'?' selected':''}>Admin</option></select></td><td>${m.claimed?'<span class="chip ready">PIN set</span>':'<span class="chip">Not signed in yet</span>'}</td><td><div class="acts">${m.claimed&&p.id!==me?`<button class="btn sm" data-a="resetPin" data-id="${esc(p.id)}">Reset PIN</button>`:''}${p.id===me||lastAdmin(p)?'':S.confirm==='rm'+p.id?`<button class="btn sm danger" data-a="rmPerson" data-id="${esc(p.id)}">Confirm remove</button>`:`<button class="btn sm danger" data-a="askRmPerson" data-id="${esc(p.id)}">Remove</button>`}</div></td></tr>`}).join('');
+ const rows=people.filter(p=>p.active).map(p=>{const m=members[p.id]||{};return`<tr><td>${who(p.id)}</td><td><select class="prole" data-id="${esc(p.id)}" aria-label="Access"${p.id===me||lastAdmin(p)?' disabled title="Every workspace needs at least one admin"':''}><option value="member"${p.role==='member'?' selected':''}>Team member</option><option value="admin"${p.role==='admin'?' selected':''}>Admin</option></select></td><td>${m.claimed?'<span class="chip ready">PIN set</span>':'<span class="chip">Not signed in yet</span>'}</td><td><div class="acts">${m.claimed&&p.id!==me?`<button class="btn sm" data-a="resetPin" data-id="${esc(p.id)}">Reset PIN</button>`:''}${!m.claimed&&!WS.teams_linked?`<button class="btn sm" data-a="makeCode" data-id="${esc(p.id)}">Setup code</button>`:''}${p.id===me||lastAdmin(p)?'':S.confirm==='rm'+p.id?`<button class="btn sm danger" data-a="rmPerson" data-id="${esc(p.id)}">Confirm remove</button>`:`<button class="btn sm danger" data-a="askRmPerson" data-id="${esc(p.id)}">Remove</button>`}</div></td></tr>`}).join('');
  return`<p class="muted">People sign in at this workspace's address with their name and a 4-digit PIN they create the first time.</p>
  <div class="row" style="justify-content:flex-start;align-items:flex-end;gap:10px;margin-top:8px"><div class="f" style="flex:1;max-width:280px"><label for="np_name">Add a person</label><input type="text" id="np_name" placeholder="Name" maxlength="60"></div><div class="f" style="width:170px"><label for="np_role">Access</label><select id="np_role"><option value="member">Team member</option><option value="admin">Admin</option></select></div><button class="btn pri" data-a="addPerson">Add person</button></div>
  ${rows?`<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Person</th><th>Access</th><th>Sign-in</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:''}`}
@@ -1327,7 +1329,7 @@ document.addEventListener('click',async ev=>{
  else if(a==='addPerson'){const n=$('#np_name').value.trim();if(!n){toast('Add a name');return}try{await must(sb.from('report_members').insert({workspace_id:WS.id,name:n,role:$('#np_role').value}));$('#np_name').value='';await loadT('team');toast(n+' added. They create their PIN the first time they sign in.')}catch(e){toast(errText(e))}}
  else if(a==='askRmPerson'){S.confirm='rm'+id;render()}
  else if(a==='rmPerson'){S.confirm=null;try{await must(sb.from('report_members').update({active:false}).eq('id',id));await loadT('team');toast('Removed. Their past entries stay.')}catch(e){toast(errText(e))}}
- else if(a==='resetPin'){try{await callFn('report-pin-auth',{action:'reset_pin',member_id:id});await loadT('team');toast('PIN reset. They create a new one at next sign-in.')}catch(e){toast(e.message)}}
+ else if(a==='resetPin'||a==='makeCode'){try{const r=await callFn('report-pin-auth',{action:a==='resetPin'?'reset_pin':'make_code',member_id:id});await loadT('team');const c=String(r&&r.code||'');try{await navigator.clipboard.writeText(c)}catch(x){}toast((a==='resetPin'?'PIN reset. ':'')+`Setup code: ${c.slice(0,3)} ${c.slice(3)} (copied, valid 7 days). They enter it with their name the first time.`)}catch(e){toast(e.message)}}
  else if(a==='preset'){$('#br_p').value=t.dataset.p;$('#br_a').value=t.dataset.c;previewBrand()}
  else if(a==='saveBrand'){const p=$('#br_p').value,c=$('#br_a').value;if(!validHex(p)||!validHex(c))return;try{await must(sb.from('report_workspaces').update({brand:{primary:p,accent:c,look:$('#br_look').value||null,surface:$('#br_surf').value||null,font:$('#br_font').value||null}}).eq('id',WS.id));await loadT('settings');toast('Branding saved')}catch(e){toast(errText(e))}}
  else if(a==='resetBrand'){try{await must(sb.from('report_workspaces').update({brand:{primary:'#5B4BFF',accent:'#FF9F1C'}}).eq('id',WS.id));await loadT('settings');toast('Colours reset')}catch(e){toast(errText(e))}}
@@ -1403,18 +1405,17 @@ async function enterApp(){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)['clients','sheets','summaries','settings','team','changes'].forEach(loadT)});
 }
 /* ---------- login (same name + PIN as GrowFast Teams) ---------- */
-let directory=[],pickEmp=null,pinBuf='';
+let pickEmp=null,pinBuf='';
 const bigav=(p,cls)=>`<div class="bigav ${cls||''}" style="${avStyle(p.id)}">${esc(initials(p.name))}</div>`;
 async function showLogin(msg){
  $('#appHead').classList.add('hidden');$('#appMain').classList.add('hidden');$('#login').classList.remove('hidden');
  $('#pinStep').classList.add('hidden');$('#pickStep').classList.remove('hidden');
- applyBrand();$('#loginLead').textContent=WS.teams_linked?'Tap your name. Use the same PIN as GrowFast Teams.':'Tap your name. First time? You’ll create a 4-digit PIN.';
- const d=WS.teams_linked?await sb.rpc('login_directory'):await sb.rpc('report_directory',{p_ws:WS.id});directory=d.data||[];renderPeople();
- if(msg)$('#noPeople').textContent=msg;
- let last=null;try{last=localStorage.getItem('gfrLastEmp:'+WS.slug)}catch(e){}const le=directory.find(x=>x.id===last);if(le&&!msg)openPin(le)}
-function renderPeople(){const q=$('#who').value.trim().toLowerCase(),list=directory.filter(p=>!q||p.name.toLowerCase().includes(q));
- $('#people').innerHTML=list.map(p=>`<button class="person" data-pid="${esc(p.id)}">${bigav(p)}<b>${esc(p.name)}</b>${p.claimed?'':'<span>New: set a PIN</span>'}</button>`).join('');
- $('#noPeople').textContent=directory.length?(list.length?'':'No one by that name.'):'No one is on the team list yet.'}
+ applyBrand();$('#loginLead').textContent=WS.teams_linked?'Type your name, then the same PIN as Growfast Teams.':'Type your name, then your PIN.';
+ $('#whoErr').textContent=msg||'';gfLogin.mount($('#people'),{onEnter:toPin});
+ if(!msg&&gfLogin.name()&&!gfLogin.needsCode())toPin()}
+function toPin(){const n=gfLogin.name();if(!n){$('#whoErr').textContent='Type your name first';return}
+ const isNew=gfLogin.needsCode();if(isNew&&!((document.getElementById('gfl-code')||{}).value||'').trim()){$('#whoErr').textContent='Enter the setup code from your admin';return}
+ $('#whoErr').textContent='';openPin({id:n,name:n,claimed:!isNew})}
 let pinFirst=null;
 function openPin(p){pickEmp=p;pinBuf='';pinFirst=null;$('#pickStep').classList.add('hidden');$('#pinStep').classList.remove('hidden');
  $('#pinAv').outerHTML=bigav(p,'xl').replace('class="bigav xl"','class="bigav xl" id="pinAv"');
@@ -1426,16 +1427,15 @@ async function submitPin(){
  if(!pickEmp.claimed&&pinFirst===null){pinFirst=pinBuf;pinBuf='';dots();$('#pinTitle').textContent='Type it once more';$('#pinSub').textContent='Just to be sure.';return}
  if(!pickEmp.claimed&&pinFirst!==pinBuf){pinFirst=null;$('#pinTitle').textContent=`Welcome, ${pickEmp.name.split(' ')[0]}!`;$('#pinSub').textContent='Create a 4-digit PIN.';pinFail('Those didn\u2019t match. Start again.');return}
  $('#pad').dataset.busy=1;$('#perr').textContent='';
- try{const{data,error}=WS.teams_linked?await sb.functions.invoke('pin-auth',{body:{action:'login',employee_id:pickEmp.id,pin:pinBuf}}):await sb.functions.invoke('report-pin-auth',{body:{action:'login',member_id:pickEmp.id,pin:pinBuf}});
-  if(error){let m='Couldn’t sign in';try{m=(await error.context.json()).error||m}catch(x){}throw new Error(m)}
-  if(data.error)throw new Error(data.error);await sb.auth.setSession(data.session);try{localStorage.setItem('gfrLastEmp:'+WS.slug,pickEmp.id)}catch(e){}await enterApp()}
+ try{const data=await gfLogin.signIn({url:SUPABASE_URL,key:SUPABASE_KEY,fn:WS.teams_linked?'pin-auth':'report-pin-auth',pin:pinBuf,extra:WS.teams_linked?{}:{workspace_id:WS.id}});
+  if(data.needCode){$('#pinStep').classList.add('hidden');$('#pickStep').classList.remove('hidden');$('#whoErr').textContent=data.error;pinBuf='';return}
+  if(!data.session)throw new Error(data.error);await sb.auth.setSession(data.session);await enterApp()}
  catch(e){pinFail(e.message||'Couldn’t sign in')}finally{delete $('#pad').dataset.busy}}
 $('#pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button class="ghost" data-k="clear">Clear</button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Delete">⌫</button>';
 $('#pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)pinKey(b.dataset.k)};
 document.addEventListener('keydown',e=>{if(!$('#pinStep').classList.contains('hidden')){if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del')}});
-$('#who').oninput=renderPeople;
-$('#people').onclick=e=>{const b=e.target.closest('[data-pid]');if(b)openPin(directory.find(p=>p.id===b.dataset.pid))};
-$('#pinBack').onclick=()=>{try{localStorage.removeItem('gfrLastEmp:'+WS.slug)}catch(e){}$('#pinStep').classList.add('hidden');$('#pickStep').classList.remove('hidden')};
+$('#whoGo').onclick=toPin;
+$('#pinBack').onclick=()=>{try{localStorage.removeItem('gfrLastEmp:'+WS.slug)}catch(e){}gfLogin.forget();$('#pinStep').classList.add('hidden');$('#pickStep').classList.remove('hidden')};
 $('#signOut').onclick=async()=>{if(dirty&&!confirmOut){confirmOut=1;toast('You have unsaved changes. Click Sign out again to leave anyway.');return}await sb.auth.signOut();me=null;isAdmin=false;dirty=false;if(channel){sb.removeChannel(channel);channel=null}showLogin()};
 let confirmOut=0;
 (async()=>{
